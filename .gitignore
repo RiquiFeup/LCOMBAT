@@ -2,13 +2,6 @@
 *.o
 *.obj
 
-# Executables
-lab1
-io_experiment
-service/lab1
-service/io_experiment
-experiment/io_experiment
-
 # Build artifacts
 *.a
 *.so
