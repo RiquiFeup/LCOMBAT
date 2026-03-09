@@ -1,0 +1,38 @@
+# Object files
+*.o
+*.obj
+
+# Executables
+lab1
+io_experiment
+service/lab1
+service/io_experiment
+experiment/io_experiment
+
+# Build artifacts
+*.a
+*.so
+*.dylib
+
+# Temporary files
+*~
+*.swp
+*.swo
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.backup
+
+# MINIX source
+.minix-src/
