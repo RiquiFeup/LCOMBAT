@@ -1,6 +1,6 @@
 #include "rtc.h"
 #include <minix/syslib.h>
-#include <stdint.h> // Added for uint32_t and uint8_t
+#include <stdint.h>
 
 #define TODO return -1
 
@@ -25,45 +25,33 @@ static int bcd_to_bin(uint8_t bcd) {
 }
 
 
-int rtc_read_date(rtc_date *date) { 
-  uint32_t temp_val; 
-  uint8_t reg_a;
-  
-  sys_outb(RTC_ADDR_REG, RTC_REG_A);
-  sys_inb(RTC_DATA_REG, &temp_val); 
-  reg_a = (uint8_t) temp_val;     
+int rtc_read_date(rtc_date *date) {
+  uint32_t reg_b, val;
 
-  
-  while (reg_a & RTC_UIP_MSK) {
+  sys_outb(RTC_ADDR_REG, RTC_REG_A);
+  sys_inb(RTC_DATA_REG, &val);
+
+  while (val & RTC_UIP_MSK) {
     sys_outb(RTC_ADDR_REG, RTC_REG_A);
-    sys_inb(RTC_DATA_REG, &temp_val);
-    reg_a = (uint8_t) temp_val;
+    sys_inb(RTC_DATA_REG, &val);
   }
 
-
   sys_outb(RTC_ADDR_REG, RTC_REG_DAY);
-  sys_inb(RTC_DATA_REG, &temp_val);
-  date->day = (uint8_t) temp_val;
+  sys_inb(RTC_DATA_REG, &val);
+  date->day = (uint8_t)val;
 
- 
   sys_outb(RTC_ADDR_REG, RTC_REG_MONTH);
-  sys_inb(RTC_DATA_REG, &temp_val);
-  date->month = (uint8_t) temp_val;
+  sys_inb(RTC_DATA_REG, &val);
+  date->month = (uint8_t)val;
 
-  
   sys_outb(RTC_ADDR_REG, RTC_REG_YEAR);
-  sys_inb(RTC_DATA_REG, &temp_val);
-  date->year = (uint8_t) temp_val;
-
-  
-  sys_outb(RTC_ADDR_REG, RTC_REG_B);
-  sys_inb(RTC_DATA_REG, &temp_val);
-  uint8_t reg_b = (uint8_t) temp_val;
+  sys_inb(RTC_DATA_REG, &val);
+  date->year = (uint8_t)val;
 
   if (!(reg_b & RTC_DM_MSK)) {
-    date->day = bcd_to_bin(date->day);
+    date->day   = bcd_to_bin(date->day);
     date->month = bcd_to_bin(date->month);
-    date->year = bcd_to_bin(date->year);
+    date->year  = bcd_to_bin(date->year);
   }
 
   return 0;
