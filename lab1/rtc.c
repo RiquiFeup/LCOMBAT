@@ -15,7 +15,13 @@
 #define RTC_DM_MSK (1 << 2)
 
 static int bcd_to_bin(uint8_t bcd) {
-  return ((bcd >> 4) * 10) + (bcd & 0x0F);
+  //return ((bcd >> 4) * 10) + (bcd & 0x0F);
+  uint8_t unidades = bcd & 0xF;
+  uint8_t dezenas = bcd >> 4;
+  dezenas = dezenas & 0xF;
+
+  dezenas = dezenas * 10;
+  return dezenas + unidades;
 }
 
 int rtc_read_date(rtc_date *date) {
