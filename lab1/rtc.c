@@ -41,6 +41,9 @@ int rtc_read_date(rtc_date *date) {
   sys_inb(RTC_DATA_REG, &val);
   date->year = (uint8_t)val;
 
+  sys_outb(RTC_ADDR_REG, RTC_REG_B);
+  sys_inb(RTC_DATA_REG, &reg_b);
+
   if (!(reg_b & RTC_DM_MSK)) {
     date->day   = bcd_to_bin(date->day);
     date->month = bcd_to_bin(date->month);
