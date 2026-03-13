@@ -7,6 +7,8 @@ uint8_t clear(uint8_t msk, int pos) {
   uint8_t res=00000001;
   res = res << pos;
   res = ~res;
+  msk = msk & res;
+  return msk;
 }
 
 uint8_t set(uint8_t msk, int pos) {
