@@ -6,9 +6,49 @@
 #include "i8254.h"
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
-  
+  //ler a config do timer pedido, montar a control word, mudar a freq
 
-  return 0;
+  uint8_t st;
+  if (timer_get_conf(timer, &st) != 0) return 1;
+
+  //guardar os ultimos 4 que não devemos mudar
+  uint8_t cmode = st & 0x0F;
+  uint8_t controlw;
+  uint16_t divider = TIMER_FREQ / freq;
+  
+  //guardar as metades partidas para mandar uma de cada vez
+  uint8_t lsb, msb;
+  util_get_LSB(divider, &lsb);
+  util_get_MSB(divider, &msb);
+
+  switch (timer) {
+    case 0:
+      controlw = TIMER_SEL0 | TIMER_LSB_MSB | cmode;
+      //mandar a controlword para o control register, mandar a freq nova
+      sys_outb(TIMER_CTRL, controlw);
+      sys_outb(TIMER_0, lsb);
+      sys_outb(TIMER_0, msb);
+      break;
+    
+    case 1:
+      controlw = TIMER_SEL1 | TIMER_LSB_MSB | cmode;
+      sys_outb(TIMER_CTRL, controlw);
+      sys_outb(TIMER_1, lsb);
+      sys_outb(TIMER_1, msb);
+      break;
+    
+    case 2:
+      controlw = TIMER_SEL2 | TIMER_LSB_MSB | cmode;
+      sys_outb(TIMER_CTRL, controlw);
+      sys_outb(TIMER_2, lsb);
+      sys_outb(TIMER_2, msb);
+      break;
+      
+    default:
+      return 1; 
+  }
+
+  return 0; 
 }
 
 int (timer_subscribe_int)(uint8_t *bit_no) {
