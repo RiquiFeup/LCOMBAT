@@ -5,6 +5,9 @@
 
 #include "i8254.h"
 
+int counter_timer=0;
+int hook_id_timer = 0;
+
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   //ler a config do timer pedido, montar a control word, mudar a freq
 
@@ -51,23 +54,22 @@ int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   return 0; 
 }
 
+//Pedir para o kernel mandar mensagens
 int (timer_subscribe_int)(uint8_t *bit_no) {
-    /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+  *bit_no = hook_id_timer;
+  if((sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &hook_id_timer) != 0)) return 1;
+  return 0;
 }
 
+//cortar ligação com o kernel
 int (timer_unsubscribe_int)() {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+  if((sys_irqrmpolicy(&hook_id_timer) != 0)) return 1;
+  return 0;
 }
 
+//aumentar timer
 void (timer_int_handler)() {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  counter_timer++;
 }
 
 int (timer_get_conf)(uint8_t timer, uint8_t *st) {
