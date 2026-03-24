@@ -26,8 +26,8 @@ static int bcd_to_bin(uint8_t bcd) {
 int rtc_read_date(rtc_date *date) {
   uint32_t reg_b, val;
 
-  sys_outb(RTC_ADDR_REG, RTC_REG_A);
-  sys_inb(RTC_DATA_REG, &val);
+  sys_outb(RTC_ADDR_REG, RTC_REG_A); // Writes a byte to the specified I/O port. (port, value)
+  sys_inb(RTC_DATA_REG, &val); // Reads a byte from the specified I/O port and stores it in the variable pointed to by value. (port, value)
 
   while (val & RTC_UIP_MSK) {
     sys_outb(RTC_ADDR_REG, RTC_REG_A);
