@@ -1,38 +1,46 @@
 #include <lcom/lcf.h>
-
 #include <lcom/lab3.h>
-#include "kbc.h"
-
 #include <stdbool.h>
 #include <stdint.h>
+#include "kbc.h"
 
-extern uint32_t sys_inb_cnt;
+/* 1      - Linha de interrupção (IRQ) do Teclado
+0x64   - Status Register 
+          (
+            Read - Read KBC Status
+            Write - Write KBC Commands
+          )
+
+0x60   - Output Buffer 
+          (
+            Read - Read scancodes or returned values from KBC commands
+            Write - Write arguments of KBC commands
+          )
+BIT(0) - Output Buffer Full (OBF): a 1 indica que há dados para ler
+BIT(6) - Timeout Error
+BIT(7) - Parity Error
+0xE0   - Indica que o scancode atual tem 2 bytes
+0x81   - Breakcode do ESC (condição de paragem)
+*/
+
+extern uint32_t sys_inb_cnt; //Contador de sys_inb
+extern uint8_t scancode; //Guarda byte lido no handler     
+extern bool has_error; //Flag usada no handler 
+
+extern int timer_ticks;
 
 int main(int argc, char *argv[]) {
-  // sets the language of LCF messages (can be either EN-US or PT-PT)
   lcf_set_language("EN-US");
-
-  // enables to log function invocations that are being "wrapped" by LCF
-  // [comment this out if you don't want/need it]
   lcf_trace_calls("/home/lcom/labs/lab3/trace.txt");
-
-  // enables to save the output of printf function calls on a file
-  // [comment this out if you don't want/need it]
   lcf_log_output("/home/lcom/labs/lab3/output.txt");
 
-  // handles control over to LCF
-  // [LCF handles command line arguments and invokes the right function]
-  if (lcf_start(argc, argv))
-    return 1;
+  if (lcf_start(argc, argv)) return 1;
 
-  // LCF clean up tasks
-  // [must be the last statement before return]
   lcf_cleanup();
-
   return 0;
 }
 
-int(kbd_test_scan)() {
+int (kbd_test_scan)() {
   uint8_t bytes[2];
   int size = 0;
   bool is_two_bytes = false;
@@ -56,46 +64,38 @@ int(kbd_test_scan)() {
         case HARDWARE:
           if (msg.m_notify.interrupts & irq_set) {
               
-            kbc_ih();
+            kbc_ih(); 
             
-            if (kbc_get_error()) continue; 
+            if (has_error) continue; 
 
-            uint8_t current_byte = kbc_get_scancode();
-
-            if (current_byte == 0xE0) {
+            if (scancode == 0xE0) {
               is_two_bytes = true;
-              bytes[0] = current_byte;
-              // Não imprime nada, espera a segunda metade
+              bytes[0] = scancode;
             } 
             else {
               if (is_two_bytes) {
-                bytes[1] = current_byte;
+                bytes[1] = scancode;
                 size = 2;
               } else {
-                bytes[0] = current_byte;
+                bytes[0] = scancode;
                 size = 1;
               }
 
-              // Vê se é Makecode (0) ou Breakcode (1) no bit 7
-              bool make = (current_byte & BIT(7)) == 0;
-              
+              bool make = (scancode & BIT(7)) == 0;
               kbd_print_scancode(make, size, bytes);
               
-              // Reset para a tecla seguinte
               is_two_bytes = false; 
 
-              // Verifica se imprimimos o Breakcode do ESC
-              if (current_byte == 0x81) {
+              if (scancode == 0x81 && size == 1) {
                 is_esc_pressed = true; 
               }
-              }
             }
-            break;
+          }
+          break;
         default:
           break;
       }
     }
-
   }
 
   if (kbd_unsubscribe_int() != 0) return 1;
@@ -104,16 +104,126 @@ int(kbd_test_scan)() {
 
   return 0;
 }
-int(kbd_test_poll)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
 
-  return 1;
+int(kbd_test_poll)() {
+  uint8_t bytes[2];
+  int size = 0;
+  bool is_two_bytes = false;
+  bool is_esc_pressed = false; 
+
+  while (!is_esc_pressed) {
+    
+    if (kbc_read_scancode_poll() == 0) {
+      
+      if (scancode == 0xE0) {
+        is_two_bytes = true;
+        bytes[0] = scancode;
+      } 
+      else {
+        if (is_two_bytes) {
+          bytes[1] = scancode;
+          size = 2;
+        } else {
+          bytes[0] = scancode;
+          size = 1;
+        }
+
+        bool make = (scancode & BIT(7)) == 0;
+        kbd_print_scancode(make, size, bytes);
+        
+        is_two_bytes = false; 
+
+        if (scancode == 0x81 && size == 1) {
+          is_esc_pressed = true; 
+        }
+      }
+    }
+  }
+
+  if (kbc_restore_keyboard() != 0) return 1;
+
+  kbd_print_no_sysinb(sys_inb_cnt);
+
+  return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t bytes[2];
+  int size = 0;
+  bool is_two_bytes = false;
+  bool is_esc_pressed = false; 
+  
+  uint8_t kbd_bit_no;
+  if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
+  uint32_t kbd_irq_set = BIT(kbd_bit_no);
 
-  return 1;
+  uint8_t timer_bit_no = 0; 
+  int timer_hook_id = 0;
+  if (sys_irqsetpolicy(0, IRQ_REENABLE, &timer_hook_id) != 0) return 1;
+  uint32_t timer_irq_set = BIT(timer_bit_no);
+
+  int r, ipc_status;
+  message msg;
+  
+  timer_ticks = 0;
+  int max_ticks = n * 60; 
+
+  while (!is_esc_pressed && (timer_ticks < max_ticks)) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      printf("driver_receive failed with: %d", r);
+      continue;
+    }
+    
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE:
+          
+          if (msg.m_notify.interrupts & timer_irq_set) {
+            timer_int_handler();
+          }
+
+          if (msg.m_notify.interrupts & kbd_irq_set) {
+              
+            kbc_ih(); 
+          
+            timer_ticks = 0;
+
+            if (has_error) continue; 
+
+            if (scancode == 0xE0) {
+              is_two_bytes = true;
+              bytes[0] = scancode;
+            } 
+            else {
+              if (is_two_bytes) {
+                bytes[1] = scancode;
+                size = 2;
+              } else {
+                bytes[0] = scancode;
+                size = 1;
+              }
+
+              bool make = (scancode & BIT(7)) == 0;
+              kbd_print_scancode(make, size, bytes);
+              
+              is_two_bytes = false; 
+
+              if (scancode == 0x81 && size == 1) {
+                is_esc_pressed = true; 
+              }
+            }
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  if (kbd_unsubscribe_int() != 0) return 1;
+  if (sys_irqrmpolicy(&timer_hook_id) != 0) return 1;
+  
+  kbd_print_no_sysinb(sys_inb_cnt);
+
+  return 0;
 }

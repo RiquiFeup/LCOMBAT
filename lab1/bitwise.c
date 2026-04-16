@@ -3,47 +3,49 @@
 
 #define TODO return 255
 
-uint8_t clear(uint8_t msk, int pos) {   
+uint8_t clear(uint8_t msk, int pos) {
   uint8_t res = 0b00000001;
-  res = res << pos;
+  res <<= pos;
   res = ~res;
-  msk= msk & res;
-  return msk;
+  res &= msk;
+  return res;
 }
 
-uint8_t set(uint8_t msk, int pos) { 
+uint8_t set(uint8_t msk, int pos) {
   uint8_t res = 0b00000001;
-  res = res << pos;
-  msk= msk | res;
-  return msk;
+  res <<= pos;
+  res |= msk;
+  return res;
 }
 
-bool is_set(uint8_t msk, int pos) { 
+bool is_set(uint8_t msk, int pos) {
   uint8_t res = 0b00000001;
-  res = res << pos;
-  msk= msk & res;
-  msk = msk >> pos;
-  if(msk == 0b00000001){
-    return true;
-  }
+  res <<= pos;
+  res &= msk;
+  res >>=pos;
+  if(res&1) return true;
   return false;
-  
 }
 
-uint8_t lsb(uint16_t wide_msk) { 
-  return wide_msk & 0xFF;
+uint8_t lsb(uint16_t wide_msk) {
+  uint8_t res = 0b0000;
+  res |= wide_msk;
+  return res;
 }
 
-uint8_t msb(uint16_t wide_msk) { 
-  wide_msk=wide_msk>> 8;
-  return wide_msk & 0xFF;
+uint8_t msb(uint16_t wide_msk) {
+  uint16_t res = wide_msk;
+  res >>= 8;
+  return res & 0xFF;
 }
 
 uint8_t mask(int pos, ...) {
   uint8_t res = 0;
 
   if (pos == MSK_END) return res;
-  res = set(res,pos);
+
+  res = set(res, pos);
+
   va_list arg;
   va_start(arg, pos);
 

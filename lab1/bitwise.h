@@ -34,5 +34,4 @@ uint8_t msb(uint16_t wide_msk);
  * Builds a bitmask with bits set at given positions. The variable argument list
  * ends at the sentinel `MSK_END` value, by convention.
  */
-uint8_t mask(int pos, ...); 
-
+uint8_t mask(int pos, ...);

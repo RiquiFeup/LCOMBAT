@@ -1,6 +1,6 @@
 #include "rtc.h"
 #include <minix/syslib.h>
-#include <stdint.h>
+#include <stdint.h> 
 
 #define TODO return -1
 
@@ -14,8 +14,8 @@
 #define RTC_UIP_MSK (1 << 7)
 #define RTC_DM_MSK (1 << 2)
 
-
-static int bcd_to_bin(uint8_t bcd) { 
+static int bcd_to_bin(uint8_t bcd) {
+  //return ((bcd >> 4) * 10) + (bcd & 0x0F);
   uint8_t unidades = bcd & 0xF;
   uint8_t dezenas = bcd >> 4;
   dezenas = dezenas & 0xF;
@@ -23,7 +23,6 @@ static int bcd_to_bin(uint8_t bcd) {
   dezenas = dezenas * 10;
   return dezenas + unidades;
 }
-
 
 int rtc_read_date(rtc_date *date) {
   uint32_t reg_b, val;
