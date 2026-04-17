@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+uint32_t sys_inb_cnt = 0;
+
 int(util_get_LSB)(uint16_t val, uint8_t *lsb) {
   if (lsb == NULL) return 1;
   
@@ -24,6 +26,8 @@ int (util_sys_inb)(int port, uint8_t *value) {
     }
 
     uint32_t temp_val;
+
+    sys_inb_cnt++;
 
     if (sys_inb(port, &temp_val) != 0) {
         return 1;

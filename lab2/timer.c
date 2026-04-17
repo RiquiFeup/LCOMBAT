@@ -5,8 +5,8 @@
 
 #include "i8254.h"
 
-int hook_id = 0;
-int timer_counter = 0;
+static int hook_id = 0;
+static int timer_counter = 0;
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
     if (timer > 2 || freq > TIMER_FREQ || freq < 19) {
@@ -39,7 +39,7 @@ int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
 int (timer_subscribe_int)(uint8_t *bit_no) {
     if (bit_no == NULL) return 1;
 
-    *bit_no = BIT(hook_id); 
+    *bit_no = hook_id; 
 
     if (sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &hook_id) != 0) {
         return 1;
@@ -58,6 +58,14 @@ int (timer_unsubscribe_int)() {
 
 void (timer_int_handler)() {
     timer_counter++;
+}
+
+int (timer_get_counter)() {
+    return timer_counter;
+}
+
+void (timer_reset_counter)() {
+    timer_counter = 0;
 }
 
 int (timer_get_conf)(uint8_t timer, uint8_t *st) {
