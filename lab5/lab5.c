@@ -8,6 +8,7 @@
 #include "graphics.h"
 #include "kbc.h"    
 #include "i8042.h" 
+#include "vbe.h"
 
 int main(int argc, char *argv[]) {
     // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -81,8 +82,36 @@ int (video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-    /* To be completed */
-    printf("%s(%8p, %u, %u): under construction\n", __func__, xpm, x, y);
+  // 1. Mapear VRAM primeiro 
+  if (map_vram(MODE_105) != 0) return 1;
 
-    return 1;
+  // 2. Mudar para modo Gráfico 
+  if (set_graphic_mode(MODE_105) != 0) return 1;
+
+  if (vg_draw_xpm(xpm, x, y) != 0) return 1;
+
+   // 4. Subscrever o Teclado e Esperar pelo ESC
+  uint8_t kbd_bit_no;
+  if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
+  uint32_t irq_kbd = BIT(kbd_bit_no);
+
+  int r, ipc_status;
+  message msg;
+
+  while (kbc_get_scancode() != ESC_BREAKCODE) { 
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
+
+    if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
+      if (msg.m_notify.interrupts & irq_kbd) {
+          kbc_ih(); 
+      }
+    }
+  }
+
+  kbd_unsubscribe_int();
+  vg_exit(); // Volta ao Text Mode
+
+  return 0;
+
+
 }

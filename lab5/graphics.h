@@ -59,4 +59,16 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color);
  */
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color);
 
+
+
+
+/**
+ * @brief Desenha no ecrã a imagem representada no XPM
+ * @param xpm xpm array 
+ * @param x coordenada x para desenhar 
+ * @param y coordernada y para desenhar
+ * @return 0 em caso de sucesso.
+ */
+int (vg_draw_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y);
+
 #endif /* _LCOM_GRAPHICS_H_ */
