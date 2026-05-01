@@ -6,7 +6,6 @@ PROG=lab5
 .PATH: ${.CURDIR}/../lab3
 
 # source code files to be compiled
-# Confirma se o teu ficheiro do Lab 3 se chama 'keyboard.c', 'kbd.c' ou 'kbc.c' e altera abaixo se necessário.
 SRCS = lab5.c graphics.c kbc.c timer.c utils.c
 
 # additional compilation flags

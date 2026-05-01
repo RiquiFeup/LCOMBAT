@@ -7,6 +7,11 @@ static vbe_mode_info_t vmi;      /* VBE mode info */
 static unsigned bytes_per_pixel; /* Number of VRAM bytes per pixel */
 
 
+/**
+ * @brief Sets the VBE graphic mode using BIOS interruption.
+ * @param mode VBE mode to set
+ * @return 0 upon success, 1 otherwise
+ */
 int (set_graphic_mode)(uint16_t mode){
   reg86_t r86;
   memset(&r86, 0, sizeof(r86)); // Zera para limpar a VRAM (bit 15 a 0)
@@ -23,6 +28,11 @@ int (set_graphic_mode)(uint16_t mode){
   return 0;
 }
 
+/**
+ * @brief Retrieves mode info and maps the physical video memory to logical memory.
+ * @param mode VBE mode to get info from
+ * @return 0 upon success, 1 otherwise
+ */
 int (map_vram)(uint16_t mode) {
   int r;
   struct minix_mem_range mr;
@@ -55,7 +65,7 @@ int (map_vram)(uint16_t mode) {
 }
 
 
-//getters 
+// Getters for screen properties
 uint16_t (get_h_res)() { 
   return vmi.XResolution; 
 }
@@ -71,6 +81,9 @@ unsigned (get_bits_per_pixel)() {
 
 
 
+/**
+ * @brief Draws a pixel in the VRAM.
+ */
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
   // Verificação de limites usando a vmi diretamente
   if (x >= vmi.XResolution || y >= vmi.YResolution) {
@@ -80,6 +93,9 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
   unsigned int index = (y * vmi.XResolution + x) * bytes_per_pixel;
   memcpy(&video_mem[index], &color, bytes_per_pixel);
 
+/**
+ * @brief Draws a horizontal line of pixels.
+ */
   return 0;
 }
 
@@ -87,6 +103,9 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
   for (uint16_t i = 0; i < len; i++) {
     vg_draw_pixel(x + i, y, color);
   }
+/**
+ * @brief Draws a filled rectangle.
+ */
   return 0;
 }
 
@@ -98,6 +117,9 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 }
 
 
+/**
+ * @brief Draws an image from an XPM map.
+ */
 int (vg_draw_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y){
   //struct com as definições da imagem(altura,largura)
   xpm_image_t img;

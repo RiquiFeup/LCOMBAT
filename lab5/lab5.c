@@ -32,6 +32,12 @@ int main(int argc, char *argv[]) {
 
 
 
+/**
+ * @brief Tests video mode initialization
+ * @param mode VBE mode to set
+ * @param delay Time in seconds to wait before returning to text mode
+ * @return Return 0 upon success and non-zero otherwise
+ */
 int (video_test_init)(uint16_t mode, uint8_t delay) {
     // 1. Muda para o modo gráfico escolhido
     if (set_graphic_mode(mode) != 0) return 1;
@@ -47,6 +53,16 @@ int (video_test_init)(uint16_t mode, uint8_t delay) {
 
 
 
+/**
+ * @brief Tests drawing a rectangle using the VBE generic functions
+ * @param mode VBE mode to set
+ * @param x X-coordinate of the rectangle's top-left corner
+ * @param y Y-coordinate of the rectangle's top-left corner
+ * @param width Width of the rectangle
+ * @param height Height of the rectangle
+ * @param color Color of the rectangle
+ * @return Return 0 upon success and non-zero otherwise
+ */
 int (video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
   // 1. Mapear VRAM primeiro 
   if (map_vram(mode) != 0) return 1;
@@ -81,6 +97,13 @@ int (video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width
   return 0;
 }
 
+/**
+ * @brief Tests drawing a given XPM
+ * @param xpm XPM image map
+ * @param x X-coordinate of the image's top-left corner
+ * @param y Y-coordinate of the image's top-left corner
+ * @return Return 0 upon success and non-zero otherwise
+ */
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
   // 1. Mapear VRAM primeiro 
   if (map_vram(MODE_105) != 0) return 1;
