@@ -19,7 +19,7 @@ int (mouse_test_packet)(uint32_t cnt) {
     int r, ipc_status;
     message msg;
 
-    // Usar a função da framework para o teste 1 (Seguro contra o LCF)
+    // Usar a função da framework para o teste 1 
     mouse_enable_data_reporting(); 
     
     //subscrever interrupção do rato
@@ -74,7 +74,7 @@ int (mouse_test_async)(uint8_t idle_time) {
     //bitmasks
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
-
+        
     timer_reset_counter();
     int max_ticks = idle_time * 60;
 
