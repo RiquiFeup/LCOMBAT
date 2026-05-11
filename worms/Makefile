@@ -6,6 +6,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/drivers/keyboard
 .PATH: ${.CURDIR}/src/drivers/mouse
 .PATH: ${.CURDIR}/src/drivers/timer
+.PATH: ${.CURDIR}/src/drivers/rtc
 .PATH: ${.CURDIR}/src/drivers/video
 .PATH: ${.CURDIR}/src/drivers/utils
 .PATH: ${.CURDIR}/src/engine
@@ -17,6 +18,7 @@ SRCS = main.c \
        keyboard.c kbc.c \
        mouse.c \
        timer.c \
+       rtc.c \
        video.c \
        utils.c
 
@@ -27,6 +29,7 @@ CFLAGS += -pedantic -D _LCOM_OPTIMIZED_ \
           -I${.CURDIR}/src/drivers/keyboard \
           -I${.CURDIR}/src/drivers/mouse \
           -I${.CURDIR}/src/drivers/timer \
+          -I${.CURDIR}/src/drivers/rtc \
           -I${.CURDIR}/src/drivers/video \
           -I${.CURDIR}/src/drivers/utils
 
