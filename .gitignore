@@ -29,3 +29,16 @@ Thumbs.db
 
 # MINIX source
 .minix-src/
+
+
+*.txt
+
+# Executáveis compilados (sem extensão)
+lab1/lab1
+lab2/lab2
+lab3/lab3
+lab4/lab4
+lab5/lab5
+experiment/io_experiment
+*/service/*
+proj/proj
