@@ -10,7 +10,7 @@
 //   MODE_11A → 1280×1024, direct,  16 bpp (use XPM_5_6_5)
 //   MODE_14C → 1152×864,  direct,  32 bpp (use XPM_8_8_8_8)
 #define GAME_VIDEO_MODE   MODE_115
-#define GAME_XPM_TYPE     XPM_8_8_8
+#define GAME_XPM_TYPE     XPM_8_8_8_8
 
 #define GAME_FPS          60      // target frames per second
 #define TIMER_FREQ_HZ     60      // timer interrupt frequency
