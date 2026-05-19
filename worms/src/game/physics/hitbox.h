@@ -6,9 +6,6 @@
 
 /**
  * @brief Axis-aligned rectangle used for game collision checks.
- *
- * Hitbox is intentionally a small public data type: it has no ownership,
- * no dynamic memory, and no hidden invariant beyond non-negative dimensions.
  */
 typedef struct {
   uint16_t x;
