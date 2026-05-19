@@ -9,10 +9,12 @@ PROG=proj
 .PATH: ${.CURDIR}/src/drivers/rtc
 .PATH: ${.CURDIR}/src/drivers/video
 .PATH: ${.CURDIR}/src/drivers/utils
-.PATH: ${.CURDIR}/src/engine
 .PATH: ${.CURDIR}/src/game
 .PATH: ${.CURDIR}/src/game/physics
+.PATH: ${.CURDIR}/src/engine/renderer
+.PATH: ${.CURDIR}/src/engine/sprite
 .PATH: ${.CURDIR}/src/assets
+.PATH: ${.CURDIR}/src/assets/xpm
 
 # source code files to be compiled
 SRCS = main.c \
@@ -22,6 +24,9 @@ SRCS = main.c \
        timer.c \
        rtc.c \
        video.c \
+       renderer.c \
+       sprite.c \
+       assets.c \
        utils.c
 
 # additional compilation flags
@@ -33,7 +38,12 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/drivers/timer \
           -I${.CURDIR}/src/drivers/rtc \
           -I${.CURDIR}/src/drivers/video \
-          -I${.CURDIR}/src/drivers/utils
+          -I${.CURDIR}/src/drivers/utils \
+          -I${.CURDIR}/src/game/physics \
+          -I${.CURDIR}/src/engine/renderer \
+          -I${.CURDIR}/src/engine/sprite \
+          -I${.CURDIR}/src/assets \
+          -I${.CURDIR}/src/assets/xpm
 
 DPADD += ${LIBLCF}
 LDADD += -llcf -L.
