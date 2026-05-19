@@ -17,6 +17,11 @@ int main(int argc, char *argv[]) {
 }
 
 int (proj_main_loop)(int argc, char *argv[]) {
+  vbe_mode_info_t vmi;
+  if (vbe_get_mode_info(GAME_VIDEO_MODE, &vmi) == 0) {
+      printf("Video Mode 0x%X -> BitsPerPixel: %d\n", GAME_VIDEO_MODE, vmi.BitsPerPixel);
+  }
+
   if (map_vram(GAME_VIDEO_MODE) != 0) return 1;
   if (set_graphic_mode(GAME_VIDEO_MODE) != 0) return 1;
 
