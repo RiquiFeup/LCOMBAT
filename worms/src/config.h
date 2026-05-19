@@ -7,4 +7,4 @@
 #define BITS_PER_PIXEL    16
 #define FPS               60
 
-#endif // CONFIG_H
+#endif /* CONFIG_H */
