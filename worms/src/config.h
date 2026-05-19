@@ -1,10 +1,26 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// graphics
-#define SCREEN_W          1024
-#define SCREEN_H          768
-#define BITS_PER_PIXEL    16
-#define FPS               60
+#include "drivers/video/vbe.h"
+
+// Available modes (defined in vbe.h):
+//   MODE_105 → 1024×768,  indexed,  8 bpp
+//   MODE_110 → 640×480,   direct,  15 bpp
+//   MODE_115 → 800×600,   direct,  24 bpp
+//   MODE_11A → 1280×1024, direct,  16 bpp
+//   MODE_14C → 1152×864,  direct,  32 bpp
+#define GAME_VIDEO_MODE   MODE_115
+
+#define GAME_FPS          60      // target frames per second
+#define TIMER_FREQ_HZ     60      // timer interrupt frequency
+
+// 0xAARRGGBB (alpha only relevant for XPM sprite transparency checks)
+#define COLOR_BLACK       0xFF000000
+#define COLOR_WHITE       0xFFFFFFFF
+#define COLOR_RED         0xFFFF0000
+#define COLOR_GREEN       0xFF00FF00
+#define COLOR_BLUE        0xFF0000FF
+#define COLOR_DARK_BLUE   0xFF00008B
+#define COLOR_LIME        0xFF7CFC00
 
 #endif /* CONFIG_H */
