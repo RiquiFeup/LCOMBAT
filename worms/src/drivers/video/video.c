@@ -8,7 +8,6 @@ static unsigned bytes_per_pixel;  // bytes per pixel
 static unsigned page_size;        // bytes in one page = XRes * YRes * bpp
 static uint8_t draw_page = 1;     // page currently being drawn into (0 or 1)
 
-// ─── Mode setup ──────────────────────────────────────────────────────────────
 
 int (set_graphic_mode)(uint16_t mode) {
     reg86_t r86;
@@ -42,7 +41,7 @@ int (map_vram)(uint16_t mode) {
     bytes_per_pixel = (vmi.BitsPerPixel + 7) / 8;
     page_size = vmi.XResolution * vmi.YResolution * bytes_per_pixel;
 
-    // Map TWO pages of VRAM for page flipping
+    // Map two pages of VRAM for page flipping
     unsigned int vram_base = vmi.PhysBasePtr;
     unsigned int vram_size = page_size * 2;
 
@@ -105,7 +104,9 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
     uint8_t *buf = video_get_draw_buffer();
     unsigned int idx = (y * vmi.BytesPerScanLine) + (x * bytes_per_pixel);
     
-    memcpy(&buf[idx], &color, bytes_per_pixel);
+    if(memcpy(&buf[idx], &color, bytes_per_pixel) == NULL){
+        return 1;
+    }
 
     return 0;
 }
