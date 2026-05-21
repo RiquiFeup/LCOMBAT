@@ -23,6 +23,7 @@ SRCS = main.c \
        video.c \
        renderer.c \
        sprite.c \
+       animated_sprite.c \
        assets.c \
        utils.c
 
