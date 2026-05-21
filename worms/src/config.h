@@ -24,4 +24,4 @@
 #define COLOR_DARK_BLUE   0xFF00008B
 #define COLOR_LIME        0xFF7CFC00
 
-#endif // CONFIG_H
+#endif /* CONFIG_H */
