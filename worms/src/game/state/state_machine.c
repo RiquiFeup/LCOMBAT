@@ -14,16 +14,16 @@ static GameState state_game_over(GameContext *context, EventQueue *EventQueue);
 typedef GameState (*StateFunction)(GameContext *, EventQueue *);
 
 static StateFunction dispatch[STATE_COUNT] = {
-    state_splash,
-    state_menu,
-    state_settings,
-    state_game,
-    state_aim,
-    state_flight,
-    state_explosion,
-    state_turn_end,
-    state_pause,
-    state_game_over,
+    [STATE_SPLASH] = state_splash,
+    [STATE_MENU] = state_menu,
+    [STATE_SETTINGS] = state_settings,
+    [STATE_GAME]= state_game,
+    [STATE_AIM]= state_aim,
+    [STATE_FLIGHT]=state_flight,
+    [STATE_EXPLOSION] = state_explosion,
+    [STATE_TURN_END]= state_turn_end,
+    [STATE_PAUSE] = state_pause,
+    [STATE_GAME_OVER] = state_game_over,
 };
 
 static void state_enter(GameContext *context, GameState state) {}
