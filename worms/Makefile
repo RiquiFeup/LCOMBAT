@@ -11,6 +11,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/physics
 .PATH: ${.CURDIR}/src/engine/renderer
 .PATH: ${.CURDIR}/src/engine/sprite
+.PATH: ${.CURDIR}/src/engine/input
 .PATH: ${.CURDIR}/src/assets
 .PATH: ${.CURDIR}/src/assets/xpm
 
@@ -26,7 +27,8 @@ SRCS = main.c \
        sprite.c \
        animated_sprite.c \
        assets.c \
-       utils.c
+       utils.c \
+       input.c
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
@@ -36,9 +38,11 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/drivers/rtc \
           -I${.CURDIR}/src/drivers/video \
           -I${.CURDIR}/src/drivers/utils \
+          -I${.CURDIR}/src/game \
           -I${.CURDIR}/src/game/physics \
           -I${.CURDIR}/src/engine/renderer \
           -I${.CURDIR}/src/engine/sprite \
+          -I${.CURDIR}/src/engine/input \
           -I${.CURDIR}/src/assets \
           -I${.CURDIR}/src/assets/xpm
 
