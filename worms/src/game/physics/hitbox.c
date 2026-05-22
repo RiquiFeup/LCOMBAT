@@ -1,4 +1,4 @@
-#include "game/physics/hitbox.h"
+#include "hitbox.h"
 
 #include <stddef.h>
 
