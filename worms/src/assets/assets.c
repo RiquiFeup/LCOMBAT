@@ -2,21 +2,21 @@
 #include <stdio.h>
 
 
-#include "xpm/walk_0.xpm"
-#include "xpm/walk_1.xpm"
-#include "xpm/walk_2.xpm"
-#include "xpm/walk_3.xpm"
-#include "xpm/walk_4.xpm"
-#include "xpm/walk_5.xpm"
-#include "xpm/walk_6.xpm"
-#include "xpm/walk_7.xpm"
-#include "xpm/walk_8.xpm"
-#include "xpm/walk_9.xpm"
-#include "xpm/walk_10.xpm"
-#include "xpm/walk_11.xpm"
-#include "xpm/walk_12.xpm"
-#include "xpm/walk_13.xpm"
-#include "xpm/walk_14.xpm"
+#include "xpm/worm/worm_walk_r0.xpm"
+#include "xpm/worm/worm_walk_r1.xpm"
+#include "xpm/worm/worm_walk_r2.xpm"
+#include "xpm/worm/worm_walk_r3.xpm"
+#include "xpm/worm/worm_walk_r4.xpm"
+#include "xpm/worm/worm_walk_r5.xpm"
+#include "xpm/worm/worm_walk_r6.xpm"
+#include "xpm/worm/worm_walk_r7.xpm"
+#include "xpm/worm/worm_walk_r8.xpm"
+#include "xpm/worm/worm_walk_r9.xpm"
+#include "xpm/worm/worm_walk_r10.xpm"
+#include "xpm/worm/worm_walk_r11.xpm"
+#include "xpm/worm/worm_walk_r12.xpm"
+#include "xpm/worm/worm_walk_r13.xpm"
+#include "xpm/worm/worm_walk_r14.xpm"
 
 #define WORM_WALK_FRAMES 15
 static Sprite *s_worm_walk[WORM_WALK_FRAMES] = {NULL};
@@ -24,10 +24,10 @@ static Sprite *s_worm_walk[WORM_WALK_FRAMES] = {NULL};
 int load_all_assets(void) {
 
     xpm_map_t walk_maps[WORM_WALK_FRAMES] = {
-        (xpm_map_t)walk_0, (xpm_map_t)walk_1, (xpm_map_t)walk_2, (xpm_map_t)walk_3,
-        (xpm_map_t)walk_4, (xpm_map_t)walk_5, (xpm_map_t)walk_6, (xpm_map_t)walk_7,
-        (xpm_map_t)walk_8, (xpm_map_t)walk_9, (xpm_map_t)walk_10, (xpm_map_t)walk_11,
-        (xpm_map_t)walk_12, (xpm_map_t)walk_13, (xpm_map_t)walk_14
+        (xpm_map_t)worm_walk_r0, (xpm_map_t)worm_walk_r1, (xpm_map_t)worm_walk_r2, (xpm_map_t)worm_walk_r3,
+        (xpm_map_t)worm_walk_r4, (xpm_map_t)worm_walk_r5, (xpm_map_t)worm_walk_r6, (xpm_map_t)worm_walk_r7,
+        (xpm_map_t)worm_walk_r8, (xpm_map_t)worm_walk_r9, (xpm_map_t)worm_walk_r10, (xpm_map_t)worm_walk_r11,
+        (xpm_map_t)worm_walk_r12, (xpm_map_t)worm_walk_r13, (xpm_map_t)worm_walk_r14
     };
 
     for(int i = 0; i < WORM_WALK_FRAMES; i++) {
