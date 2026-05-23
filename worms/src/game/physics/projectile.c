@@ -2,6 +2,8 @@
 
 #include <stdlib.h>
 
+#include "../../config.h"
+
 struct Projectile {
   int32_t x;
   int32_t y;
@@ -43,6 +45,7 @@ void projectile_update(Projectile *projectile, uint16_t screen_width, uint16_t s
 
   projectile->x += projectile->vx;
   projectile->y += projectile->vy;
+  projectile->vy += PROJECTILE_GRAVITY;
 
   if (projectile->x < 0 ||
       projectile->x >= screen_width ||
