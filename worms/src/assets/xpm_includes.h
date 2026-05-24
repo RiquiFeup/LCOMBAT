@@ -1,7 +1,6 @@
 #ifndef XPM_INCLUDES_H
 #define XPM_INCLUDES_H
 
-/* Auto-generated includes for all XPM files */
 
 #include "xpm/worm/walk/wleft1.xpm"
 #include "xpm/worm/walk/wleft2.xpm"
