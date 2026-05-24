@@ -30,16 +30,18 @@ bool event_queue_empty(const EventQueue *q) {
     return q->count == 0;
 }
 
-int event_queue_push(EventQueue *q, GameEvent *event){
-    q->count ++;
+int event_queue_push(EventQueue *q, GameEvent *event) {
+    if (q->count == q->capacity) return -1;
+    q->count++;
     q->events[q->tail] = *event;
     q->tail = (q->tail + 1) % q->capacity;
     return 0;
 }
 
 int event_queue_pop(EventQueue *q, GameEvent *event) {
+    if (q->count == 0) return -1;
     *event = q->events[q->head];
     q->head = (q->head + 1) % q->capacity;
-    q->count --;
+    q->count--;
     return 0;
 }
