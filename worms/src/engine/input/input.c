@@ -28,7 +28,7 @@ static uint8_t sc_size = 0;
 #define SC_LEFT 0x4B
 #define SC_RIGHT 0x4D
 
-// Maps a complete scancode to an InputKey. Returns KEY_NONE for unrecognised codes.
+// Maps a scancode to an InputKey. Arrow keys share byte values 0x48/0x50/0x4B/0x4D with numpad,two_bytes is the only distinction
 static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
     if (two_bytes){
         switch (sc){
@@ -50,9 +50,20 @@ static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
 int input_init(uint8_t *kbd_bit, uint8_t *mouse_bit){
     if (kbd_bit == NULL || mouse_bit == NULL) return 1;
     if (kbd_subscribe_int(kbd_bit) != 0) return 1;
-    if (mouse_subscribe_int(mouse_bit) != 0) return 1;
+    if (mouse_subscribe_int(mouse_bit) != 0){
 
-    // Center mouse and get screen dimensions
+        // If mouse subscription fails, unsubscribe keyboard
+        kbd_unsubscribe_int();
+        return 1;
+    }
+
+    if (mouse_write_cmd(MOUSE_EN_DATA) != 0){
+
+        // If enabling mouse data reporting fails, unsubscribe both devices
+        mouse_unsubscribe_int();
+        kbd_unsubscribe_int();
+        return 1;
+    }
     screen_w = (int16_t)get_h_res();
     screen_h = (int16_t)get_v_res();
     mouse_x = screen_w / 2;
@@ -61,8 +72,9 @@ int input_init(uint8_t *kbd_bit, uint8_t *mouse_bit){
 }
 
 void input_cleanup(void){
-    kbd_unsubscribe_int();
+    mouse_write_cmd(MOUSE_DIS_DATA);
     mouse_unsubscribe_int();
+    kbd_unsubscribe_int();
 }
 
 void input_handle_keyboard(void){
@@ -89,10 +101,11 @@ void input_handle_mouse(void){
 
     struct packet *p = mouse_get_packet();
 
+    // delta_x: positive = right, negative = left (matches screen X, so we add)
+    // delta_y: positive = up, negative = down (opposite to screen Y which grows downward, so we subtract)
     mouse_x += (int16_t)p->delta_x;
     mouse_y -= (int16_t)p->delta_y;
     
-    // Clamp mouse position to screen bounds
     if (mouse_x < 0) mouse_x = 0;
     if (mouse_x >= screen_w) mouse_x = screen_w - 1;
     if (mouse_y < 0) mouse_y = 0;
