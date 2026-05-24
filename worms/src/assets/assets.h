@@ -1,24 +1,54 @@
 #ifndef ASSETS_H
 #define ASSETS_H
 
+#include <stdint.h>
 #include "../engine/sprite/sprite.h"
+
 
 /**
  * @brief Loads all game assets into memory.
- * Call this once in setup().
- * @return 0 on success, non-zero otherwise.
+ *        Call this ONCE before entering the game loop.
+ * @return 0 on success, non-zero on allocation failure.
  */
-int load_all_assets(void);
+int assets_init(void);
 
 /**
- * @brief Frees all loaded assets from memory.
- * Call this once in teardown().
+ * @brief Frees all loaded assets.
+ *        Call this ONCE during teardown.
  */
-void free_all_assets(void);
+void assets_cleanup(void);
 
-const Sprite* assets_get_ubuntu_logo(void);
-const Sprite* assets_get_wutl_bak(void);
-Sprite** assets_get_worm_walk_frames(void);
-uint8_t assets_get_worm_walk_count(void);
+Sprite *const *assets_get_walk_l(void);   
+Sprite *const *assets_get_walk_r(void);   
+uint8_t        assets_get_walk_count(void);
 
-#endif // ASSETS_H
+Sprite *const *assets_get_jump_l(void);
+Sprite *const *assets_get_jump_r(void);
+uint8_t        assets_get_jump_count(void);
+
+Sprite *const *assets_get_die(void);
+uint8_t        assets_get_die_count(void);
+
+Sprite *const *assets_get_idle1(void);   
+Sprite *const *assets_get_idle2(void);  
+Sprite *const *assets_get_idle3(void);  
+Sprite *const *assets_get_idle4(void);  
+uint8_t        assets_get_idle1_count(void);
+uint8_t        assets_get_idle2_count(void);
+uint8_t        assets_get_idle3_count(void);
+uint8_t        assets_get_idle4_count(void);
+
+const Sprite  *assets_get_bazooka(void);
+Sprite *const *assets_get_explosion(void); 
+uint8_t        assets_get_explosion_count(void);
+
+const Sprite  *assets_get_background(void);
+const Sprite  *assets_get_terrain(void);
+const Sprite  *assets_get_water(void);
+const Sprite  *assets_get_wind_l(void);
+const Sprite  *assets_get_wind_r(void);
+
+const Sprite  *assets_get_crosshair(void);
+const Sprite  *assets_get_cursor(void);
+
+#endif /* ASSETS_H */

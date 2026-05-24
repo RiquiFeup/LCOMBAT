@@ -1,53 +1,251 @@
 #include "assets.h"
-#include <stdio.h>
 
+#include "xpm_includes.h"
+#include <stdlib.h>
 
-#include "xpm/walk_0.xpm"
-#include "xpm/walk_1.xpm"
-#include "xpm/walk_2.xpm"
-#include "xpm/walk_3.xpm"
-#include "xpm/walk_4.xpm"
-#include "xpm/walk_5.xpm"
-#include "xpm/walk_6.xpm"
-#include "xpm/walk_7.xpm"
-#include "xpm/walk_8.xpm"
-#include "xpm/walk_9.xpm"
-#include "xpm/walk_10.xpm"
-#include "xpm/walk_11.xpm"
-#include "xpm/walk_12.xpm"
-#include "xpm/walk_13.xpm"
-#include "xpm/walk_14.xpm"
+#define WALK_FRAME_COUNT    15
+#define JUMP_FRAME_COUNT    15
+#define DIE_FRAME_COUNT     60
+#define IDLE1_FRAME_COUNT   20
+#define IDLE2_FRAME_COUNT    6
+#define IDLE3_FRAME_COUNT   12
+#define IDLE4_FRAME_COUNT   36
+#define EXPLOSION_FRAME_COUNT 8
 
-#define WORM_WALK_FRAMES 15
-static Sprite *s_worm_walk[WORM_WALK_FRAMES] = {NULL};
+static Sprite *s_walk_l[WALK_FRAME_COUNT];
+static Sprite *s_walk_r[WALK_FRAME_COUNT];
+static Sprite *s_jump_l[JUMP_FRAME_COUNT];
+static Sprite *s_jump_r[JUMP_FRAME_COUNT];
+static Sprite *s_die[DIE_FRAME_COUNT];
+static Sprite *s_idle1[IDLE1_FRAME_COUNT];
+static Sprite *s_idle2[IDLE2_FRAME_COUNT];
+static Sprite *s_idle3[IDLE3_FRAME_COUNT];
+static Sprite *s_idle4[IDLE4_FRAME_COUNT];
+static Sprite *s_bazooka;
+static Sprite *s_explosion[EXPLOSION_FRAME_COUNT];
+static Sprite *s_background;
+static Sprite *s_terrain;
+static Sprite *s_water;
+static Sprite *s_wind_l;
+static Sprite *s_wind_r;
+static Sprite *s_crosshair;
+static Sprite *s_cursor;
 
-int load_all_assets(void) {
+static int load_one(Sprite **slot, xpm_map_t xpm) {
+    *slot = create_sprite_xpm(xpm);
+    return (*slot == NULL) ? 1 : 0;
+}
 
-    xpm_map_t walk_maps[WORM_WALK_FRAMES] = {
-        (xpm_map_t)walk_0, (xpm_map_t)walk_1, (xpm_map_t)walk_2, (xpm_map_t)walk_3,
-        (xpm_map_t)walk_4, (xpm_map_t)walk_5, (xpm_map_t)walk_6, (xpm_map_t)walk_7,
-        (xpm_map_t)walk_8, (xpm_map_t)walk_9, (xpm_map_t)walk_10, (xpm_map_t)walk_11,
-        (xpm_map_t)walk_12, (xpm_map_t)walk_13, (xpm_map_t)walk_14
+int assets_init(void) {
+
+    static xpm_map_t walk_l_maps[WALK_FRAME_COUNT] = {
+        (xpm_map_t)wleft1,  (xpm_map_t)wleft2,  (xpm_map_t)wleft3,
+        (xpm_map_t)wleft4,  (xpm_map_t)wleft5,  (xpm_map_t)wleft6,
+        (xpm_map_t)wleft7,  (xpm_map_t)wleft8,  (xpm_map_t)wleft9,
+        (xpm_map_t)wleft10, (xpm_map_t)wleft11, (xpm_map_t)wleft12,
+        (xpm_map_t)wleft13, (xpm_map_t)wleft14, (xpm_map_t)wleft15
     };
+    for (int i = 0; i < WALK_FRAME_COUNT; i++)
+        if (load_one(&s_walk_l[i], walk_l_maps[i])) return 1;
 
-    for(int i = 0; i < WORM_WALK_FRAMES; i++) {
-        s_worm_walk[i] = create_sprite_xpm(walk_maps[i]);
-        if (!s_worm_walk[i]) return 1;
-    }
+    static xpm_map_t walk_r_maps[WALK_FRAME_COUNT] = {
+        (xpm_map_t)wright1,  (xpm_map_t)wright2,  (xpm_map_t)wright3,
+        (xpm_map_t)wright4,  (xpm_map_t)wright5,  (xpm_map_t)wright6,
+        (xpm_map_t)wright7,  (xpm_map_t)wright8,  (xpm_map_t)wright9,
+        (xpm_map_t)wright10, (xpm_map_t)wright11, (xpm_map_t)wright12,
+        (xpm_map_t)wright13, (xpm_map_t)wright14, (xpm_map_t)wright15
+    };
+    for (int i = 0; i < WALK_FRAME_COUNT; i++)
+        if (load_one(&s_walk_r[i], walk_r_maps[i])) return 1;
+
+    static xpm_map_t jump_l_maps[JUMP_FRAME_COUNT] = {
+        (xpm_map_t)jumpl1,  (xpm_map_t)jumpl2,  (xpm_map_t)jumpl3,
+        (xpm_map_t)jumpl4,  (xpm_map_t)jumpl5,  (xpm_map_t)jumpl6,
+        (xpm_map_t)jumpl7,  (xpm_map_t)jumpl8,  (xpm_map_t)jumpl9,
+        (xpm_map_t)jumpl10, (xpm_map_t)jumpl11, (xpm_map_t)jumpl12,
+        (xpm_map_t)jumpl13, (xpm_map_t)jumpl14, (xpm_map_t)jumpl15
+    };
+    for (int i = 0; i < JUMP_FRAME_COUNT; i++)
+        if (load_one(&s_jump_l[i], jump_l_maps[i])) return 1;
+
+    static xpm_map_t jump_r_maps[JUMP_FRAME_COUNT] = {
+        (xpm_map_t)jumpr1,  (xpm_map_t)jumpr2,  (xpm_map_t)jumpr3,
+        (xpm_map_t)jumpr4,  (xpm_map_t)jumpr5,  (xpm_map_t)jumpr6,
+        (xpm_map_t)jumpr7,  (xpm_map_t)jumpr8,  (xpm_map_t)jumpr9,
+        (xpm_map_t)jumpr10, (xpm_map_t)jumpr11, (xpm_map_t)jumpr12,
+        (xpm_map_t)jumpr13, (xpm_map_t)jumpr14, (xpm_map_t)jumpr15
+    };
+    for (int i = 0; i < JUMP_FRAME_COUNT; i++)
+        if (load_one(&s_jump_r[i], jump_r_maps[i])) return 1;
+
+    static xpm_map_t die_maps[DIE_FRAME_COUNT] = {
+        (xpm_map_t)die_die1,  (xpm_map_t)die_die2,  (xpm_map_t)die_die3,  (xpm_map_t)die_die4,
+        (xpm_map_t)die_die5,  (xpm_map_t)die_die6,  (xpm_map_t)die_die7,  (xpm_map_t)die_die8,
+        (xpm_map_t)die_die9,  (xpm_map_t)die_die10, (xpm_map_t)die_die11, (xpm_map_t)die_die12,
+        (xpm_map_t)die_die13, (xpm_map_t)die_die14, (xpm_map_t)die_die15, (xpm_map_t)die_die16,
+        (xpm_map_t)die_die17, (xpm_map_t)die_die18, (xpm_map_t)die_die19, (xpm_map_t)die_die20,
+        (xpm_map_t)die_die21, (xpm_map_t)die_die22, (xpm_map_t)die_die23, (xpm_map_t)die_die24,
+        (xpm_map_t)die_die25, (xpm_map_t)die_die26, (xpm_map_t)die_die27, (xpm_map_t)die_die28,
+        (xpm_map_t)die_die29, (xpm_map_t)die_die30, (xpm_map_t)die_die31, (xpm_map_t)die_die32,
+        (xpm_map_t)die_die33, (xpm_map_t)die_die34, (xpm_map_t)die_die35, (xpm_map_t)die_die36,
+        (xpm_map_t)die_die37, (xpm_map_t)die_die38, (xpm_map_t)die_die39, (xpm_map_t)die_die40,
+        (xpm_map_t)die_die41, (xpm_map_t)die_die42, (xpm_map_t)die_die43, (xpm_map_t)die_die44,
+        (xpm_map_t)die_die45, (xpm_map_t)die_die46, (xpm_map_t)die_die47, (xpm_map_t)die_die48,
+        (xpm_map_t)die_die49, (xpm_map_t)die_die50, (xpm_map_t)die_die51, (xpm_map_t)die_die52,
+        (xpm_map_t)die_die53, (xpm_map_t)die_die54, (xpm_map_t)die_die55, (xpm_map_t)die_die56,
+        (xpm_map_t)die_die57, (xpm_map_t)die_die58, (xpm_map_t)die_die59, (xpm_map_t)die_die60
+    };
+    for (int i = 0; i < DIE_FRAME_COUNT; i++)
+        if (load_one(&s_die[i], die_maps[i])) return 1;
+
+    static xpm_map_t idle1_maps[IDLE1_FRAME_COUNT] = {
+        (xpm_map_t)worm_idle1_r0,  (xpm_map_t)worm_idle1_r1,
+        (xpm_map_t)worm_idle1_r2,  (xpm_map_t)worm_idle1_r3,
+        (xpm_map_t)worm_idle1_r4,  (xpm_map_t)worm_idle1_r5,
+        (xpm_map_t)worm_idle1_r6,  (xpm_map_t)worm_idle1_r7,
+        (xpm_map_t)worm_idle1_r8,  (xpm_map_t)worm_idle1_r9,
+        (xpm_map_t)worm_idle1_r10, (xpm_map_t)worm_idle1_r11,
+        (xpm_map_t)worm_idle1_r12, (xpm_map_t)worm_idle1_r13,
+        (xpm_map_t)worm_idle1_r14, (xpm_map_t)worm_idle1_r15,
+        (xpm_map_t)worm_idle1_r16, (xpm_map_t)worm_idle1_r17,
+        (xpm_map_t)worm_idle1_r18, (xpm_map_t)worm_idle1_r19
+    };
+    for (int i = 0; i < IDLE1_FRAME_COUNT; i++)
+        if (load_one(&s_idle1[i], idle1_maps[i])) return 1;
+
+    static xpm_map_t idle2_maps[IDLE2_FRAME_COUNT] = {
+        (xpm_map_t)worm_idle2_r0, (xpm_map_t)worm_idle2_r1,
+        (xpm_map_t)worm_idle2_r2, (xpm_map_t)worm_idle2_r3,
+        (xpm_map_t)worm_idle2_r4, (xpm_map_t)worm_idle2_r5
+    };
+    for (int i = 0; i < IDLE2_FRAME_COUNT; i++)
+        if (load_one(&s_idle2[i], idle2_maps[i])) return 1;
+
+    static xpm_map_t idle3_maps[IDLE3_FRAME_COUNT] = {
+        (xpm_map_t)worm_idle3_r0,  (xpm_map_t)worm_idle3_r1,
+        (xpm_map_t)worm_idle3_r2,  (xpm_map_t)worm_idle3_r3,
+        (xpm_map_t)worm_idle3_r4,  (xpm_map_t)worm_idle3_r5,
+        (xpm_map_t)worm_idle3_r6,  (xpm_map_t)worm_idle3_r7,
+        (xpm_map_t)worm_idle3_r8,  (xpm_map_t)worm_idle3_r9,
+        (xpm_map_t)worm_idle3_r10, (xpm_map_t)worm_idle3_r11
+    };
+    for (int i = 0; i < IDLE3_FRAME_COUNT; i++)
+        if (load_one(&s_idle3[i], idle3_maps[i])) return 1;
+
+    static xpm_map_t idle4_maps[IDLE4_FRAME_COUNT] = {
+        (xpm_map_t)worm_idle4_r0,  (xpm_map_t)worm_idle4_r1,
+        (xpm_map_t)worm_idle4_r2,  (xpm_map_t)worm_idle4_r3,
+        (xpm_map_t)worm_idle4_r4,  (xpm_map_t)worm_idle4_r5,
+        (xpm_map_t)worm_idle4_r6,  (xpm_map_t)worm_idle4_r7,
+        (xpm_map_t)worm_idle4_r8,  (xpm_map_t)worm_idle4_r9,
+        (xpm_map_t)worm_idle4_r10, (xpm_map_t)worm_idle4_r11,
+        (xpm_map_t)worm_idle4_r12, (xpm_map_t)worm_idle4_r13,
+        (xpm_map_t)worm_idle4_r14, (xpm_map_t)worm_idle4_r15,
+        (xpm_map_t)worm_idle4_r16, (xpm_map_t)worm_idle4_r17,
+        (xpm_map_t)worm_idle4_r18, (xpm_map_t)worm_idle4_r19,
+        (xpm_map_t)worm_idle4_r20, (xpm_map_t)worm_idle4_r21,
+        (xpm_map_t)worm_idle4_r22, (xpm_map_t)worm_idle4_r23,
+        (xpm_map_t)worm_idle4_r24, (xpm_map_t)worm_idle4_r25,
+        (xpm_map_t)worm_idle4_r26, (xpm_map_t)worm_idle4_r27,
+        (xpm_map_t)worm_idle4_r28, (xpm_map_t)worm_idle4_r29,
+        (xpm_map_t)worm_idle4_r30, (xpm_map_t)worm_idle4_r31,
+        (xpm_map_t)worm_idle4_r32, (xpm_map_t)worm_idle4_r33,
+        (xpm_map_t)worm_idle4_r34, (xpm_map_t)worm_idle4_r35
+    };
+    for (int i = 0; i < IDLE4_FRAME_COUNT; i++)
+        if (load_one(&s_idle4[i], idle4_maps[i])) return 1;
+
+    if (load_one(&s_bazooka, (xpm_map_t)bazooka)) return 1;
+
+    static xpm_map_t exp_maps[EXPLOSION_FRAME_COUNT] = {
+        (xpm_map_t)explosion_1, (xpm_map_t)explosion_2,
+        (xpm_map_t)explosion_3, (xpm_map_t)explosion_4,
+        (xpm_map_t)explosion_5, (xpm_map_t)explosion_6,
+        (xpm_map_t)explosion_7, (xpm_map_t)explosion_8
+    };
+    for (int i = 0; i < EXPLOSION_FRAME_COUNT; i++)
+        if (load_one(&s_explosion[i], exp_maps[i])) return 1;
+
+    if (load_one(&s_background, (xpm_map_t)background_xpm)) return 1;
+    if (load_one(&s_terrain,  (xpm_map_t)terrenocomrelva)) return 1;
+    if (load_one(&s_water,    (xpm_map_t)water))           return 1;
+    if (load_one(&s_wind_l,   (xpm_map_t)windl))           return 1;
+    if (load_one(&s_wind_r,   (xpm_map_t)windr))           return 1;
+
+    if (load_one(&s_crosshair, (xpm_map_t)crosshair)) return 1;
+    if (load_one(&s_cursor,    (xpm_map_t)cursor))    return 1;
 
     return 0;
 }
 
-void free_all_assets(void) {
-   
-    for(int i = 0; i < WORM_WALK_FRAMES; i++) {
-        if (s_worm_walk[i]) {
-            destroy_sprite(s_worm_walk[i]);
-            s_worm_walk[i] = NULL;
-        }
+void assets_cleanup(void) {
+    int i;
+
+    for (i = 0; i < WALK_FRAME_COUNT; i++) {
+        destroy_sprite(s_walk_l[i]); s_walk_l[i] = NULL;
+        destroy_sprite(s_walk_r[i]); s_walk_r[i] = NULL;
     }
+    for (i = 0; i < JUMP_FRAME_COUNT; i++) {
+        destroy_sprite(s_jump_l[i]); s_jump_l[i] = NULL;
+        destroy_sprite(s_jump_r[i]); s_jump_r[i] = NULL;
+    }
+    for (i = 0; i < DIE_FRAME_COUNT; i++) {
+        destroy_sprite(s_die[i]); s_die[i] = NULL;
+    }
+    for (i = 0; i < IDLE1_FRAME_COUNT; i++) {
+        destroy_sprite(s_idle1[i]); s_idle1[i] = NULL;
+    }
+    for (i = 0; i < IDLE2_FRAME_COUNT; i++) {
+        destroy_sprite(s_idle2[i]); s_idle2[i] = NULL;
+    }
+    for (i = 0; i < IDLE3_FRAME_COUNT; i++) {
+        destroy_sprite(s_idle3[i]); s_idle3[i] = NULL;
+    }
+    for (i = 0; i < IDLE4_FRAME_COUNT; i++) {
+        destroy_sprite(s_idle4[i]); s_idle4[i] = NULL;
+    }
+    destroy_sprite(s_bazooka);   s_bazooka  = NULL;
+    for (i = 0; i < EXPLOSION_FRAME_COUNT; i++) {
+        destroy_sprite(s_explosion[i]); s_explosion[i] = NULL;
+    }
+    destroy_sprite(s_background); s_background = NULL;
+    destroy_sprite(s_terrain);   s_terrain  = NULL;
+    destroy_sprite(s_water);     s_water    = NULL;
+    destroy_sprite(s_wind_l);    s_wind_l   = NULL;
+    destroy_sprite(s_wind_r);    s_wind_r   = NULL;
+    destroy_sprite(s_crosshair); s_crosshair = NULL;
+    destroy_sprite(s_cursor);    s_cursor   = NULL;
 }
 
-// Getters
-Sprite** assets_get_worm_walk_frames(void) { return s_worm_walk; }
-uint8_t assets_get_worm_walk_count(void)   { return WORM_WALK_FRAMES; }
+Sprite *const *assets_get_walk_l(void)      { return s_walk_l; }
+Sprite *const *assets_get_walk_r(void)      { return s_walk_r; }
+uint8_t        assets_get_walk_count(void)  { return WALK_FRAME_COUNT; }
+
+Sprite *const *assets_get_jump_l(void)      { return s_jump_l; }
+Sprite *const *assets_get_jump_r(void)      { return s_jump_r; }
+uint8_t        assets_get_jump_count(void)  { return JUMP_FRAME_COUNT; }
+
+Sprite *const *assets_get_die(void)         { return s_die; }
+uint8_t        assets_get_die_count(void)   { return DIE_FRAME_COUNT; }
+
+Sprite *const *assets_get_idle1(void)       { return s_idle1; }
+Sprite *const *assets_get_idle2(void)       { return s_idle2; }
+Sprite *const *assets_get_idle3(void)       { return s_idle3; }
+Sprite *const *assets_get_idle4(void)       { return s_idle4; }
+uint8_t        assets_get_idle1_count(void) { return IDLE1_FRAME_COUNT; }
+uint8_t        assets_get_idle2_count(void) { return IDLE2_FRAME_COUNT; }
+uint8_t        assets_get_idle3_count(void) { return IDLE3_FRAME_COUNT; }
+uint8_t        assets_get_idle4_count(void) { return IDLE4_FRAME_COUNT; }
+
+const Sprite  *assets_get_bazooka(void)          { return s_bazooka; }
+Sprite *const *assets_get_explosion(void)         { return s_explosion; }
+uint8_t        assets_get_explosion_count(void)   { return EXPLOSION_FRAME_COUNT; }
+
+const Sprite  *assets_get_background(void) { return s_background; }
+const Sprite  *assets_get_terrain(void)    { return s_terrain; }
+const Sprite  *assets_get_water(void)      { return s_water; }
+const Sprite  *assets_get_wind_l(void)     { return s_wind_l; }
+const Sprite  *assets_get_wind_r(void)     { return s_wind_r; }
+
+const Sprite  *assets_get_crosshair(void)  { return s_crosshair; }
+const Sprite  *assets_get_cursor(void)     { return s_cursor; }

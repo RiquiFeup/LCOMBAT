@@ -2,7 +2,7 @@
 #include <stdlib.h>
 
 struct AnimatedSprite {
-  Sprite   **frames;
+  Sprite   *const *frames;
   uint8_t    frame_count;
   uint8_t    current_frame;
   uint8_t    ticks_per_frame;
@@ -11,7 +11,7 @@ struct AnimatedSprite {
   bool       done;
 };
 
-AnimatedSprite* animated_sprite_create(Sprite **frames, uint8_t frame_count, uint8_t ticks_per_frame, bool loop) {
+AnimatedSprite* animated_sprite_create(Sprite *const *frames, uint8_t frame_count, uint8_t ticks_per_frame, bool loop) {
 
   if (frames == NULL || frame_count == 0) return NULL;
 
