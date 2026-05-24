@@ -15,6 +15,8 @@
 #define GAME_FPS          60      // target frames per second
 #define TIMER_FREQ_HZ     60      // timer interrupt frequency
 
+#define PROJECTILE_GRAVITY 1      // vertical speed increase per tick (increase because of the coordinate system)
+
 // 0xAARRGGBB (alpha only relevant for XPM sprite transparency checks)
 #define COLOR_BLACK       0xFF000000
 #define COLOR_WHITE       0xFFFFFFFF
@@ -24,4 +26,4 @@
 #define COLOR_DARK_BLUE   0xFF00008B
 #define COLOR_LIME        0xFF7CFC00
 
-#endif // CONFIG_H
+#endif /* CONFIG_H */
