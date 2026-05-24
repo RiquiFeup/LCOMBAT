@@ -10,17 +10,6 @@
 void renderer_clear(void);
 
 /**
- * @brief Draws a single pixel into the hidden draw buffer.
- * @return 0 on success, 1 if out of bounds.
- */
-int renderer_draw_pixel(uint16_t x, uint16_t y, uint32_t color);
-
-/**
- * @brief Draws a filled rectangle into the hidden draw buffer.
- */
-int renderer_draw_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color);
-
-/**
  * @brief Draws an XPM sprite at (x, y), skipping transparent pixels.
  * @param sprite Sprite created with create_sprite_xpm().
  * @return 0 on success, 1 on error.

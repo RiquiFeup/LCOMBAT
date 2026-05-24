@@ -51,6 +51,7 @@ uint16_t (get_h_res)();
 uint16_t (get_v_res)();
 unsigned (get_bytes_per_pixel)();
 unsigned (get_bits_per_pixel)();
+unsigned (get_bytes_per_scanline)();
 
 /**
  * @brief Draws a single pixel into the draw buffer.

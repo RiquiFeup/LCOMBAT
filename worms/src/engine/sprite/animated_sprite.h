@@ -15,7 +15,7 @@ typedef struct AnimatedSprite AnimatedSprite;
  * @param ticks_per_frame Velocidade da animação 
  * @param loop True se a animação dá ciclo infinito, False se pára no fim.
  */
-AnimatedSprite* animated_sprite_create(Sprite **frames, uint8_t frame_count, uint8_t ticks_per_frame, bool loop);
+AnimatedSprite* animated_sprite_create(Sprite *const *frames, uint8_t frame_count, uint8_t ticks_per_frame, bool loop);
 
 /**
  * @brief Liberta a memória da AnimatedSprite

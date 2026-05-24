@@ -96,6 +96,7 @@ uint16_t (get_h_res)()           { return vmi.XResolution; }
 uint16_t (get_v_res)()           { return vmi.YResolution; }
 unsigned (get_bytes_per_pixel)() { return bytes_per_pixel; }
 unsigned (get_bits_per_pixel)()  { return vmi.BitsPerPixel; }
+unsigned (get_bytes_per_scanline)() { return vmi.BytesPerScanLine; }
 
 
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
@@ -107,7 +108,7 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
     if(memcpy(&buf[idx], &color, bytes_per_pixel) == NULL){
         return 1;
     }
-
+        
     return 0;
 }
 
