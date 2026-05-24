@@ -16,6 +16,7 @@ PROG=proj
 
 SRCS = main.c \
        hitbox.c \
+       projectile.c \
        keyboard.c kbc.c \
        mouse.c \
        timer.c \
