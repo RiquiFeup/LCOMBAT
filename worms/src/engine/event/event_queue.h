@@ -24,5 +24,6 @@ void event_queue_destroy(EventQueue *q);
 int event_queue_push(EventQueue *q, GameEvent *event);
 int event_queue_pop(EventQueue *q, GameEvent *event);
 bool event_queue_empty(const EventQueue *q);
+bool event_queue_full(const EventQueue *q);
 
 #endif
