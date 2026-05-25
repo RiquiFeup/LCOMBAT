@@ -1,0 +1,65 @@
+#ifndef WORM_H
+#define WORM_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "../../engine/physics/hitbox.h"
+
+typedef struct Worm Worm;
+
+/**
+ * @brief Creates a living worm at a top-left position.
+ * @param x Initial x coordinate.
+ * @param y Initial y coordinate.
+ * @return Pointer to the worm, or NULL on allocation failure.
+ */
+Worm *worm_create(int32_t x, int32_t y);
+
+/**
+ * @brief Frees a worm.
+ * @param worm Worm to destroy. NULL is accepted.
+ */
+void worm_destroy(Worm *worm);
+
+/**
+ * @brief Applies damage, clamping health at zero.
+ * @param worm Worm taking damage. NULL is accepted.
+ * @param damage Damage amount.
+ */
+void worm_take_damage(Worm *worm, uint16_t damage);
+
+/**
+ * @brief Gets the current collision area.
+ * @return A hitbox, or an empty hitbox for NULL, dead, or negative-position worms.
+ */
+Hitbox worm_get_hitbox(const Worm *worm);
+
+/**
+ * @brief Gets the horizontal position.
+ * @param worm Worm to inspect. Must not be NULL.
+ * @return Position.
+ */
+int32_t worm_get_x(const Worm *worm);
+
+/**
+ * @brief Gets the vertical position.
+ * @param worm Worm to inspect. Must not be NULL.
+ * @return Position.
+ */
+int32_t worm_get_y(const Worm *worm);
+
+/**
+ * @brief Gets current health.
+ * @param worm Worm to inspect. Must not be NULL.
+ * @return Health.
+ */
+uint16_t worm_get_health(const Worm *worm);
+
+/**
+ * @brief Checks whether a worm remains alive.
+ * @return true when it has non-zero health, false otherwise.
+ */
+bool worm_is_alive(const Worm *worm);
+
+#endif /* WORM_H */
