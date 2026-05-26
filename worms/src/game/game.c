@@ -37,3 +37,23 @@ void game_context_destroy(GameContext *context) {
   projectile_destroy(context->projectile);
   free(context);
 }
+
+EventQueue *game_context_get_queue(GameContext *context) {
+  return context->queue;
+}
+
+Worm *game_context_get_worm(GameContext *context, int index){
+  return context->worms[index];
+}
+
+int game_context_get_current_player(const GameContext *context){
+  return context->current_player;
+}
+
+Projectile *game_context_get_projectile(const GameContext *context){
+  return context->projectile;
+}
+
+uint32_t game_context_ticks_left(const GameContext *context) {
+  return context->turn_ticks;
+}
