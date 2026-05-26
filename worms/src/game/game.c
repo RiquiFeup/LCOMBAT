@@ -57,3 +57,21 @@ Projectile *game_context_get_projectile(const GameContext *context){
 uint32_t game_context_ticks_left(const GameContext *context) {
   return context->turn_ticks;
 }
+
+void game_context_set_projectile(GameContext *context, Projectile *projectile) {
+  projectile_destroy(context->projectile);
+  context->projectile = projectile;
+}
+
+void game_context_tick(GameContext *context) {
+  context->turn_ticks--;
+}
+
+void game_context_reset_turn(GameContext *context) {
+  context->turn_ticks = TURN_DURATION_TICKS;
+}
+
+void game_context_next_player(GameContext *context) {
+  context->current_player = (context->current_player + 1) % 2;
+  game_context_reset_turn(context);
+}
