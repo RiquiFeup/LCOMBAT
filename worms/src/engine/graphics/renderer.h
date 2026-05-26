@@ -2,7 +2,7 @@
 #define RENDERER_H
 
 #include <stdint.h>
-#include "../../engine/sprite/sprite.h"
+#include "sprite.h"
 
 /**
  * @brief Clears the entire draw buffer with black.
