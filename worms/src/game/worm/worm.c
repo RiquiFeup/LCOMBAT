@@ -66,3 +66,9 @@ uint16_t worm_get_health(const Worm *worm) {
 bool worm_is_alive(const Worm *worm) {
   return worm->health > 0;
 }
+
+void worm_move(Worm *worm, int32_t dx) {
+  if (worm == NULL || !worm_is_alive(worm)) return;
+
+  worm->x += dx;
+}
