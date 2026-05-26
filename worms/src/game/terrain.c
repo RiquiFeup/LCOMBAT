@@ -2,7 +2,7 @@
 #include "../config.h"
 #include <string.h>
 
-#include "../engine/renderer/renderer.h"
+#include "../engine/graphics/renderer.h"
 #include "../assets/assets.h"
 
 static uint8_t s_terrain_map[TERRAIN_WIDTH][TERRAIN_HEIGHT];
