@@ -12,6 +12,9 @@
 #define GAME_VIDEO_MODE   MODE_115
 #define GAME_XPM_TYPE     XPM_8_8_8_8
 
+#define TERRAIN_WIDTH     800
+#define TERRAIN_HEIGHT    600
+
 #define GAME_FPS          60      // target frames per second
 #define TIMER_FREQ_HZ     60      // timer interrupt frequency
 

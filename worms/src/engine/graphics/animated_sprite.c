@@ -61,6 +61,13 @@ void animated_sprite_tick(AnimatedSprite *as) {
   }
 }
 
+void animated_sprite_reset(AnimatedSprite *as) {
+  if (as == NULL) return;
+  as->current_frame = 0;
+  as->ticks_left = as->ticks_per_frame;
+  as->done = false;
+}
+
 const Sprite* animated_sprite_get_current_frame(const AnimatedSprite *as) {
   if (as == NULL || as->frames == NULL) return NULL;
   return as->frames[as->current_frame];

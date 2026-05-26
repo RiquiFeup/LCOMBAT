@@ -30,6 +30,7 @@ SRCS = main.c \
        animated_sprite.c \
        assets.c \
        utils.c \
+       terrain.c \
        input.c
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
