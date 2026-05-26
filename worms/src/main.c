@@ -1,8 +1,8 @@
 #include <lcom/lcf.h>
 #include "config.h"
 #include "drivers/video/video.h"
-#include "engine/renderer/renderer.h"
-#include "engine/sprite/animated_sprite.h"
+#include "engine/graphics/renderer.h"
+#include "engine/graphics/animated_sprite.h"
 #include "assets/assets.h"
 
 int main(int argc, char *argv[]) {

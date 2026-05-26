@@ -2,7 +2,7 @@
 #define ASSETS_H
 
 #include <stdint.h>
-#include "../engine/sprite/sprite.h"
+#include "../engine/graphics/sprite.h"
 
 
 /**

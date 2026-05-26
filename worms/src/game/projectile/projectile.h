@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "hitbox.h"
+#include "../../engine/physics/hitbox.h"
 
 typedef struct Projectile Projectile;
 

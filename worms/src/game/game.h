@@ -1,7 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "../engine/event_queue.h"
+#include "../engine/event/event_queue.h"
 
 typedef struct GameContext GameContext;
 
