@@ -44,9 +44,45 @@ static void test_worm_damage_and_death(void) {
   worm_destroy(worm);
 }
 
+static void test_worm_horizontal_movement(void) {
+  Worm *worm = worm_create(20, 40);
+
+  assert(worm != NULL);
+
+  worm_move(worm, 5);
+  assert(worm_get_x(worm) == 25);
+  assert(worm_get_y(worm) == 40);
+
+  worm_move(worm, -10);
+  assert(worm_get_x(worm) == 15);
+  assert(worm_get_y(worm) == 40);
+
+  worm_destroy(worm);
+}
+
+static void test_dead_worm_does_not_move(void) {
+  Worm *worm = worm_create(20, 40);
+
+  assert(worm != NULL);
+
+  worm_take_damage(worm, WORM_INITIAL_HEALTH);
+  worm_move(worm, 5);
+  assert(worm_get_x(worm) == 20);
+  assert(worm_get_y(worm) == 40);
+
+  worm_destroy(worm);
+}
+
+static void test_moving_null_worm_is_safe(void) {
+  worm_move(NULL, 5);
+}
+
 int main(void) {
   test_worm_creation_and_hitbox();
   test_worm_damage_and_death();
+  test_worm_horizontal_movement();
+  test_dead_worm_does_not_move();
+  test_moving_null_worm_is_safe();
 
   return 0;
 }
