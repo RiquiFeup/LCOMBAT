@@ -4,6 +4,7 @@
 #include "engine/renderer/renderer.h"
 #include "engine/sprite/animated_sprite.h"
 #include "assets/assets.h"
+#include "game/terrain.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -31,6 +32,12 @@ int (proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
+  if (terrain_init() != 0) {
+    assets_cleanup();
+    video_exit();
+    return 1;
+  }
+
   AnimatedSprite *anim_walk_l = animated_sprite_create(assets_get_walk_l(), assets_get_walk_count(), 5, true);
   AnimatedSprite *anim_walk_r = animated_sprite_create(assets_get_walk_r(), assets_get_walk_count(), 5, true);
   AnimatedSprite *anim_jump_l = animated_sprite_create(assets_get_jump_l(), assets_get_jump_count(), 5, true);
@@ -40,14 +47,19 @@ int (proj_main_loop)(int argc, char *argv[]) {
   AnimatedSprite *anim_idle2 = animated_sprite_create(assets_get_idle2(), assets_get_idle2_count(), 5, true);
   AnimatedSprite *anim_idle3 = animated_sprite_create(assets_get_idle3(), assets_get_idle3_count(), 5, true);
   AnimatedSprite *anim_idle4 = animated_sprite_create(assets_get_idle4(), assets_get_idle4_count(), 5, true);
-  AnimatedSprite *anim_explosion = animated_sprite_create(assets_get_explosion(), assets_get_explosion_count(), 5, true);
+  AnimatedSprite *anim_explosion = animated_sprite_create(assets_get_explosion(), assets_get_explosion_count(), 5, false);
 
   for (int i = 0; i < 600; i++) { 
+    if (i % 60 == 0) {
+      terrain_explode(100 + (i / 60) * 50, 450, 40);
+      animated_sprite_reset(anim_explosion); 
+    }
+
     renderer_clear(); 
     
     // Draw static assets
     renderer_draw_sprite(assets_get_background(), 0, 0);
-    renderer_draw_sprite(assets_get_terrain(), 0, 0);
+    terrain_draw();
     renderer_draw_sprite(assets_get_water(), 0, 500);
     
     renderer_draw_sprite(assets_get_wind_l(), 10, 10);
@@ -67,7 +79,11 @@ int (proj_main_loop)(int argc, char *argv[]) {
     if (anim_idle2) { renderer_draw_sprite(animated_sprite_get_current_frame(anim_idle2), 80, 120); animated_sprite_tick(anim_idle2); }
     if (anim_idle3) { renderer_draw_sprite(animated_sprite_get_current_frame(anim_idle3), 150, 120); animated_sprite_tick(anim_idle3); }
     if (anim_idle4) { renderer_draw_sprite(animated_sprite_get_current_frame(anim_idle4), 220, 120); animated_sprite_tick(anim_idle4); }
-    if (anim_explosion) { renderer_draw_sprite(animated_sprite_get_current_frame(anim_explosion), 290, 120); animated_sprite_tick(anim_explosion); }
+    
+    if (anim_explosion && !animated_sprite_is_done(anim_explosion)) { 
+      renderer_draw_sprite(animated_sprite_get_current_frame(anim_explosion), 100 + (i / 60) * 50 - 30, 450 - 30); 
+      animated_sprite_tick(anim_explosion); 
+    }
 
     renderer_flip();
     
@@ -85,6 +101,7 @@ int (proj_main_loop)(int argc, char *argv[]) {
   if (anim_idle4) animated_sprite_destroy(anim_idle4);
   if (anim_explosion) animated_sprite_destroy(anim_explosion);
 
+  terrain_cleanup();
   assets_cleanup();
   if (video_exit() != 0) return 1;
 

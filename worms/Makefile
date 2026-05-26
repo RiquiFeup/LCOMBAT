@@ -15,36 +15,9 @@ PROG=proj
 .PATH: ${.CURDIR}/src/assets
 .PATH: ${.CURDIR}/src/assets/xpm
 
-SRCS = main.c \
-       hitbox.c \
-       projectile.c \
-       keyboard.c kbc.c \
-       mouse.c \
-       timer.c \
-       rtc.c \
-       video.c \
-       renderer.c \
-       sprite.c \
-       animated_sprite.c \
-       assets.c \
-       utils.c \
-       input.c
+SRCS = main.c hitbox.c projectile.c keyboard.c kbc.c mouse.c timer.c rtc.c video.c renderer.c sprite.c animated_sprite.c assets.c utils.c input.c terrain.c
 
-CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
-          -I${.CURDIR}/src \
-          -I${.CURDIR}/src/drivers/keyboard \
-          -I${.CURDIR}/src/drivers/mouse \
-          -I${.CURDIR}/src/drivers/timer \
-          -I${.CURDIR}/src/drivers/rtc \
-          -I${.CURDIR}/src/drivers/video \
-          -I${.CURDIR}/src/drivers/utils \
-          -I${.CURDIR}/src/game \
-          -I${.CURDIR}/src/game/physics \
-          -I${.CURDIR}/src/engine/renderer \
-          -I${.CURDIR}/src/engine/sprite \
-          -I${.CURDIR}/src/engine/input \
-          -I${.CURDIR}/src/assets \
-          -I${.CURDIR}/src/assets/xpm
+CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra -I${.CURDIR}/src -I${.CURDIR}/src/drivers/keyboard -I${.CURDIR}/src/drivers/mouse -I${.CURDIR}/src/drivers/timer -I${.CURDIR}/src/drivers/rtc -I${.CURDIR}/src/drivers/video -I${.CURDIR}/src/drivers/utils -I${.CURDIR}/src/game -I${.CURDIR}/src/game/physics -I${.CURDIR}/src/engine/renderer -I${.CURDIR}/src/engine/sprite -I${.CURDIR}/src/engine/input -I${.CURDIR}/src/assets -I${.CURDIR}/src/assets/xpm
 
 DPADD += ${LIBLCF}
 LDADD += -llcf -L.
