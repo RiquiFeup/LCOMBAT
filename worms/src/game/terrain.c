@@ -2,6 +2,9 @@
 #include "../config.h"
 #include <string.h>
 
+#include "../engine/renderer/renderer.h"
+#include "../assets/assets.h"
+
 static uint8_t s_terrain_map[TERRAIN_WIDTH][TERRAIN_HEIGHT];
 
 static inline bool is_in_bounds(int x, int y) {
@@ -33,9 +36,6 @@ void terrain_explode(int cx, int cy, int radius) {
         }
     }
 }
-
-#include "../engine/renderer/renderer.h"
-#include "../assets/assets.h"
 
 void terrain_draw(void) {
     renderer_draw_terrain(assets_get_terrain(), 0, 0, (const uint8_t *)s_terrain_map, TERRAIN_WIDTH, TERRAIN_HEIGHT);
