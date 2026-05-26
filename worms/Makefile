@@ -8,16 +8,47 @@ PROG=proj
 .PATH: ${.CURDIR}/src/drivers/video
 .PATH: ${.CURDIR}/src/drivers/utils
 .PATH: ${.CURDIR}/src/game
-.PATH: ${.CURDIR}/src/game/physics
-.PATH: ${.CURDIR}/src/engine/renderer
-.PATH: ${.CURDIR}/src/engine/sprite
+.PATH: ${.CURDIR}/src/game/worm
+.PATH: ${.CURDIR}/src/game/projectile
+.PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
+.PATH: ${.CURDIR}/src/engine/physics
 .PATH: ${.CURDIR}/src/assets
 .PATH: ${.CURDIR}/src/assets/xpm
 
-SRCS = main.c hitbox.c projectile.c keyboard.c kbc.c mouse.c timer.c rtc.c video.c renderer.c sprite.c animated_sprite.c assets.c utils.c input.c terrain.c
+SRCS = main.c \
+       hitbox.c \
+       projectile.c \
+       worm.c \
+       keyboard.c kbc.c \
+       mouse.c \
+       timer.c \
+       rtc.c \
+       video.c \
+       renderer.c \
+       sprite.c \
+       animated_sprite.c \
+       assets.c \
+       utils.c \
+       terrain.c \
+       input.c
 
-CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra -I${.CURDIR}/src -I${.CURDIR}/src/drivers/keyboard -I${.CURDIR}/src/drivers/mouse -I${.CURDIR}/src/drivers/timer -I${.CURDIR}/src/drivers/rtc -I${.CURDIR}/src/drivers/video -I${.CURDIR}/src/drivers/utils -I${.CURDIR}/src/game -I${.CURDIR}/src/game/physics -I${.CURDIR}/src/engine/renderer -I${.CURDIR}/src/engine/sprite -I${.CURDIR}/src/engine/input -I${.CURDIR}/src/assets -I${.CURDIR}/src/assets/xpm
+CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
+          -I${.CURDIR}/src \
+          -I${.CURDIR}/src/drivers/keyboard \
+          -I${.CURDIR}/src/drivers/mouse \
+          -I${.CURDIR}/src/drivers/timer \
+          -I${.CURDIR}/src/drivers/rtc \
+          -I${.CURDIR}/src/drivers/video \
+          -I${.CURDIR}/src/drivers/utils \
+          -I${.CURDIR}/src/game \
+          -I${.CURDIR}/src/game/worm \
+          -I${.CURDIR}/src/game/projectile \
+          -I${.CURDIR}/src/engine/graphics \
+          -I${.CURDIR}/src/engine/input \
+          -I${.CURDIR}/src/engine/physics \
+          -I${.CURDIR}/src/assets \
+          -I${.CURDIR}/src/assets/xpm
 
 DPADD += ${LIBLCF}
 LDADD += -llcf -L.

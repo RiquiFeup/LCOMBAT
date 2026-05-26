@@ -20,6 +20,11 @@
 
 #define PROJECTILE_GRAVITY 1      // vertical speed increase per tick (increase because of the coordinate system)
 
+#define WORM_INITIAL_HEALTH 100
+/* PLACEHOLDER: tune these collision bounds after selecting worm sprite alignment. */
+#define WORM_HITBOX_WIDTH   32
+#define WORM_HITBOX_HEIGHT  32
+
 // 0xAARRGGBB (alpha only relevant for XPM sprite transparency checks)
 #define COLOR_BLACK       0xFF000000
 #define COLOR_WHITE       0xFFFFFFFF
