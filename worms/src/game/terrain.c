@@ -25,7 +25,6 @@ bool terrain_collides(int x, int y) {
 }
 
 void terrain_explode(int cx, int cy, int radius) {
-    // Matemáticas do círculo isoladas nesta função
     for (int x = cx - radius; x <= cx + radius; x++) {
         for (int y = cy - radius; y <= cy + radius; y++) {
             if (!is_in_bounds(x, y)) continue;
