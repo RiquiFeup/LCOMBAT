@@ -43,6 +43,7 @@ EventQueue *game_context_get_queue(GameContext *context) {
 }
 
 Worm *game_context_get_worm(GameContext *context, int index){
+  if (index < 0 || index > 1) return NULL;
   return context->worms[index];
 }
 
@@ -64,6 +65,7 @@ void game_context_set_projectile(GameContext *context, Projectile *projectile) {
 }
 
 void game_context_tick(GameContext *context) {
+  if (context->turn_ticks == 0) return;
   context->turn_ticks--;
 }
 
