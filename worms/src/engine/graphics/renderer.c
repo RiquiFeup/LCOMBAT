@@ -23,9 +23,7 @@ static inline void set_pixel_buffer(uint8_t *buf, unsigned int idx, uint32_t col
     }
 }
 
-// Draws an XPM sprite using the Painter's Algorithm:
-// iterates every pixel and skips transparent ones so the background shows through.
-int renderer_draw_sprite(const Sprite *sprite, int x, int y) {
+static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
     if (sprite == NULL || sprite->colors == NULL) return 1;
 
     int screen_w = (int)get_h_res();
@@ -46,16 +44,31 @@ int renderer_draw_sprite(const Sprite *sprite, int x, int y) {
         unsigned int row_idx = py * scanline;
         
         for (int col = start_col; col < end_col; col++) {
+            uint16_t px = x + col;
+            
+            // Check mask if provided
+            if (mask != NULL && px < mask_w && py < mask_h) {
+                // mask array is 2D: mask[x][y] -> mask[px * mask_h + py]
+                if (mask[px * mask_h + py] == 0) continue;
+            }
+
             uint32_t color = sprite->colors[col + row * sprite->width];
             if (color == TRANSPARENT_COLOR) continue;
             
-            uint16_t px = x + col;
             unsigned int idx = row_idx + (px * bpp);
-            
             set_pixel_buffer(buf, idx, color, bpp);
         }
     }
     return 0;
+}
+
+int renderer_draw_sprite(const Sprite *sprite, int x, int y) {
+    return renderer_draw_internal(sprite, x, y, NULL, 0, 0);
+}
+
+int renderer_draw_terrain(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
+    if (mask == NULL) return 1;
+    return renderer_draw_internal(sprite, x, y, mask, mask_w, mask_h);
 }
 
 int renderer_flip() {
