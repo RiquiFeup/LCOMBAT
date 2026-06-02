@@ -30,13 +30,31 @@ static void state_enter(GameContext *context, GameState state) {}
 
 static void state_exit(GameContext *context, GameState state) {}
 
-static void collect_events(EventQueue *EventQueue) {
+static void collect_events(EventQueue *EventQueue, uint32_t irqs, uint8_t kbd_bit, uint8_t mouse_bit) {
     (void)EventQueue;
 }
 
 void state_machine_run(GameContext *context) {
     GameState cur = STATE_SPLASH;
     state_enter(context, cur);
+    EventQueue *eventQueue = game_context_get_event_queue(context);
+
+    bool run = true;
+
+    uint8_t kbd_bit, mouse_bit, timer_bit;
+
+    while (run) {
+        
+        GameState next = dispatch[cur](context);
+
+        if (next != cur){
+            state_exit(cur);
+            state_enter(next);
+        }
+        
+        
+        
+    }
 }
 
 static GameState state_splash(GameContext *context, EventQueue *eventQueue) {
