@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "../../engine/physics/hitbox.h"
+#include "../../engine/input/input.h"
 
 typedef struct Worm Worm;
 
@@ -61,5 +62,7 @@ uint16_t worm_get_health(const Worm *worm);
  * @return true when it has non-zero health, false otherwise.
  */
 bool worm_is_alive(const Worm *worm);
+
+void worm_move(Worm *worm, int32_t dx);
 
 #endif /* WORM_H */
