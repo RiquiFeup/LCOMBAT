@@ -20,6 +20,7 @@
 #define WORM_MOVE_SPEED 10
 #define WORM_JUMP_SPEED 10
 #define WORM_GRAVITY 1
+#define WORM_ANIMATION_TICKS_PER_FRAME 5
 #define WORM_INITIAL_HEALTH 100
 /* PLACEHOLDER: tune these collision bounds after selecting worm sprite alignment. */
 #define WORM_HITBOX_WIDTH   32
