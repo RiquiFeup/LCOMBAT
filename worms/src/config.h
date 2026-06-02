@@ -17,6 +17,9 @@
 
 #define PROJECTILE_GRAVITY 1      // vertical speed increase per tick (increase because of the coordinate system)
 
+#define WORM_MOVE_SPEED 10
+#define WORM_JUMP_SPEED 10
+#define WORM_GRAVITY 1
 #define WORM_INITIAL_HEALTH 100
 /* PLACEHOLDER: tune these collision bounds after selecting worm sprite alignment. */
 #define WORM_HITBOX_WIDTH   32

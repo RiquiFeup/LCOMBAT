@@ -2,6 +2,7 @@
 #define WORM_CONTROLLER_H
 
 #include "../../engine/input/input.h"
+#include "worm.h"
 
 /**
  * @brief Player commands recognized by the worm controller.
@@ -22,5 +23,12 @@ typedef enum {
  * @return Corresponding worm command, or WORM_COMMAND_NONE if unrelated.
  */
 WormCommand worm_controller_command_from_key(InputKey key);
+
+/**
+ * @brief Applies one worm command to the worm model.
+ * @param worm Worm to control. NULL is accepted by the model operations.
+ * @param command Command to apply.
+ */
+void worm_controller_apply_command(Worm *worm, WormCommand command);
 
 #endif /* WORM_CONTROLLER_H */
