@@ -24,6 +24,9 @@
 #define WORM_HITBOX_WIDTH   32
 #define WORM_HITBOX_HEIGHT  32
 
+#define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
+#define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
+
 // 0xAARRGGBB (alpha only relevant for XPM sprite transparency checks)
 #define COLOR_BLACK       0xFF000000
 #define COLOR_WHITE       0xFFFFFFFF
