@@ -1,0 +1,26 @@
+#ifndef WORM_CONTROLLER_H
+#define WORM_CONTROLLER_H
+
+#include "../../engine/input/input.h"
+
+/**
+ * @brief Player commands recognized by the worm controller.
+ *
+ * Movement commands can be applied to the worm model when movement behavior
+ * is added there.
+ */
+typedef enum {
+  WORM_COMMAND_NONE,
+  WORM_COMMAND_MOVE_LEFT,
+  WORM_COMMAND_MOVE_RIGHT,
+  WORM_COMMAND_JUMP
+} WormCommand;
+
+/**
+ * @brief Converts one game-level input key into a worm command.
+ * @param key Abstract input key produced by the input layer.
+ * @return Corresponding worm command, or WORM_COMMAND_NONE if unrelated.
+ */
+WormCommand worm_controller_command_from_key(InputKey key);
+
+#endif /* WORM_CONTROLLER_H */
