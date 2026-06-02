@@ -5,7 +5,6 @@
 #include <stdint.h>
 
 #include "../../engine/physics/hitbox.h"
-#include "../../engine/input/input.h"
 
 typedef struct Worm Worm;
 
@@ -63,6 +62,23 @@ uint16_t worm_get_health(const Worm *worm);
  */
 bool worm_is_alive(const Worm *worm);
 
+/**
+ * @brief Moves a living worm horizontally.
+ * @param worm Worm to move. NULL is accepted.
+ * @param dx Horizontal displacement; positive values move right.
+ */
 void worm_move(Worm *worm, int32_t dx);
+
+/**
+ * @brief Starts upward jump velocity for a living worm.
+ * @param worm Worm to jump. NULL is accepted.
+ */
+void worm_jump(Worm *worm);
+
+/**
+ * @brief Advances vertical motion by one tick and applies gravity.
+ * @param worm Worm to update. NULL is accepted.
+ */
+void worm_update(Worm *worm);
 
 #endif /* WORM_H */
