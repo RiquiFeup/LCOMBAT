@@ -10,6 +10,8 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game
 .PATH: ${.CURDIR}/src/game/worm
 .PATH: ${.CURDIR}/src/game/projectile
+.PATH: ${.CURDIR}/src/game/state
+.PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
 .PATH: ${.CURDIR}/src/engine/physics
@@ -17,6 +19,9 @@ PROG=proj
 .PATH: ${.CURDIR}/src/assets/xpm
 
 SRCS = main.c \
+       game.c \
+       state_machine.c \
+       event_queue.c \
        hitbox.c \
        projectile.c \
        worm.c \
@@ -30,6 +35,7 @@ SRCS = main.c \
        animated_sprite.c \
        assets.c \
        utils.c \
+       terrain.c \
        input.c
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
@@ -43,6 +49,8 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game \
           -I${.CURDIR}/src/game/worm \
           -I${.CURDIR}/src/game/projectile \
+          -I${.CURDIR}/src/game/state \
+          -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \
           -I${.CURDIR}/src/engine/physics \

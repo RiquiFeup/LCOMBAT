@@ -28,6 +28,11 @@ void animated_sprite_destroy(AnimatedSprite *as);
 void animated_sprite_tick(AnimatedSprite *as);
 
 /**
+ * @brief Reinicia a animação para o frame 0
+ */
+void animated_sprite_reset(AnimatedSprite *as);
+
+/**
  * @brief Retorna a Sprite estática que corresponde ao frame iterado neste exato momento.
  */
 const Sprite* animated_sprite_get_current_frame(const AnimatedSprite *as);

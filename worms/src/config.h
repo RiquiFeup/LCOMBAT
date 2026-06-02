@@ -12,8 +12,10 @@
 #define GAME_VIDEO_MODE   MODE_115
 #define GAME_XPM_TYPE     XPM_8_8_8_8
 
-#define GAME_FPS          60      // target frames per second
-#define TIMER_FREQ_HZ     60      // timer interrupt frequency
+#define GAME_FPS          60
+#define TIMER_FREQ_HZ     60
+#define TURN_DURATION_TICKS (30 * GAME_FPS)
+#define EVENT_QUEUE_CAPACITY 67
 
 #define PROJECTILE_GRAVITY 1      // vertical speed increase per tick (increase because of the coordinate system)
 
