@@ -109,4 +109,16 @@ void worm_set_direction(Worm *worm, WormDirection dir);
  */
 void worm_move(Worm *worm, int32_t dx);
 
+/**
+ * @brief Starts upward jump velocity for a living worm.
+ * @param worm Worm to jump. NULL is accepted.
+ */
+void worm_jump(Worm *worm);
+
+/**
+ * @brief Advances vertical motion by one tick and applies gravity.
+ * @param worm Worm to update. NULL is accepted.
+ */
+void worm_update(Worm *worm);
+
 #endif /* WORM_H */

@@ -7,6 +7,7 @@
 struct Worm {
   int32_t x;
   int32_t y;
+  int32_t vy;
   uint16_t health;
   WormState state;
   WormDirection direction;
@@ -18,6 +19,7 @@ Worm *worm_create(int32_t x, int32_t y) {
 
   worm->x = x;
   worm->y = y;
+  worm->vy = 0;
   worm->health = WORM_INITIAL_HEALTH;
   worm->state = WORM_IDLE;
   worm->direction = WORM_DIR_RIGHT;
@@ -101,8 +103,20 @@ void worm_move(Worm *worm, int32_t dx) {
   if (worm->state != WORM_IDLE && worm->state != WORM_WALK) return;
 
   worm->x += dx;
-
   // update direction based on movement
   if (dx > 0) worm->direction = WORM_DIR_RIGHT;
   else if (dx < 0) worm->direction = WORM_DIR_LEFT;
+}
+
+void worm_jump(Worm *worm) {
+  if (worm == NULL || !worm_is_alive(worm)) return;
+
+  worm->vy = -WORM_JUMP_SPEED;
+}
+
+void worm_update(Worm *worm) {
+  if (worm == NULL || !worm_is_alive(worm)) return;
+
+  worm->y += worm->vy;
+  worm->vy += WORM_GRAVITY;
 }

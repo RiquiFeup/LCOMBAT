@@ -27,6 +27,7 @@ SRCS = main.c \
        worm.c \
        worm_view.c \
        worm_controller.c \
+
        keyboard.c kbc.c \
        mouse.c \
        timer.c \

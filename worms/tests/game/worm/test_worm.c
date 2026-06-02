@@ -77,12 +77,46 @@ static void test_moving_null_worm_is_safe(void) {
   worm_move(NULL, 5);
 }
 
+static void test_jump_and_gravity(void) {
+  Worm *worm = worm_create(20, 100);
+
+  assert(worm != NULL);
+
+  worm_jump(worm);
+  worm_update(worm);
+  assert(worm_get_y(worm) == 100 - WORM_JUMP_SPEED);
+
+  worm_update(worm);
+  assert(worm_get_y(worm) == 100 - WORM_JUMP_SPEED -
+                                (WORM_JUMP_SPEED - WORM_GRAVITY));
+
+  worm_destroy(worm);
+}
+
+static void test_dead_and_null_worm_ignore_jump_updates(void) {
+  Worm *worm = worm_create(20, 40);
+
+  assert(worm != NULL);
+
+  worm_take_damage(worm, WORM_INITIAL_HEALTH);
+  worm_jump(worm);
+  worm_update(worm);
+  assert(worm_get_y(worm) == 40);
+
+  worm_jump(NULL);
+  worm_update(NULL);
+
+  worm_destroy(worm);
+}
+
 int main(void) {
   test_worm_creation_and_hitbox();
   test_worm_damage_and_death();
   test_worm_horizontal_movement();
   test_dead_worm_does_not_move();
   test_moving_null_worm_is_safe();
+  test_jump_and_gravity();
+  test_dead_and_null_worm_ignore_jump_updates();
 
   return 0;
 }
