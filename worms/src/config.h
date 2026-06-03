@@ -12,6 +12,9 @@
 #define GAME_VIDEO_MODE   MODE_115
 #define GAME_XPM_TYPE     XPM_8_8_8_8
 
+#define SCREEN_W  800
+#define SCREEN_H  600
+
 #define GAME_FPS          60
 #define TIMER_FREQ_HZ     60
 #define TURN_DURATION_TICKS (30 * GAME_FPS)
@@ -46,5 +49,6 @@
 #define COLOR_BLUE        0xFF0000FF
 #define COLOR_DARK_BLUE   0xFF00008B
 #define COLOR_LIME        0xFF7CFC00
+#define COLOR_GREY        0xFF333333
 
 #endif /* CONFIG_H */
