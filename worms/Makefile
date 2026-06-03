@@ -12,6 +12,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/projectile
 .PATH: ${.CURDIR}/src/game/state
 .PATH: ${.CURDIR}/src/game/terrain
+.PATH: ${.CURDIR}/src/game/explosion
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
@@ -44,10 +45,11 @@ SRCS = main.c \
        terrain.c \
        terrain_viewer.c \
        terrain_controller.c \
+       explosion.c \
+       explosion_viewer.c \
+       explosion_controller.c \
        input.c \
        menu.c
->>>>>>> worms/Makefile
-
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
           -I${.CURDIR}/src/drivers/keyboard \
@@ -61,6 +63,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game/projectile \
           -I${.CURDIR}/src/game/state \
           -I${.CURDIR}/src/game/terrain \
+          -I${.CURDIR}/src/game/explosion \
           -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \

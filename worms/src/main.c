@@ -8,6 +8,7 @@
 #include "game/game.h"
 #include "game/game_viewer.h"
 #include "game/game_controller.h"
+#include "game/explosion/explosion_controller.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -65,10 +66,10 @@ int (proj_main_loop)(int argc, char *argv[]) {
 
   for (int i = 0; i < 600; i++) { 
     if (i % 60 == 0) {
-      terrain_explode(100 + (i / 60) * 50, 450, 40);
-      game_viewer_trigger_explosion(game_viewer, 100 + (i / 60) * 50, 450);
+      explosion_controller_spawn(context, 100 + (i / 60) * 50, 450, 40, 50);
     }
 
+    explosion_controller_tick_all(context);
     game_viewer_draw(game_viewer, context);
     
     tickdelay(micros_to_ticks(16666));

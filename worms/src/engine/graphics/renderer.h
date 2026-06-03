@@ -23,6 +23,11 @@ int renderer_draw_sprite(const Sprite *sprite, int x, int y);
 int renderer_draw_terrain(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h);
 
 /**
+ * @brief Draws a solid color rectangle.
+ */
+int renderer_draw_rect(int x, int y, int w, int h, uint32_t color);
+
+/**
  * @brief Flips the page: makes the draw buffer visible, switches to the other page.
  * Call this once per frame after all drawing functions.
  * @return 0 on success, 1 otherwise.

@@ -14,6 +14,7 @@ struct GameContext {
   Worm       *worms[2];
   int         current_player;
   Projectile *projectile;
+  Explosion  *explosions[MAX_EXPLOSIONS];
   uint32_t    turn_ticks;
 };
 
@@ -25,6 +26,9 @@ GameContext *game_context_create(void) {
   context->worms[1]       = worm_create(WORM1_START_X, WORM1_START_Y);
   context->current_player = 0;
   context->projectile     = NULL;
+  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+    context->explosions[i] = NULL;
+  }
   context->turn_ticks     = TURN_DURATION_TICKS;
 
   return context;
@@ -35,6 +39,9 @@ void game_context_destroy(GameContext *context) {
   worm_destroy(context->worms[0]);
   worm_destroy(context->worms[1]);
   projectile_destroy(context->projectile);
+  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+    explosion_destroy(context->explosions[i]);
+  }
   free(context);
 }
 
@@ -57,6 +64,27 @@ Projectile *game_context_get_projectile(const GameContext *context){
 
 uint32_t game_context_ticks_left(const GameContext *context) {
   return context->turn_ticks;
+}
+
+Explosion *game_context_get_explosion(const GameContext *context, int index) {
+  if (index < 0 || index >= MAX_EXPLOSIONS) return NULL;
+  return context->explosions[index];
+}
+
+void game_context_add_explosion(GameContext *context, Explosion *e) {
+  if (context == NULL || e == NULL) return;
+  
+  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+    if (context->explosions[i] == NULL) {
+      context->explosions[i] = e;
+      return;
+    } else if (!explosion_is_active(context->explosions[i])) {
+      explosion_destroy(context->explosions[i]);
+      context->explosions[i] = e;
+      return;
+    }
+  }
+  explosion_destroy(e);
 }
 
 void game_context_set_projectile(GameContext *context, Projectile *projectile) {

@@ -1,6 +1,7 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
 #include "../../drivers/timer/timer.h"
+#include "../../engine/input/input.h"
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -39,17 +40,17 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
         input_handle_keyboard();
         InputKey key = input_get_last_key();
         event.type = (key == KEY_NONE) ? EVENT_KEY_UP : EVENT_KEY_DOWN;
-        event.key = key;
+        event.data.key = key;
         event_queue_push(eventQueue, &event);
     }
 
     if (irqs & mouse_bit) {
         input_handle_mouse();
         event.type = EVENT_MOUSE_MOVE;
-        event.mouse.x = input_get_mouse_x();
-        event.mouse.y = input_get_mouse_y();
-        event.mouse.lb = input_is_mouse_lb();
-        event.mouse.rb = input_is_mouse_rb();
+        event.data.mouse.x = input_get_mouse_x();
+        event.data.mouse.y = input_get_mouse_y();
+        event.data.mouse.lb = input_is_mouse_lb();
+        event.data.mouse.rb = input_is_mouse_rb();
         event_queue_push(eventQueue, &event);
     }
 }

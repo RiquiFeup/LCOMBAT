@@ -23,8 +23,8 @@ static inline void set_pixel_buffer(uint8_t *buf, unsigned int idx, uint32_t col
     }
 }
 
-static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
-    if (sprite == NULL || sprite->colors == NULL) return 1;
+static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h, uint32_t fill_color) {
+    if (sprite == NULL) return 1;
 
     int screen_w = (int)get_h_res();
     int screen_h = (int)get_v_res();
@@ -48,12 +48,14 @@ static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint
             
             // Check mask if provided
             if (mask != NULL && px < mask_w && py < mask_h) {
-                // mask array is 2D: mask[x][y] -> mask[px * mask_h + py]
                 if (mask[px * mask_h + py] == 0) continue;
             }
 
-            uint32_t color = sprite->colors[col + row * sprite->width];
-            if (color == TRANSPARENT_COLOR) continue;
+            uint32_t color = fill_color;
+            if (sprite->colors != NULL) {
+                color = sprite->colors[col + row * sprite->width];
+                if (color == TRANSPARENT_COLOR) continue;
+            }
             
             unsigned int idx = row_idx + (px * bpp);
             set_pixel_buffer(buf, idx, color, bpp);
@@ -63,12 +65,17 @@ static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint
 }
 
 int renderer_draw_sprite(const Sprite *sprite, int x, int y) {
-    return renderer_draw_internal(sprite, x, y, NULL, 0, 0);
+    return renderer_draw_internal(sprite, x, y, NULL, 0, 0, 0);
 }
 
 int renderer_draw_terrain(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
     if (mask == NULL) return 1;
-    return renderer_draw_internal(sprite, x, y, mask, mask_w, mask_h);
+    return renderer_draw_internal(sprite, x, y, mask, mask_w, mask_h, 0);
+}
+
+int renderer_draw_rect(int x, int y, int w, int h, uint32_t color) {
+    Sprite temp_sprite = { .width = (uint16_t)w, .height = (uint16_t)h, .colors = NULL };
+    return renderer_draw_internal(&temp_sprite, x, y, NULL, 0, 0, color);
 }
 
 int renderer_flip() {
