@@ -11,6 +11,7 @@
 
 struct GameContext {
   EventQueue *queue;
+  Cursor     *cursor;
   Worm       *worms[2];
   int         current_player;
   Projectile *projectile;
@@ -22,11 +23,18 @@ GameContext *game_context_create(void) {
   if (context == NULL) return NULL;
 
   context->queue          = event_queue_create(EVENT_QUEUE_CAPACITY);
+  context->cursor         = cursor_create();
   context->worms[0]       = worm_create(WORM0_START_X, WORM0_START_Y);
   context->worms[1]       = worm_create(WORM1_START_X, WORM1_START_Y);
   context->current_player = 0;
   context->projectile     = NULL;
   context->turn_ticks     = TURN_DURATION_TICKS;
+
+  if (context->queue == NULL || context->cursor == NULL ||
+      context->worms[0] == NULL || context->worms[1] == NULL) {
+    game_context_destroy(context);
+    return NULL;
+  }
 
   return context;
 }
@@ -34,6 +42,7 @@ GameContext *game_context_create(void) {
 void game_context_destroy(GameContext *context) {
   if (context == NULL) return;
   event_queue_destroy(context->queue);
+  cursor_destroy(context->cursor);
   worm_destroy(context->worms[0]);
   worm_destroy(context->worms[1]);
   projectile_destroy(context->projectile);
@@ -41,41 +50,58 @@ void game_context_destroy(GameContext *context) {
 }
 
 EventQueue *game_context_get_queue(GameContext *context) {
+  if (context == NULL) return NULL;
   return context->queue;
 }
 
+Cursor *game_context_get_cursor(const GameContext *context) {
+  if (context == NULL) return NULL;
+  return context->cursor;
+}
+
 Worm *game_context_get_worm(const GameContext *context, int index){
+  if (context == NULL) return NULL;
   if (index < 0 || index > 1) return NULL;
   return context->worms[index];
 }
 
 int game_context_get_current_player(const GameContext *context){
+  if (context == NULL) return 0;
   return context->current_player;
 }
 
 Projectile *game_context_get_projectile(const GameContext *context){
+  if (context == NULL) return NULL;
   return context->projectile;
 }
 
 uint32_t game_context_ticks_left(const GameContext *context) {
+  if (context == NULL) return 0;
   return context->turn_ticks;
 }
 
 void game_context_set_projectile(GameContext *context, Projectile *projectile) {
+  if (context == NULL) {
+    projectile_destroy(projectile);
+    return;
+  }
   projectile_destroy(context->projectile);
   context->projectile = projectile;
 }
 
 void game_context_tick(GameContext *context) {
+  if (context == NULL) return;
   if (context->turn_ticks == 0) return;
   context->turn_ticks--;
 }
 
 void game_context_reset_turn(GameContext *context) {
+  if (context == NULL) return;
   context->turn_ticks = TURN_DURATION_TICKS;
 }
 
 void game_context_next_player(GameContext *context) {
+  if (context == NULL) return;
   context->current_player = (context->current_player + 1) % 2;
   game_context_reset_turn(context);
 }

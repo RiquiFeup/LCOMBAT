@@ -11,8 +11,13 @@ struct EventQueue { //ring buffer queue, muito basicamente um array circular
 
 EventQueue *event_queue_create(uint16_t capacity) {
     EventQueue *q = malloc(sizeof(EventQueue));
+    if (q == NULL) return NULL;
 
     q->events = malloc(sizeof(GameEvent) * capacity);
+    if (q->events == NULL) {
+        free(q);
+        return NULL;
+    }
 
     q->capacity = capacity;
     q->head = 0;
@@ -22,19 +27,23 @@ EventQueue *event_queue_create(uint16_t capacity) {
 }
 
 void event_queue_destroy(EventQueue *q) {
+    if (q == NULL) return;
     free(q->events);
     free(q);
 }
 
 bool event_queue_empty(const EventQueue *q) {
+    if (q == NULL) return true;
     return q->count == 0;
 }
 
 bool event_queue_full(const EventQueue *q) {
+    if (q == NULL) return true;
     return q->count == q->capacity;
 }
 
 int event_queue_push(EventQueue *q, GameEvent *event) {
+    if (q == NULL || event == NULL) return -1;
     if (event_queue_full(q)) return -1;
     q->count++;
     q->events[q->tail] = *event;
@@ -43,6 +52,7 @@ int event_queue_push(EventQueue *q, GameEvent *event) {
 }
 
 int event_queue_pop(EventQueue *q, GameEvent *event) {
+    if (q == NULL || event == NULL) return -1;
     if (event_queue_empty(q)) return -1;
     *event = q->events[q->head];
     q->head = (q->head + 1) % q->capacity;

@@ -1,6 +1,9 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
+#include <stddef.h>
 #include "../../drivers/timer/timer.h"
+#include "../../engine/input/input.h"
+#include "../game_controller.h"
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -28,9 +31,15 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_GAME_OVER] = state_game_over,
 };
 
-static void state_enter(GameContext *context, GameState state) {}
+static void state_enter(GameContext *context, GameState state) {
+    (void)context;
+    (void)state;
+}
 
-static void state_exit(GameContext *context, GameState state) {}
+static void state_exit(GameContext *context, GameState state) {
+    (void)context;
+    (void)state;
+}
 
 static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_bit, uint32_t mouse_bit) {
     GameEvent event;
@@ -54,7 +63,23 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
     }
 }
 
-void state_machine_run(GameContext *context) {
+static bool process_events(GameContext *context, EventQueue *eventQueue) {
+    GameEvent event;
+    bool run = true;
+
+    while (event_queue_pop(eventQueue, &event) == 0) {
+        if (event.type == EVENT_KEY_DOWN && event.key == KEY_ESC) {
+            run = false;
+        }
+        game_controller_handle_event(context, &event);
+    }
+
+    return run;
+}
+
+void state_machine_run(GameContext *context, GameViewer *viewer) {
+    if (context == NULL || viewer == NULL) return;
+
     uint8_t kbd_bit, mouse_bit, timer_bit;
     if (input_init(&kbd_bit, &mouse_bit) != 0) return;
     if (timer_subscribe_int(&timer_bit) != 0) { input_cleanup(); return; }
@@ -84,6 +109,8 @@ void state_machine_run(GameContext *context) {
                 event.type = EVENT_TICK;
                 event_queue_push(eventQueue, &event);
 
+                run = process_events(context, eventQueue);
+
                 GameState next = dispatch[cur](context);
                 if (next != cur) {
                     state_exit(context, cur);
@@ -91,6 +118,8 @@ void state_machine_run(GameContext *context) {
                 }
                 cur = next;
                 if (cur == STATE_GAME_OVER) run = false;
+
+                game_viewer_draw(viewer, context);
             }
         }
     }

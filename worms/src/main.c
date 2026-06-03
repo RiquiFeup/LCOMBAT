@@ -1,4 +1,5 @@
 #include <lcom/lcf.h>
+#include <stddef.h>
 #include "config.h"
 #include "drivers/video/video.h"
 #include "engine/graphics/renderer.h"
@@ -7,7 +8,7 @@
 #include "game/terrain/terrain.h"
 #include "game/game.h"
 #include "game/game_viewer.h"
-#include "game/game_controller.h"
+#include "game/state/state_machine.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -22,6 +23,9 @@ int main(int argc, char *argv[]) {
 }
 
 int (proj_main_loop)(int argc, char *argv[]) {
+  (void)argc;
+  (void)argv;
+
   vbe_mode_info_t vmi;
   if (vbe_get_mode_info(GAME_VIDEO_MODE, &vmi) == 0) {
     if (vmi.BitsPerPixel == 0) return 1; 
@@ -63,16 +67,7 @@ int (proj_main_loop)(int argc, char *argv[]) {
   worm_set_state(game_context_get_worm(context, 1), WORM_WALK);
   worm_set_direction(game_context_get_worm(context, 1), WORM_DIR_RIGHT);
 
-  for (int i = 0; i < 600; i++) { 
-    if (i % 60 == 0) {
-      terrain_explode(100 + (i / 60) * 50, 450, 40);
-      game_viewer_trigger_explosion(game_viewer, 100 + (i / 60) * 50, 450);
-    }
-
-    game_viewer_draw(game_viewer, context);
-    
-    tickdelay(micros_to_ticks(16666));
-  }
+  state_machine_run(context, game_viewer);
 
   game_viewer_destroy(game_viewer);
   game_context_destroy(context);
