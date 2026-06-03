@@ -24,7 +24,7 @@ static inline void set_pixel_buffer(uint8_t *buf, unsigned int idx, uint32_t col
 }
 
 static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
-    if (sprite == NULL || sprite->colors == NULL) return 1;
+    if (sprite == NULL || sprite_get_colors(sprite) == NULL) return 1;
 
     int screen_w = (int)get_h_res();
     int screen_h = (int)get_v_res();
@@ -34,10 +34,10 @@ static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint
     unsigned scanline = get_bytes_per_scanline();
 
     int start_row = (y < 0) ? -y : 0;
-    int end_row = (y + sprite->height > screen_h) ? screen_h - y : sprite->height;
+    int end_row = (y + sprite_get_height(sprite) > screen_h) ? screen_h - y : sprite_get_height(sprite);
 
     int start_col = (x < 0) ? -x : 0;
-    int end_col = (x + sprite->width > screen_w) ? screen_w - x : sprite->width;
+    int end_col = (x + sprite_get_width(sprite) > screen_w) ? screen_w - x : sprite_get_width(sprite);
 
     for (int row = start_row; row < end_row; row++) {
         uint16_t py = y + row;
@@ -52,7 +52,7 @@ static int renderer_draw_internal(const Sprite *sprite, int x, int y, const uint
                 if (mask[px * mask_h + py] == 0) continue;
             }
 
-            uint32_t color = sprite->colors[col + row * sprite->width];
+            uint32_t color = sprite_get_colors(sprite)[col + row * sprite_get_width(sprite)];
             if (color == TRANSPARENT_COLOR) continue;
             
             unsigned int idx = row_idx + (px * bpp);
