@@ -11,10 +11,11 @@
 
 struct GameContext {
   EventQueue *queue;
-  Worm       *worms[2];
+  Worm       *worms[MAX_WORMS];
   int         current_player;
   Projectile *projectile;
   Explosion  *explosions[MAX_EXPLOSIONS];
+  Water      *water;
   uint32_t    turn_ticks;
 };
 
@@ -29,6 +30,8 @@ GameContext *game_context_create(void) {
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     context->explosions[i] = NULL;
   }
+  
+  context->water          = water_create(WATER_LEVEL_Y);
   context->turn_ticks     = TURN_DURATION_TICKS;
 
   return context;
@@ -42,6 +45,7 @@ void game_context_destroy(GameContext *context) {
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     explosion_destroy(context->explosions[i]);
   }
+  water_destroy(context->water);
   free(context);
 }
 
@@ -50,7 +54,7 @@ EventQueue *game_context_get_queue(GameContext *context) {
 }
 
 Worm *game_context_get_worm(const GameContext *context, int index){
-  if (index < 0 || index > 1) return NULL;
+  if (index < 0 || index >= MAX_WORMS) return NULL;
   return context->worms[index];
 }
 
@@ -87,6 +91,11 @@ void game_context_add_explosion(GameContext *context, Explosion *e) {
   explosion_destroy(e);
 }
 
+const Water *game_context_get_water(const GameContext *context) {
+  if (context == NULL) return NULL;
+  return context->water;
+}
+
 void game_context_set_projectile(GameContext *context, Projectile *projectile) {
   projectile_destroy(context->projectile);
   context->projectile = projectile;
@@ -102,6 +111,6 @@ void game_context_reset_turn(GameContext *context) {
 }
 
 void game_context_next_player(GameContext *context) {
-  context->current_player = (context->current_player + 1) % 2;
+  context->current_player = (context->current_player + 1) % MAX_WORMS;
   game_context_reset_turn(context);
 }

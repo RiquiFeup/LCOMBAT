@@ -22,7 +22,7 @@ int(util_get_MSB)(uint16_t val, uint8_t *msb) {
 
 int (util_sys_inb)(int port, uint8_t *value) {
     if (value == NULL) {
-        return 1; 
+      return 1; 
     }
 
     uint32_t temp_val;
@@ -30,7 +30,7 @@ int (util_sys_inb)(int port, uint8_t *value) {
     sys_inb_cnt++;
 
     if (sys_inb(port, &temp_val) != 0) {
-        return 1;
+      return 1;
     }
 
     *value = (uint8_t) temp_val;
