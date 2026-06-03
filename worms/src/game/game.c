@@ -42,7 +42,7 @@ EventQueue *game_context_get_queue(GameContext *context) {
   return context->queue;
 }
 
-Worm *game_context_get_worm(GameContext *context, int index){
+Worm *game_context_get_worm(const GameContext *context, int index){
   if (index < 0 || index > 1) return NULL;
   return context->worms[index];
 }

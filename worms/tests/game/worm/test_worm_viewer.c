@@ -84,7 +84,7 @@ WormState worm_get_state(const Worm *worm) { (void)worm; return mock_worm_state;
 WormDirection worm_get_direction(const Worm *worm) { (void)worm; return mock_worm_direction; }
 
 // Include the source to test
-#include "../../../src/game/worm/worm_view.c"
+#include "../../../src/game/worm/worm_viewer.c"
 
 // ---------------------------------------------------------
 // TESTS
@@ -92,7 +92,7 @@ WormDirection worm_get_direction(const Worm *worm) { (void)worm; return mock_wor
 
 static void test_random_idle_animations(void) {
     mock_rand_value = 2; // Initial random value
-    WormView* wv = worm_view_create();
+    WormViewer* wv = worm_viewer_create();
     assert(wv != NULL);
     assert(wv->current_idle == 2);
 
@@ -100,14 +100,14 @@ static void test_random_idle_animations(void) {
     
     // Simulate idle animation
     mock_worm_state = WORM_IDLE;
-    worm_view_draw(wv, w); // tick 1
+    worm_viewer_draw(wv, w); // tick 1
     assert(wv->idle_anims[2]->tick_count == 1);
     
     // Make the animation finish
     wv->idle_anims[2]->done = true;
     mock_rand_value = 1; // Next random value
     
-    worm_view_draw(wv, w); // Next frame should trigger random change
+    worm_viewer_draw(wv, w); // Next frame should trigger random change
     
     assert(wv->current_idle == 1);
     assert(wv->idle_anims[1]->reset_count == 1);
@@ -117,11 +117,11 @@ static void test_random_idle_animations(void) {
     wv->idle_anims[1]->done = true;
     mock_rand_value = 3;
     
-    worm_view_draw(wv, w);
+    worm_viewer_draw(wv, w);
     assert(wv->current_idle == 3);
     assert(wv->idle_anims[3]->reset_count == 1);
     
-    worm_view_destroy(wv);
+    worm_viewer_destroy(wv);
 }
 
 int main(void) {

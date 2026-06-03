@@ -11,6 +11,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/worm
 .PATH: ${.CURDIR}/src/game/projectile
 .PATH: ${.CURDIR}/src/game/state
+.PATH: ${.CURDIR}/src/game/terrain
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
@@ -21,14 +22,15 @@ PROG=proj
 
 SRCS = main.c \
        game.c \
+       game_viewer.c \
+       game_controller.c \
        state_machine.c \
        event_queue.c \
        hitbox.c \
        projectile.c \
        worm.c \
-       worm_view.c \
+       worm_viewer.c \
        worm_controller.c \
-
        keyboard.c kbc.c \
        mouse.c \
        timer.c \
@@ -40,8 +42,11 @@ SRCS = main.c \
        assets.c \
        utils.c \
        terrain.c \
+       terrain_viewer.c \
+       terrain_controller.c \
        input.c \
        menu.c
+>>>>>>> worms/Makefile
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
@@ -55,6 +60,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game/worm \
           -I${.CURDIR}/src/game/projectile \
           -I${.CURDIR}/src/game/state \
+          -I${.CURDIR}/src/game/terrain \
           -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \
