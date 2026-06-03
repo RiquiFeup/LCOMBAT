@@ -20,6 +20,14 @@ GameViewer *game_viewer_create(void) {
   GameViewer *gv = malloc(sizeof(GameViewer));
   if (gv == NULL) return NULL;
 
+  gv->worm_viewers[0] = NULL;
+  gv->worm_viewers[1] = NULL;
+  gv->anim_explosion = NULL;
+  for (int i = 0; i < 7; i++) {
+    gv->test_worms[i] = NULL;
+    gv->test_viewers[i] = NULL;
+  }
+
   gv->worm_viewers[0] = worm_viewer_create();
   gv->worm_viewers[1] = worm_viewer_create();
   gv->anim_explosion = animated_sprite_create(assets_get_explosion(), assets_get_explosion_count(), 5, false);

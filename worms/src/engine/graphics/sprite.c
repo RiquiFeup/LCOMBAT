@@ -1,5 +1,26 @@
 #include "sprite.h"
 
+struct Sprite {
+    uint16_t width;
+    uint16_t height;
+    uint32_t *colors;  // ARGB pixel array (XPM sprites); NULL for solid sprites
+};
+
+uint16_t sprite_get_width(const Sprite *sprite) {
+    if (sprite == NULL) return 0;
+    return sprite->width;
+}
+
+uint16_t sprite_get_height(const Sprite *sprite) {
+    if (sprite == NULL) return 0;
+    return sprite->height;
+}
+
+const uint32_t* sprite_get_colors(const Sprite *sprite) {
+    if (sprite == NULL) return NULL;
+    return sprite->colors;
+}
+
 Sprite* create_sprite_xpm(xpm_map_t xpm) {
     Sprite *sp = (Sprite *) malloc(sizeof(Sprite));
     if (sp == NULL) return NULL;

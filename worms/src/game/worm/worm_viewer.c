@@ -20,6 +20,16 @@ WormViewer *worm_viewer_create(void) {
   WormViewer *wv = (WormViewer *) malloc(sizeof(WormViewer));
   if (wv == NULL) return NULL;
 
+  wv->walk_l = NULL;
+  wv->walk_r = NULL;
+  wv->jump_l = NULL;
+  wv->jump_r = NULL;
+  wv->die = NULL;
+  for (int i = 0; i < WORM_IDLE_ANIM_COUNT; i++) {
+    wv->idle_l_anims[i] = NULL;
+    wv->idle_r_anims[i] = NULL;
+  }
+
   wv->walk_l = animated_sprite_create(assets_get_walk_l(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
   wv->walk_r = animated_sprite_create(assets_get_walk_r(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
   wv->jump_l = animated_sprite_create(assets_get_jump_l(), assets_get_jump_count(), WORM_JUMP_TICKS_PER_FRAME, true);

@@ -19,6 +19,7 @@ struct GameContext {
 
 GameContext *game_context_create(void) {
   GameContext *context = malloc(sizeof(GameContext));
+  if (context == NULL) return NULL;
 
   context->queue          = event_queue_create(EVENT_QUEUE_CAPACITY);
   context->worms[0]       = worm_create(WORM0_START_X, WORM0_START_Y);
@@ -31,6 +32,7 @@ GameContext *game_context_create(void) {
 }
 
 void game_context_destroy(GameContext *context) {
+  if (context == NULL) return;
   event_queue_destroy(context->queue);
   worm_destroy(context->worms[0]);
   worm_destroy(context->worms[1]);

@@ -11,11 +11,28 @@
  */
 #define TRANSPARENT_COLOR xpm_transparency_color(GAME_XPM_TYPE)
 
-typedef struct {
-    uint16_t width;
-    uint16_t height;
-    uint32_t *colors;  // ARGB pixel array (XPM sprites); NULL for solid sprites
-} Sprite;
+typedef struct Sprite Sprite;
+
+/**
+ * @brief Gets the width of a Sprite.
+ * @param sprite Sprite to inspect.
+ * @return Width in pixels.
+ */
+uint16_t sprite_get_width(const Sprite *sprite);
+
+/**
+ * @brief Gets the height of a Sprite.
+ * @param sprite Sprite to inspect.
+ * @return Height in pixels.
+ */
+uint16_t sprite_get_height(const Sprite *sprite);
+
+/**
+ * @brief Gets the ARGB pixel array of a Sprite.
+ * @param sprite Sprite to inspect.
+ * @return Pointer to the array of colors.
+ */
+const uint32_t* sprite_get_colors(const Sprite *sprite);
 
 /**
  * @brief Creates a Sprite from an XPM map, loading pixel colors in ARGB format.
