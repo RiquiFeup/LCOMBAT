@@ -5,9 +5,20 @@
 #include <stdint.h>
 
 #include "../../engine/physics/hitbox.h"
-#include "../../engine/input/input.h"
 
 typedef struct Worm Worm;
+
+typedef enum {
+  WORM_IDLE,
+  WORM_WALK,
+  WORM_JUMP,
+  WORM_DEAD
+} WormState;
+
+typedef enum {
+  WORM_DIR_LEFT = 0,
+  WORM_DIR_RIGHT = 1
+} WormDirection;
 
 /**
  * @brief Creates a living worm at a top-left position.
@@ -63,6 +74,51 @@ uint16_t worm_get_health(const Worm *worm);
  */
 bool worm_is_alive(const Worm *worm);
 
+/**
+ * @brief Gets the current logical state of the worm.
+ * @param worm Worm to inspect. NULL returns WORM_DEAD.
+ * @return Current WormState.
+ */
+WormState worm_get_state(const Worm *worm);
+
+/**
+ * @brief Gets the direction the worm is facing.
+ * @param worm Worm to inspect. NULL returns WORM_DIR_RIGHT.
+ * @return Current WormDirection.
+ */
+WormDirection worm_get_direction(const Worm *worm);
+
+/**
+ * @brief Sets the logical state of the worm.
+ * @param worm  Worm to update. NULL is accepted (no-op).
+ * @param state New state.
+ */
+void worm_set_state(Worm *worm, WormState state);
+
+/**
+ * @brief Sets the direction the worm faces.
+ * @param worm Worm to update. NULL is accepted (no-op).
+ * @param dir  New direction.
+ */
+void worm_set_direction(Worm *worm, WormDirection dir);
+
+/**
+ * @brief Moves the worm horizontally by dx pixels.
+ * @param worm Worm to move. NULL or dead worms are ignored.
+ * @param dx   Horizontal displacement (positive = right).
+ */
 void worm_move(Worm *worm, int32_t dx);
+
+/**
+ * @brief Starts upward jump velocity for a living worm.
+ * @param worm Worm to jump. NULL is accepted.
+ */
+void worm_jump(Worm *worm);
+
+/**
+ * @brief Advances vertical motion by one tick and applies gravity.
+ * @param worm Worm to update. NULL is accepted.
+ */
+void worm_update(Worm *worm);
 
 #endif /* WORM_H */

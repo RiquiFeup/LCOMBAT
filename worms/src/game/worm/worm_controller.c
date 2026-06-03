@@ -1,4 +1,5 @@
 #include "worm_controller.h"
+#include "../../config.h"
 
 WormCommand worm_controller_command_from_key(InputKey key) {
   switch (key) {
@@ -10,5 +11,24 @@ WormCommand worm_controller_command_from_key(InputKey key) {
       return WORM_COMMAND_JUMP;
     default:
       return WORM_COMMAND_NONE;
+  }
+}
+
+void worm_controller_apply_command(Worm *worm, WormCommand command) {
+  switch (command) {
+    case WORM_COMMAND_MOVE_LEFT:
+      worm_move(worm, -WORM_MOVE_SPEED);
+      break;
+
+    case WORM_COMMAND_MOVE_RIGHT:
+      worm_move(worm, WORM_MOVE_SPEED);
+      break;
+
+    case WORM_COMMAND_JUMP:
+      worm_jump(worm);
+      break;
+
+    case WORM_COMMAND_NONE:
+      break;
   }
 }
