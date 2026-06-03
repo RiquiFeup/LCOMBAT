@@ -23,3 +23,31 @@ void destroy_sprite(Sprite *sprite) {
     if (sprite->colors != NULL) free(sprite->colors);
     free(sprite);
 }
+
+Sprite* create_sprite_flipped_horizontal(const Sprite *orig) {
+    if (orig == NULL || orig->colors == NULL) return NULL;
+
+    Sprite *sp = (Sprite *) malloc(sizeof(Sprite));
+    if (sp == NULL) return NULL;
+
+    sp->width = orig->width;
+    sp->height = orig->height;
+
+    unsigned int total_pixels = sp->width * sp->height;
+    sp->colors = (uint32_t *) malloc(total_pixels * sizeof(uint32_t));
+    if (sp->colors == NULL) {
+        free(sp);
+        return NULL;
+    }
+
+    for (int y = 0; y < sp->height; y++) {
+        for (int x = 0; x < sp->width; x++) {
+            int flipped_x = (sp->width - 1) - x;
+            int orig_idx = y * sp->width + x;
+            int new_idx = y * sp->width + flipped_x;
+            sp->colors[new_idx] = orig->colors[orig_idx];
+        }
+    }
+
+    return sp;
+}

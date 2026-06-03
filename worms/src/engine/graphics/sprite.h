@@ -29,4 +29,11 @@ Sprite* create_sprite_xpm(xpm_map_t xpm);
  */
 void destroy_sprite(Sprite *sprite);
 
+/**
+ * @brief Creates an exact copy of a Sprite, but with the pixels flipped horizontally.
+ * @param orig Pointer to the original Sprite.
+ * @return Pointer to the new allocated Sprite, or NULL on error.
+ */
+Sprite* create_sprite_flipped_horizontal(const Sprite *orig);
+
 #endif /* SPRITE_H */
