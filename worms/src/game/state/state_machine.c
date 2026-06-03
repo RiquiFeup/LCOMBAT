@@ -1,4 +1,6 @@
 #include "state_machine.h"
+#include <lcom/lcf.h>
+#include "../../drivers/timer/timer.h"
 
 static GameState state_splash(GameContext *context, EventQueue *EventQueue);
 static GameState state_menu(GameContext *context, EventQueue *EventQueue);
@@ -54,26 +56,50 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
 }
 
 void state_machine_run(GameContext *context) {
+    EventQueue *eventQueue = game_context_get_queue(context);
     GameState cur = STATE_SPLASH;
     state_enter(context, cur);
-    EventQueue *eventQueue = game_context_get_event_queue(context);
-
-    bool run = true;
 
     uint8_t kbd_bit, mouse_bit, timer_bit;
+    input_init(&kbd_bit, &mouse_bit);
+    timer_subscribe_int(&timer_bit);
 
+    uint32_t irq_kbd   = BIT(kbd_bit);
+    uint32_t irq_mouse = BIT(mouse_bit);
+    uint32_t irq_timer = BIT(timer_bit);
+
+    int r, ipc_status;
+    message msg;
+
+    bool run = true;
     while (run) {
-        
-        GameState next = dispatch[cur](context);
 
-        if (next != cur){
-            state_exit(cur);
-            state_enter(next);
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
+
+        if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
+
+            collect_events(eventQueue, msg.m_notify.interrupts, irq_kbd, irq_mouse);
+
+            if (msg.m_notify.interrupts & irq_timer) {
+                timer_int_handler();
+
+                GameEvent event;
+                event.type = EVENT_TICK;
+                event_queue_push(eventQueue, &event);
+
+                GameState next = dispatch[cur](context, eventQueue);
+                if (next != cur) {
+                    state_exit(context, cur);
+                    state_enter(context, next);
+                }
+                cur = next;
+                if (cur == STATE_GAME_OVER) run = false;
+            }
         }
-        
-        
-        
     }
+
+    timer_unsubscribe_int();
+    input_cleanup();
 }
 
 static GameState state_splash(GameContext *context, EventQueue *eventQueue) {
