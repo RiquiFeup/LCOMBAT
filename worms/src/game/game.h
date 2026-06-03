@@ -6,11 +6,17 @@
 #include "../engine/event/event_queue.h"
 #include "worm/worm.h"
 #include "projectile/projectile.h"
+#include "explosion/explosion.h"
+
+#define MAX_EXPLOSIONS 5
 
 typedef struct GameContext GameContext;
 
 GameContext *game_context_create(void);
 void game_context_destroy(GameContext *context);
+
+Explosion *game_context_get_explosion(const GameContext *context, int index);
+void game_context_add_explosion(GameContext *context, Explosion *e);
 
 EventQueue *game_context_get_queue(GameContext *context);
 
