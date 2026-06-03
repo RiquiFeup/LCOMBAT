@@ -15,6 +15,15 @@ typedef enum {
 
 typedef struct {
     EventType type;
+    union {
+        uint8_t key;
+        struct {
+            int16_t x;
+            int16_t y;
+            bool lb;
+            bool rb;
+        } mouse;
+    };
 } GameEvent;
 
 typedef struct EventQueue EventQueue;
