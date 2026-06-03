@@ -20,8 +20,8 @@ typedef struct {
         struct {
             int16_t x;
             int16_t y;
-            uint8_t lb;
-            uint8_t rb;
+            bool lb;
+            bool rb;
         } mouse;
     };
 } GameEvent;

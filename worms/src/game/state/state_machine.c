@@ -30,8 +30,27 @@ static void state_enter(GameContext *context, GameState state) {}
 
 static void state_exit(GameContext *context, GameState state) {}
 
-static void collect_events(EventQueue *EventQueue, uint32_t irqs, uint8_t kbd_bit, uint8_t mouse_bit) {
-    (void)EventQueue;
+static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_bit, uint32_t mouse_bit) {
+    
+    GameEvent event;
+
+    if (irqs & kbd_bit) {
+        input_handle_keyboard();
+        InputKey key = input_get_last_key();
+
+        event.type = (key == KEY_NONE) ?  EVENT_KEY_UP : EVENT_KEY_DOWN;
+        event.key = key;
+        event_queue_push(eventQueue, &event);
+    }
+    if (irqs & mouse_bit) {
+        input_handle_mouse();
+        event.type = EVENT_MOUSE_MOVE;
+        event.mouse.x = input_get_mouse_x();
+        event.mouse.y = input_get_mouse_y();
+        event.mouse.lb = input_is_mouse_lb();
+        event.mouse.rb = input_is_mouse_rb();                    
+        event_queue_push(eventQueue, &event);
+    }
 }
 
 void state_machine_run(GameContext *context) {
