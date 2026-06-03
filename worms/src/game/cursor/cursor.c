@@ -60,3 +60,10 @@ bool cursor_was_left_clicked(const Cursor *cursor) {
     if (cursor == NULL) return false;
     return cursor->left_clicked;
 }
+
+bool cursor_consume_left_click(Cursor *cursor) {
+    if (cursor == NULL || !cursor->left_clicked) return false;
+
+    cursor->left_clicked = false;
+    return true;
+}

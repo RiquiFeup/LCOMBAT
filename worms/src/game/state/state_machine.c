@@ -29,9 +29,15 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_GAME_OVER] = state_game_over,
 };
 
-static void state_enter(GameContext *context, GameState state) {}
+static void state_enter(GameContext *context, GameState state) {
+    (void)context;
+    (void)state;
+}
 
-static void state_exit(GameContext *context, GameState state) {}
+static void state_exit(GameContext *context, GameState state) {
+    (void)context;
+    (void)state;
+}
 
 static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_bit, uint32_t mouse_bit) {
     GameEvent event;

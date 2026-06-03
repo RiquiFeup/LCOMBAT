@@ -31,6 +31,7 @@ SRCS = main.c \
        hitbox.c \
        projectile.c \
        cursor.c \
+       cursor_controller.c \
        worm.c \
        worm_viewer.c \
        worm_controller.c \
@@ -52,6 +53,7 @@ SRCS = main.c \
        explosion_controller.c \
        input.c \
        menu.c
+
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
           -I${.CURDIR}/src/drivers/keyboard \
