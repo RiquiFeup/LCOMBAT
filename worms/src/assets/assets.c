@@ -38,7 +38,7 @@ static int load_one(Sprite **slot, xpm_map_t xpm) {
 
 int assets_init(void) {
 
-    static xpm_map_t walk_l_maps[WALK_FRAME_COUNT] = {
+    static xpm_map_t walk_l_maps[WALK_FRAME_COUNT] = {  
         (xpm_map_t)wleft1,  (xpm_map_t)wleft2,  (xpm_map_t)wleft3,
         (xpm_map_t)wleft4,  (xpm_map_t)wleft5,  (xpm_map_t)wleft6,
         (xpm_map_t)wleft7,  (xpm_map_t)wleft8,  (xpm_map_t)wleft9,

@@ -31,6 +31,16 @@
 #define WORM_HITBOX_WIDTH   32
 #define WORM_HITBOX_HEIGHT  32
 
+#define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
+#define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
+
+/* Worm animation speeds (ticks per frame at 60 Hz) */
+#define WORM_IDLE_TICKS_PER_FRAME   8   /* 60/8 = ~7.5 fps */
+#define WORM_WALK_TICKS_PER_FRAME   6   /* 60/6 = 10 fps */
+#define WORM_JUMP_TICKS_PER_FRAME   6
+#define WORM_DIE_TICKS_PER_FRAME    8
+#define WORM_IDLE_ANIM_COUNT        4   /* number of random idle variations */
+
 // 0xAARRGGBB (alpha only relevant for XPM sprite transparency checks)
 #define COLOR_BLACK       0xFF000000
 #define COLOR_WHITE       0xFFFFFFFF

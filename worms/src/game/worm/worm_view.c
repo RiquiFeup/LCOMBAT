@@ -1,0 +1,89 @@
+#include "worm_view.h"
+#include <stdlib.h>
+#include "../../config.h"
+#include "../../assets/assets.h"
+#include "../../engine/graphics/animated_sprite.h"
+#include "../../engine/graphics/renderer.h"
+
+struct WormView {
+  AnimatedSprite* walk_l;
+  AnimatedSprite* walk_r;
+  AnimatedSprite* jump_l;
+  AnimatedSprite* jump_r;
+  AnimatedSprite* die;
+  AnimatedSprite* idle_anims[WORM_IDLE_ANIM_COUNT];
+  uint8_t current_idle;
+};
+
+WormView *worm_view_create(void) {
+  WormView *wv = (WormView *) malloc(sizeof(WormView));
+  if (wv == NULL) return NULL;
+
+  wv->walk_l = animated_sprite_create(assets_get_walk_l(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
+  wv->walk_r = animated_sprite_create(assets_get_walk_r(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
+  wv->jump_l = animated_sprite_create(assets_get_jump_l(), assets_get_jump_count(), WORM_JUMP_TICKS_PER_FRAME, false);
+  wv->jump_r = animated_sprite_create(assets_get_jump_r(), assets_get_jump_count(), WORM_JUMP_TICKS_PER_FRAME, false);
+  wv->die = animated_sprite_create(assets_get_die(), assets_get_die_count(), WORM_DIE_TICKS_PER_FRAME, false);
+
+  wv->idle_anims[0] = animated_sprite_create(assets_get_idle1(), assets_get_idle1_count(), WORM_IDLE_TICKS_PER_FRAME, false);
+  wv->idle_anims[1] = animated_sprite_create(assets_get_idle2(), assets_get_idle2_count(), WORM_IDLE_TICKS_PER_FRAME, false);
+  wv->idle_anims[2] = animated_sprite_create(assets_get_idle3(), assets_get_idle3_count(), WORM_IDLE_TICKS_PER_FRAME, false);
+  wv->idle_anims[3] = animated_sprite_create(assets_get_idle4(), assets_get_idle4_count(), WORM_IDLE_TICKS_PER_FRAME, false);
+
+  if (!wv->walk_l || !wv->walk_r || !wv->jump_l || !wv->jump_r || !wv->die ||
+      !wv->idle_anims[0] || !wv->idle_anims[1] || !wv->idle_anims[2] || !wv->idle_anims[3]) {
+    worm_view_destroy(wv);
+    return NULL;
+  }
+
+  wv->current_idle = rand() % WORM_IDLE_ANIM_COUNT;
+
+  return wv;
+}
+
+void worm_view_destroy(WormView *wv) {
+  if (wv == NULL) return;
+
+  animated_sprite_destroy(wv->walk_l);
+  animated_sprite_destroy(wv->walk_r);
+  animated_sprite_destroy(wv->jump_l);
+  animated_sprite_destroy(wv->jump_r);
+  animated_sprite_destroy(wv->die);
+  for (int i = 0; i < WORM_IDLE_ANIM_COUNT; i++) {
+    animated_sprite_destroy(wv->idle_anims[i]);
+  }
+
+  free(wv);
+}
+
+void worm_view_draw(WormView *wv, const Worm *worm) {
+  if (wv == NULL || worm == NULL) return;
+
+  int x = worm_get_x(worm);
+  int y = worm_get_y(worm);
+  WormState state = worm_get_state(worm);
+  WormDirection direction = worm_get_direction(worm);
+
+  AnimatedSprite* current_anim = NULL;
+
+  if (state == WORM_IDLE) {
+    current_anim = wv->idle_anims[wv->current_idle];
+    if (animated_sprite_is_done(current_anim)) {
+      wv->current_idle = rand() % WORM_IDLE_ANIM_COUNT;
+      animated_sprite_reset(wv->idle_anims[wv->current_idle]);
+      current_anim = wv->idle_anims[wv->current_idle];
+    }
+  } else if (state == WORM_WALK) {
+    current_anim = (direction == WORM_DIR_RIGHT) ? wv->walk_r : wv->walk_l;
+  } else if (state == WORM_JUMP) {
+    current_anim = (direction == WORM_DIR_RIGHT) ? wv->jump_r : wv->jump_l;
+  } else if (state == WORM_DEAD) {
+    current_anim = wv->die;
+  }
+
+  if (current_anim != NULL) {
+    animated_sprite_tick(current_anim);
+    const Sprite* frame = animated_sprite_get_current_frame(current_anim);
+    renderer_draw_sprite(frame, x, y);
+  }
+}

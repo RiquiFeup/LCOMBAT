@@ -37,6 +37,10 @@ static void collect_events(EventQueue *EventQueue) {
 void state_machine_run(GameContext *context) {
     GameState cur = STATE_SPLASH;
     state_enter(context, cur);
+    /* TODO: these will be used once the real game loop is implemented */
+    (void)dispatch;
+    (void)state_exit;
+    (void)collect_events;
 }
 
 static GameState state_splash(GameContext *context, EventQueue *eventQueue) {
