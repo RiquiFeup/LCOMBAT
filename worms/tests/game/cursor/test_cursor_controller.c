@@ -10,10 +10,10 @@ static GameEvent mouse_event(int16_t x, int16_t y, bool lb) {
   GameEvent event;
 
   event.type = EVENT_MOUSE_MOVE;
-  event.mouse.x = x;
-  event.mouse.y = y;
-  event.mouse.lb = lb;
-  event.mouse.rb = false;
+  event.data.mouse.x = x;
+  event.data.mouse.y = y;
+  event.data.mouse.lb = lb;
+  event.data.mouse.rb = false;
 
   return event;
 }
@@ -42,15 +42,42 @@ static void test_left_click_edge_only_on_press(void) {
   cursor_controller_handle_event(cursor, &pressed);
   assert(cursor_is_left_pressed(cursor));
   assert(cursor_was_left_clicked(cursor));
+  assert(cursor_consume_left_click(cursor));
+  assert(!cursor_was_left_clicked(cursor));
+  assert(!cursor_consume_left_click(cursor));
 
   cursor_controller_handle_event(cursor, &pressed);
   assert(cursor_is_left_pressed(cursor));
   assert(!cursor_was_left_clicked(cursor));
+  assert(!cursor_consume_left_click(cursor));
 
-  pressed.mouse.lb = false;
+  pressed.data.mouse.lb = false;
   cursor_controller_handle_event(cursor, &pressed);
   assert(!cursor_is_left_pressed(cursor));
   assert(!cursor_was_left_clicked(cursor));
+  assert(!cursor_consume_left_click(cursor));
+
+  cursor_destroy(cursor);
+}
+
+static void test_release_then_press_creates_new_consumable_click(void) {
+  Cursor *cursor = cursor_create();
+  GameEvent event = mouse_event(10, 20, true);
+
+  assert(cursor != NULL);
+
+  cursor_controller_handle_event(cursor, &event);
+  assert(cursor_consume_left_click(cursor));
+
+  event.data.mouse.lb = false;
+  cursor_controller_handle_event(cursor, &event);
+  assert(!cursor_consume_left_click(cursor));
+
+  event.data.mouse.lb = true;
+  cursor_controller_handle_event(cursor, &event);
+  assert(cursor_was_left_clicked(cursor));
+  assert(cursor_consume_left_click(cursor));
+  assert(!cursor_consume_left_click(cursor));
 
   cursor_destroy(cursor);
 }
@@ -87,6 +114,7 @@ static void test_position_is_clamped(void) {
 int main(void) {
   test_mouse_move_updates_position();
   test_left_click_edge_only_on_press();
+  test_release_then_press_creates_new_consumable_click();
   test_non_mouse_event_is_ignored();
   test_position_is_clamped();
 

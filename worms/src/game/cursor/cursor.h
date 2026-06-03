@@ -61,4 +61,11 @@ bool cursor_is_left_pressed(const Cursor *cursor);
  */
 bool cursor_was_left_clicked(const Cursor *cursor);
 
+/**
+ * @brief Consumes a pending left-button click edge.
+ * @param cursor Cursor state.
+ * @return true once per left-button press edge, false otherwise.
+ */
+bool cursor_consume_left_click(Cursor *cursor);
+
 #endif /* CURSOR_H */

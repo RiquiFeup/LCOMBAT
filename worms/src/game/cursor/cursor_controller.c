@@ -14,9 +14,9 @@ void cursor_controller_handle_event(Cursor *cursor, const GameEvent *event) {
   if (cursor == NULL || event == NULL) return;
   if (event->type != EVENT_MOUSE_MOVE) return;
 
-  int16_t x = clamp_coord(event->mouse.x, 0, SCREEN_W - 1);
-  int16_t y = clamp_coord(event->mouse.y, 0, SCREEN_H - 1);
+  int16_t x = clamp_coord(event->data.mouse.x, 0, SCREEN_W - 1);
+  int16_t y = clamp_coord(event->data.mouse.y, 0, SCREEN_H - 1);
 
   cursor_set_position(cursor, x, y);
-  cursor_set_left_pressed(cursor, event->mouse.lb);
+  cursor_set_left_pressed(cursor, event->data.mouse.lb);
 }

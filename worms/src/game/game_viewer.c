@@ -108,6 +108,8 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
     if (e != NULL && explosion_is_active(e)) {
       explosion_viewer_draw(e);
     }
+  }
+
   for (int i = 0; i < 7; i++) {
     worm_viewer_draw(gv->test_viewers[i], gv->test_worms[i]);
   }
