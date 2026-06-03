@@ -1,4 +1,5 @@
 #include "game_controller.h"
+#include "cursor/cursor_controller.h"
 #include "worm/worm_controller.h"
 #include "explosion/explosion_controller.h"
 #include "water/water_controller.h"
@@ -6,6 +7,8 @@
 
 void game_controller_handle_event(GameContext *context, const GameEvent *event) {
   if (context == NULL || event == NULL) return;
+
+  cursor_controller_handle_event(game_context_get_cursor(context), event);
 
   if (event->type == EVENT_TICK) {
     game_context_tick(context);

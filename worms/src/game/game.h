@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "../engine/event/event_queue.h"
+#include "cursor/cursor.h"
 #include "worm/worm.h"
 #include "projectile/projectile.h"
 #include "explosion/explosion.h"
@@ -22,6 +23,8 @@ void game_context_add_explosion(GameContext *context, Explosion *e);
 const Water *game_context_get_water(const GameContext *context);
 
 EventQueue *game_context_get_queue(GameContext *context);
+
+Cursor *game_context_get_cursor(const GameContext *context);
 
 Worm *game_context_get_worm(const GameContext *context, int index);
 

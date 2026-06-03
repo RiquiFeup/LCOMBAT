@@ -8,6 +8,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/drivers/video
 .PATH: ${.CURDIR}/src/drivers/utils
 .PATH: ${.CURDIR}/src/game
+.PATH: ${.CURDIR}/src/game/cursor
 .PATH: ${.CURDIR}/src/game/worm
 .PATH: ${.CURDIR}/src/game/projectile
 .PATH: ${.CURDIR}/src/game/state
@@ -30,6 +31,8 @@ SRCS = main.c \
        event_queue.c \
        hitbox.c \
        projectile.c \
+       cursor.c \
+       cursor_controller.c \
        worm.c \
        worm_viewer.c \
        worm_controller.c \
@@ -54,6 +57,7 @@ SRCS = main.c \
        water_controller.c \
        input.c \
        menu.c
+
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
           -I${.CURDIR}/src/drivers/keyboard \
@@ -63,6 +67,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/drivers/video \
           -I${.CURDIR}/src/drivers/utils \
           -I${.CURDIR}/src/game \
+          -I${.CURDIR}/src/game/cursor \
           -I${.CURDIR}/src/game/worm \
           -I${.CURDIR}/src/game/projectile \
           -I${.CURDIR}/src/game/state \
