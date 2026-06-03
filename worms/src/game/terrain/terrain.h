@@ -6,7 +6,6 @@
 
 /**
  * @brief Initializes the terrain map.
- * 
  * @return 0 on success, non-zero otherwise.
  */
 int terrain_init(void);
@@ -18,7 +17,6 @@ void terrain_cleanup(void);
 
 /**
  * @brief Checks if a given coordinate is solid terrain.
- * 
  * @param x X coordinate.
  * @param y Y coordinate.
  * @return true if collision occurs, false otherwise.
@@ -27,7 +25,6 @@ bool terrain_collides(int x, int y);
 
 /**
  * @brief Creates an explosion hole in the terrain.
- * 
  * @param cx X coordinate of the explosion center.
  * @param cy Y coordinate of the explosion center.
  * @param radius Radius of the explosion in pixels.
@@ -35,8 +32,13 @@ bool terrain_collides(int x, int y);
 void terrain_explode(int cx, int cy, int radius);
 
 /**
- * @brief Draws the terrain using the renderer.
+ * @brief Returns a read-only pointer to the terrain collision map.
+ *
+ * The map is a 2D array stored as [TERRAIN_WIDTH][TERRAIN_HEIGHT].
+ * A value of 1 means solid, 0 means empty (air/hole).
+ *
+ * @return Pointer to the terrain map data.
  */
-void terrain_draw(void);
+const uint8_t *terrain_get_map(void);
 
 #endif /* TERRAIN_H */

@@ -14,7 +14,7 @@ void game_context_destroy(GameContext *context);
 
 EventQueue *game_context_get_queue(GameContext *context);
 
-Worm *game_context_get_worm(GameContext *context, int index);
+Worm *game_context_get_worm(const GameContext *context, int index);
 
 int game_context_get_current_player(const GameContext *context);
 void game_context_next_player(GameContext *context);

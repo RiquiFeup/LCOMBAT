@@ -1,11 +1,11 @@
-#include "worm_view.h"
+#include "worm_viewer.h"
 #include <stdlib.h>
 #include "../../config.h"
 #include "../../assets/assets.h"
 #include "../../engine/graphics/animated_sprite.h"
 #include "../../engine/graphics/renderer.h"
 
-struct WormView {
+struct WormViewer {
   AnimatedSprite* walk_l;
   AnimatedSprite* walk_r;
   AnimatedSprite* jump_l;
@@ -15,8 +15,8 @@ struct WormView {
   uint8_t current_idle;
 };
 
-WormView *worm_view_create(void) {
-  WormView *wv = (WormView *) malloc(sizeof(WormView));
+WormViewer *worm_viewer_create(void) {
+  WormViewer *wv = (WormViewer *) malloc(sizeof(WormViewer));
   if (wv == NULL) return NULL;
 
   wv->walk_l = animated_sprite_create(assets_get_walk_l(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
@@ -32,7 +32,7 @@ WormView *worm_view_create(void) {
 
   if (!wv->walk_l || !wv->walk_r || !wv->jump_l || !wv->jump_r || !wv->die ||
       !wv->idle_anims[0] || !wv->idle_anims[1] || !wv->idle_anims[2] || !wv->idle_anims[3]) {
-    worm_view_destroy(wv);
+    worm_viewer_destroy(wv);
     return NULL;
   }
 
@@ -41,7 +41,7 @@ WormView *worm_view_create(void) {
   return wv;
 }
 
-void worm_view_destroy(WormView *wv) {
+void worm_viewer_destroy(WormViewer *wv) {
   if (wv == NULL) return;
 
   animated_sprite_destroy(wv->walk_l);
@@ -56,7 +56,7 @@ void worm_view_destroy(WormView *wv) {
   free(wv);
 }
 
-void worm_view_draw(WormView *wv, const Worm *worm) {
+void worm_viewer_draw(WormViewer *wv, const Worm *worm) {
   if (wv == NULL || worm == NULL) return;
 
   int x = worm_get_x(worm);
