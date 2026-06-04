@@ -1,10 +1,14 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
+#include <math.h>
 #include "../../drivers/timer/timer.h"
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
 #include "../../menu/menu.h"
 #include "../game_viewer.h"
+#include "../game_controller.h"
+#include "../worm/worm_controller.h"
+#include "../../config.h"
 
 static GameViewer *viewer;
 
@@ -113,8 +117,6 @@ void state_machine_run(GameContext *context) {
                 }
                 cur = next;
                 if (cur == STATE_GAME_OVER) run = false;
-                
-                game_viewer_draw(viewer, context);
             }
         }
     }
@@ -127,7 +129,7 @@ void state_machine_run(GameContext *context) {
 
 static GameState state_splash(GameContext *context) {
     (void)context;
-    return STATE_SPLASH;
+    return STATE_MENU;
 }
 
 static GameState state_menu(GameContext *context) {
@@ -173,7 +175,57 @@ static GameState state_game(GameContext *context) {
 }
 
 static GameState state_aim(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+    Cursor *cursor = game_context_get_cursor(context);
+    int current = game_context_get_current_player(context);
+    Worm *active_worm = game_context_get_worm(context, current);
+
+    WormCommand cmd = WORM_COMMAND_NONE;
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+        game_controller_handle_event(context, &event);
+
+        if (event.type == EVENT_KEY_DOWN) {
+            if (event.data.key == KEY_ESC) return STATE_PAUSE;
+            cmd = worm_controller_command_from_key(event.data.key);
+        }
+    }
+
+    worm_controller_apply_command(active_worm, cmd);
+
+    if (cmd == WORM_COMMAND_MOVE_LEFT) {
+        worm_set_state(active_worm, WORM_WALK);
+        worm_set_direction(active_worm, WORM_DIR_LEFT);
+    } else if (cmd == WORM_COMMAND_MOVE_RIGHT) {
+        worm_set_state(active_worm, WORM_WALK);
+        worm_set_direction(active_worm, WORM_DIR_RIGHT);
+    } else if (cmd == WORM_COMMAND_JUMP) {
+        worm_set_state(active_worm, WORM_JUMP);
+    } else {
+        worm_set_state(active_worm, WORM_IDLE);
+    }
+
+    if (cursor_consume_left_click(cursor)) {
+        float dx = cursor_get_x(cursor) - (worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2);
+        float dy = cursor_get_y(cursor) - (worm_get_y(active_worm) + WORM_HITBOX_HEIGHT / 2);
+        float dist = sqrtf(dx * dx + dy * dy);
+        if (dist < 1.0f) dist = 1.0f;
+        int32_t vx = (int32_t)(dx / dist * PROJECTILE_SPEED);
+        int32_t vy = (int32_t)(dy / dist * PROJECTILE_SPEED);
+        Projectile *p = projectile_create(
+            worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2,
+            worm_get_y(active_worm),
+            vx, vy, 8, 8, 25
+        );
+        game_context_set_projectile(context, p);
+        return STATE_FLIGHT;
+    }
+
+    if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
+
+    game_viewer_draw(viewer, context);
     return STATE_AIM;
 }
 
