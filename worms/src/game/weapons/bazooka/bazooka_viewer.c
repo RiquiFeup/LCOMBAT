@@ -15,7 +15,7 @@ void bazooka_viewer_draw(const Bazooka *bazooka) {
     double vx = projectile_get_vx(p);
     double vy = projectile_get_vy(p);
 
-    double angle = atan2(vy, vx);
+    double angle = atan2(-vy, vx);
     if (angle < 0) {
         angle += 2 * M_PI;
     }
