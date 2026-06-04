@@ -86,9 +86,6 @@ WormDirection worm_get_direction(const Worm *worm) { (void)worm; return mock_wor
 // Include the source to test
 #include "../../../src/game/worm/worm_viewer.c"
 
-// ---------------------------------------------------------
-// TESTS
-// ---------------------------------------------------------
 
 static void test_random_idle_animations(void) {
     mock_rand_value = 2; // Initial random value

@@ -1,15 +1,19 @@
 #include "game_viewer.h"
+
 #include <stdlib.h>
+
+#include "../config.h"
 #include "../engine/graphics/renderer.h"
 #include "../engine/graphics/animated_sprite.h"
 #include "../assets/assets.h"
-#include "cursor/cursor.h"
+#include "cursor/cursor_viewer.h"
 #include "terrain/terrain_viewer.h"
 #include "worm/worm_viewer.h"
 #include "explosion/explosion_viewer.h"
+#include "water/water_viewer.h"
 
 struct GameViewer {
-  WormViewer *worm_viewers[2];
+  WormViewer *worm_viewers[MAX_WORMS];
   AnimatedSprite *anim_explosion;
   int explosion_x;
   int explosion_y;
@@ -22,16 +26,18 @@ GameViewer *game_viewer_create(void) {
   GameViewer *gv = malloc(sizeof(GameViewer));
   if (gv == NULL) return NULL;
 
-  gv->worm_viewers[0] = NULL;
-  gv->worm_viewers[1] = NULL;
+  for (int i = 0; i < MAX_WORMS; i++) {
+    gv->worm_viewers[i] = NULL;
+  }
   gv->anim_explosion = NULL;
   for (int i = 0; i < 7; i++) {
     gv->test_worms[i] = NULL;
     gv->test_viewers[i] = NULL;
   }
 
-  gv->worm_viewers[0] = worm_viewer_create();
-  gv->worm_viewers[1] = worm_viewer_create();
+  for (int i = 0; i < MAX_WORMS; i++) {
+    gv->worm_viewers[i] = worm_viewer_create();
+  }
 
   if (gv->worm_viewers[0] == NULL || gv->worm_viewers[1] == NULL) {
     game_viewer_destroy(gv);
@@ -40,7 +46,7 @@ GameViewer *game_viewer_create(void) {
 
   int32_t start_x = 100;
   int32_t start_y = 100;
-  
+
   gv->test_worms[0] = worm_create(start_x, start_y);
   worm_set_state(gv->test_worms[0], WORM_IDLE);
   worm_set_direction(gv->test_worms[0], WORM_DIR_LEFT);
@@ -80,9 +86,9 @@ GameViewer *game_viewer_create(void) {
 
 void game_viewer_destroy(GameViewer *gv) {
   if (gv == NULL) return;
-  worm_viewer_destroy(gv->worm_viewers[0]);
-  worm_viewer_destroy(gv->worm_viewers[1]);
-
+  for (int i = 0; i < MAX_WORMS; i++) {
+    worm_viewer_destroy(gv->worm_viewers[i]);
+  }
   animated_sprite_destroy(gv->anim_explosion);
   for (int i = 0; i < 7; i++) {
     worm_viewer_destroy(gv->test_viewers[i]);
@@ -98,10 +104,11 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
 
   renderer_draw_sprite(assets_get_background(), 0, 0);
   terrain_viewer_draw();
-  renderer_draw_sprite(assets_get_water(), 0, 500);
+  water_viewer_draw(game_context_get_water(context));
 
-  worm_viewer_draw(gv->worm_viewers[0], game_context_get_worm(context, 0));
-  worm_viewer_draw(gv->worm_viewers[1], game_context_get_worm(context, 1));
+  for (int i = 0; i < MAX_WORMS; i++) {
+    worm_viewer_draw(gv->worm_viewers[i], game_context_get_worm(context, i));
+  }
 
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     Explosion *e = game_context_get_explosion(context, i);
@@ -119,8 +126,7 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
     animated_sprite_tick(gv->anim_explosion);
   }
 
-  Cursor *cursor = game_context_get_cursor(context);
-  renderer_draw_sprite(assets_get_cursor(), cursor_get_x(cursor), cursor_get_y(cursor));
+  cursor_viewer_draw(game_context_get_cursor(context));
 
   renderer_flip();
 }

@@ -2,6 +2,7 @@
 #include "cursor/cursor_controller.h"
 #include "worm/worm_controller.h"
 #include "explosion/explosion_controller.h"
+#include "water/water_controller.h"
 #include <stddef.h>
 
 void game_controller_handle_event(GameContext *context, const GameEvent *event) {
@@ -16,12 +17,13 @@ void game_controller_handle_event(GameContext *context, const GameEvent *event) 
     worm_update(game_context_get_worm(context, 1));
     
     explosion_controller_tick_all(context);
+    water_controller_tick(game_context_get_water(context), context);
   }
 
   int current_player = game_context_get_current_player(context);
   Worm *active_worm = game_context_get_worm(context, current_player);
   
   if (active_worm != NULL) {
-    (void)active_worm; // Silence unused variable warning
+    (void)active_worm; 
   }
 }

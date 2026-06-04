@@ -20,28 +20,30 @@
 #define TURN_DURATION_TICKS (30 * GAME_FPS)
 #define EVENT_QUEUE_CAPACITY 67
 
-#define PROJECTILE_GRAVITY 1      // vertical speed increase per tick (increase because of the coordinate system)
+#define PROJECTILE_GRAVITY 1      
 
 #define WORM_MOVE_SPEED 10
 #define WORM_JUMP_SPEED 10
 #define WORM_GRAVITY 1
 #define WORM_ANIMATION_TICKS_PER_FRAME 5
 #define WORM_INITIAL_HEALTH 100
-/* PLACEHOLDER: tune these collision bounds after selecting worm sprite alignment. */
+#define MAX_WORMS 2
+
 #define WORM_HITBOX_WIDTH   32
 #define WORM_HITBOX_HEIGHT  32
 
 #define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
 #define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
 
-/* Worm animation speeds (ticks per frame at 60 Hz) */
-#define WORM_IDLE_TICKS_PER_FRAME   8   /* 60/8 = ~7.5 fps */
-#define WORM_WALK_TICKS_PER_FRAME   6   /* 60/6 = 10 fps */
+#define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
+#define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
+
+#define WORM_IDLE_TICKS_PER_FRAME   8   
+#define WORM_WALK_TICKS_PER_FRAME   6   
 #define WORM_JUMP_TICKS_PER_FRAME   6
 #define WORM_DIE_TICKS_PER_FRAME    8
-#define WORM_IDLE_ANIM_COUNT        4   /* number of random idle variations */
+#define WORM_IDLE_ANIM_COUNT        4   
 
-// 0xAARRGGBB (alpha only relevant for XPM sprite transparency checks)
 #define COLOR_BLACK       0xFF000000
 #define COLOR_WHITE       0xFFFFFFFF
 #define COLOR_RED         0xFFFF0000
