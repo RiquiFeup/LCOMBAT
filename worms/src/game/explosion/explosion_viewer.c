@@ -22,8 +22,8 @@ void explosion_viewer_draw(const Explosion *e) {
   if (frame == NULL) return;
 
   // Center the sprite over the explosion coordinates
-  int draw_x = explosion_get_x(e) - (frame->width / 2);
-  int draw_y = explosion_get_y(e) - (frame->height / 2);
+  int draw_x = explosion_get_x(e) - (sprite_get_width(frame) / 2);
+  int draw_y = explosion_get_y(e) - (sprite_get_height(frame) / 2);
 
   renderer_draw_sprite(frame, draw_x, draw_y);
 }
