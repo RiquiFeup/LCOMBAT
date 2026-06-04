@@ -64,9 +64,9 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
   int current_player = game_context_get_current_player(context);
   Worm *active_worm = game_context_get_worm(context, current_player);
   if (active_worm != NULL && worm_is_alive(active_worm)) {
-      int wx = worm_get_x(active_worm);
-      int wy = worm_get_y(active_worm);
-      renderer_draw_sprite(assets_get_arrow(), wx - 10, wy - 40);
+    int wx = worm_get_x(active_worm);
+    int wy = worm_get_y(active_worm);
+    renderer_draw_sprite(assets_get_arrow(), wx, wy - 40);
   }
 
   Bazooka *active_bazooka = game_context_get_bazooka(context);
