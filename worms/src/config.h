@@ -3,6 +3,10 @@
 
 #include "vbe.h"
 
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 // Available modes (defined in vbe.h):
 //   MODE_105 → 1024×768,  indexed,  8 bpp
 //   MODE_110 → 640×480,   direct,  15 bpp
@@ -22,6 +26,15 @@
 
 #define PROJECTILE_GRAVITY 1
 #define PROJECTILE_SPEED   8
+
+/* Weapons */
+#define BAZOOKA_DAMAGE           50
+#define BAZOOKA_EXPLOSION_RADIUS 40
+#define BAZOOKA_SPEED            8       
+#define BAZOOKA_PULL_TICKS       6       
+#define BAZOOKA_RETRACT_TICKS    6       
+#define MISSILE_ANGLE_COUNT      32      
+#define MISSILE_SPRITE_SIZE      60
 
 #define WORM_MOVE_SPEED 10
 #define WORM_JUMP_SPEED 10

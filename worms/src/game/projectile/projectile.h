@@ -53,4 +53,16 @@ void projectile_deactivate(Projectile *projectile);
  */
 uint16_t projectile_get_damage(const Projectile *projectile);
 
+/**
+ * @brief Gets the projectile x velocity.
+ * @return Projectile vx, or 0 if projectile is NULL.
+ */
+int32_t projectile_get_vx(const Projectile *projectile);
+
+/**
+ * @brief Gets the projectile y velocity.
+ * @return Projectile vy, or 0 if projectile is NULL.
+ */
+int32_t projectile_get_vy(const Projectile *projectile);
+
 #endif /* PROJECTILE_H */

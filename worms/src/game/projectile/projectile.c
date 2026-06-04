@@ -87,3 +87,13 @@ uint16_t projectile_get_damage(const Projectile *projectile) {
 
   return projectile->damage;
 }
+
+int32_t projectile_get_vx(const Projectile *projectile) {
+  if (projectile == NULL) return 0;
+  return projectile->vx;
+}
+
+int32_t projectile_get_vy(const Projectile *projectile) {
+  if (projectile == NULL) return 0;
+  return projectile->vy;
+}
