@@ -19,6 +19,7 @@ void water_controller_tick(const Water *w, GameContext *ctx) {
             int32_t bottom_y = hb.y + hb.height;
             if (bottom_y >= level) {
                 worm_take_damage(worm, WATER_KILL_DAMAGE);
+                worm_set_state(worm, WORM_DROWNED);
             }
         }
     }

@@ -192,6 +192,11 @@ void worm_viewer_draw(WormViewer *wv, const Worm *worm) {
     current_anim = (direction == WORM_DIR_RIGHT) ? wv->jump_r : wv->jump_l;
   } else if (state == WORM_DEAD) {
     current_anim = wv->die;
+    if (animated_sprite_is_done(current_anim)) {
+      return;
+    }
+  } else if (state == WORM_DROWNED) {
+    return;
   } else if (state == WORM_WEAPON_PULL || state == WORM_WEAPON_HOLD || state == WORM_WEAPON_RETRACT) {
 
     WeaponType weapon = worm_get_weapon(worm);

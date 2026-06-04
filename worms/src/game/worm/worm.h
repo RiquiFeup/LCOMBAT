@@ -22,7 +22,8 @@ typedef enum {
   WORM_WEAPON_PULL,
   WORM_WEAPON_HOLD,
   WORM_WEAPON_RETRACT,
-  WORM_DEAD
+  WORM_DEAD,
+  WORM_DROWNED
 } WormState;
 
 typedef enum {
