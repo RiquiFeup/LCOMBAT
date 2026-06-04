@@ -23,7 +23,7 @@ typedef struct {
             bool lb;
             bool rb;
         } mouse;
-    };
+    } data;
 } GameEvent;
 
 typedef struct EventQueue EventQueue;

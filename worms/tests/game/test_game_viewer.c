@@ -9,6 +9,9 @@ typedef struct GameContext GameContext;
 typedef struct GameViewer GameViewer;
 typedef struct WormViewer WormViewer;
 typedef struct Worm Worm;
+typedef struct Cursor Cursor;
+typedef struct Explosion Explosion;
+#include "../../src/game/worm/worm.h"
 #include "../../src/engine/graphics/sprite.h"
 #include "../../src/engine/graphics/animated_sprite.h"
 #include "../../src/assets/assets.h"
@@ -50,6 +53,29 @@ int renderer_draw_sprite(const Sprite *sprite, int x, int y) {
   return 0;
 }
 
+// Mock cursor viewer
+int cursor_viewer_draw_calls = 0;
+
+void cursor_viewer_draw(const Cursor *cursor) {
+  (void)cursor;
+  cursor_viewer_draw_calls++;
+}
+
+// Mock explosion viewer/model
+Explosion *game_context_get_explosion(const GameContext *context, int index) {
+  (void)context; (void)index;
+  return NULL;
+}
+
+bool explosion_is_active(const Explosion *explosion) {
+  (void)explosion;
+  return false;
+}
+
+void explosion_viewer_draw(const Explosion *explosion) {
+  (void)explosion;
+}
+
 // Mock worm viewer
 int worm_viewer_create_calls = 0;
 int worm_viewer_destroy_calls = 0;
@@ -70,10 +96,38 @@ void worm_viewer_draw(WormViewer *wv, const Worm *worm) {
   worm_viewer_draw_calls++;
 }
 
+// Mock worm model
+int worm_create_calls = 0;
+int worm_destroy_calls = 0;
+
+Worm *worm_create(int32_t x, int32_t y) {
+  (void)x; (void)y;
+  worm_create_calls++;
+  return (Worm*) 5;
+}
+
+void worm_destroy(Worm *worm) {
+  (void)worm;
+  worm_destroy_calls++;
+}
+
+void worm_set_state(Worm *worm, WormState state) {
+  (void)worm; (void)state;
+}
+
+void worm_set_direction(Worm *worm, WormDirection dir) {
+  (void)worm; (void)dir;
+}
+
 // Mock game context
 Worm *game_context_get_worm(const GameContext *context, int index) {
   (void)context; (void)index;
   return (Worm*) 2; // Dummy pointer
+}
+
+Cursor *game_context_get_cursor(const GameContext *context) {
+  (void)context;
+  return (Cursor*) 4;
 }
 
 // Include source to test
@@ -85,10 +139,10 @@ void test_game_viewer_create_destroy(void) {
 
   GameViewer *gv = game_viewer_create();
   assert(gv != NULL);
-  assert(worm_viewer_create_calls == 2);
+  assert(worm_viewer_create_calls == 9);
 
   game_viewer_destroy(gv);
-  assert(worm_viewer_destroy_calls == 2);
+  assert(worm_viewer_destroy_calls == 9);
 }
 
 void test_game_viewer_draw(void) {
@@ -98,6 +152,7 @@ void test_game_viewer_draw(void) {
   renderer_clear_calls = 0;
   renderer_flip_calls = 0;
   renderer_draw_sprite_calls = 0;
+  cursor_viewer_draw_calls = 0;
   terrain_viewer_draw_calls = 0;
   worm_viewer_draw_calls = 0;
 
@@ -107,7 +162,8 @@ void test_game_viewer_draw(void) {
   assert(renderer_flip_calls == 1);
   assert(terrain_viewer_draw_calls == 1);
   assert(renderer_draw_sprite_calls == 2); // background, water
-  assert(worm_viewer_draw_calls == 2);
+  assert(cursor_viewer_draw_calls == 1);
+  assert(worm_viewer_draw_calls == 9);
 
   game_viewer_destroy(gv);
 }

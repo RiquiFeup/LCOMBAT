@@ -6,7 +6,7 @@
 #include "i8254.h"
 
 static int hook_id = 0;
-static int timer_counter = 0;
+int timer_counter = 0;
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
     if (timer > 2 || freq > TIMER_FREQ || freq < 19) {

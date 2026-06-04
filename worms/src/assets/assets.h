@@ -29,10 +29,15 @@ uint8_t        assets_get_jump_count(void);
 Sprite *const *assets_get_die(void);
 uint8_t        assets_get_die_count(void);
 
-Sprite *const *assets_get_idle1(void);   
-Sprite *const *assets_get_idle2(void);  
-Sprite *const *assets_get_idle3(void);  
-Sprite *const *assets_get_idle4(void);  
+Sprite *const *assets_get_idle1_l(void);
+Sprite *const *assets_get_idle2_l(void);
+Sprite *const *assets_get_idle3_l(void);
+Sprite *const *assets_get_idle4_l(void);
+
+Sprite *const *assets_get_idle1_r(void);   
+Sprite *const *assets_get_idle2_r(void);  
+Sprite *const *assets_get_idle3_r(void);  
+Sprite *const *assets_get_idle4_r(void);  
 uint8_t        assets_get_idle1_count(void);
 uint8_t        assets_get_idle2_count(void);
 uint8_t        assets_get_idle3_count(void);
