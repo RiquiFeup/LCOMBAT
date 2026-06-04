@@ -3,12 +3,12 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "../../drivers/keyboard/keyboard.h"
-#include "../../drivers/keyboard/i8042.h"
-#include "../../drivers/mouse/mouse.h"
-#include "../../drivers/video/video.h"
+#include "keyboard.h"
+#include "i8042.h"
+#include "mouse.h"
+#include "graphics.h"
 
-static InputKey last_key = KEY_NONE;
+static bool key_states[KEY_COUNT];  /* true = currently held; zero-initialized */
 static int16_t mouse_x = 0;
 static int16_t mouse_y = 0;
 static bool mouse_lb = false;
@@ -49,19 +49,19 @@ static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
 
 int input_init(uint8_t *kbd_bit, uint8_t *mouse_bit){
     if (kbd_bit == NULL || mouse_bit == NULL) return 1;
-    if (kbd_subscribe_int(kbd_bit) != 0) return 1;
-    if (mouse_subscribe_int(mouse_bit) != 0){
 
-        // If mouse subscription fails, unsubscribe keyboard
-        kbd_unsubscribe_int();
+    if (mouse_enable_data_reporting() != 0){
         return 1;
     }
 
-    if (mouse_write_cmd(MOUSE_EN_DATA) != 0){
+    if (kbd_subscribe_int(kbd_bit) != 0) {
+        mouse_write_cmd(MOUSE_DIS_DATA);
+        return 1;
+    }
 
-        // If enabling mouse data reporting fails, unsubscribe both devices
-        mouse_unsubscribe_int();
+    if (mouse_subscribe_int(mouse_bit) != 0){
         kbd_unsubscribe_int();
+        mouse_write_cmd(MOUSE_DIS_DATA);
         return 1;
     }
     screen_w = (int16_t)get_h_res();
@@ -72,9 +72,9 @@ int input_init(uint8_t *kbd_bit, uint8_t *mouse_bit){
 }
 
 void input_cleanup(void){
-    mouse_write_cmd(MOUSE_DIS_DATA);
-    mouse_unsubscribe_int();
     kbd_unsubscribe_int();
+    mouse_unsubscribe_int();
+    mouse_write_cmd(MOUSE_DIS_DATA);
 }
 
 void input_handle_keyboard(void){
@@ -85,14 +85,11 @@ void input_handle_keyboard(void){
 
     if (!kbc_process_scancode(&is_two_bytes, &sc_size, sc_bytes, &make, &esc_pressed)) return;
 
-    if (!make){
-        last_key = KEY_NONE;
-        return;
-    }
-
     uint8_t sc = (sc_size == 2) ? sc_bytes[1] : sc_bytes[0];
     InputKey key = scancode_to_key(sc_size == 2, sc);
-    if (key != KEY_NONE) last_key = key;
+    if (key == KEY_NONE) return;
+
+    key_states[key] = make;   /* true on press, false on release */
 }
 
 void input_handle_mouse(void){
@@ -115,8 +112,9 @@ void input_handle_mouse(void){
     mouse_rb = p->rb;
 }
 
-InputKey input_get_last_key(void){
-    return last_key;
+bool input_is_key_pressed(InputKey key){
+    if (key == KEY_NONE || key >= KEY_COUNT) return false;
+    return key_states[key];
 }
 
 int16_t input_get_mouse_x(void){

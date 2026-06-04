@@ -1,12 +1,11 @@
 PROG=proj
 
 .PATH: ${.CURDIR}/src
-.PATH: ${.CURDIR}/src/drivers/keyboard
-.PATH: ${.CURDIR}/src/drivers/mouse
-.PATH: ${.CURDIR}/src/drivers/timer
-.PATH: ${.CURDIR}/src/drivers/rtc
-.PATH: ${.CURDIR}/src/drivers/video
-.PATH: ${.CURDIR}/src/drivers/utils
+.PATH: ${.CURDIR}/../lab1
+.PATH: ${.CURDIR}/../lab2
+.PATH: ${.CURDIR}/../lab3
+.PATH: ${.CURDIR}/../lab4
+.PATH: ${.CURDIR}/../lab5
 .PATH: ${.CURDIR}/src/game
 .PATH: ${.CURDIR}/src/game/cursor
 .PATH: ${.CURDIR}/src/game/physics
@@ -43,7 +42,7 @@ SRCS = main.c \
        mouse.c \
        timer.c \
        rtc.c \
-       video.c \
+       graphics.c \
        renderer.c \
        sprite.c \
        animated_sprite.c \
@@ -63,12 +62,11 @@ SRCS = main.c \
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
-          -I${.CURDIR}/src/drivers/keyboard \
-          -I${.CURDIR}/src/drivers/mouse \
-          -I${.CURDIR}/src/drivers/timer \
-          -I${.CURDIR}/src/drivers/rtc \
-          -I${.CURDIR}/src/drivers/video \
-          -I${.CURDIR}/src/drivers/utils \
+          -I${.CURDIR}/../lab1 \
+          -I${.CURDIR}/../lab2 \
+          -I${.CURDIR}/../lab3 \
+          -I${.CURDIR}/../lab4 \
+          -I${.CURDIR}/../lab5 \
           -I${.CURDIR}/src/game \
           -I${.CURDIR}/src/game/cursor \
           -I${.CURDIR}/src/game/physics \
