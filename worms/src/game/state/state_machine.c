@@ -2,6 +2,8 @@
 #include <lcom/lcf.h>
 #include "../../drivers/timer/timer.h"
 #include "../../engine/input/input.h"
+#include "../../engine/graphics/renderer.h"
+#include "../../menu/menu.h"
 #include "../game_viewer.h"
 
 static GameViewer *viewer;
@@ -72,7 +74,7 @@ void state_machine_run(GameContext *context) {
         return; 
     }
 
-    uint32_t irq_kbd   = BIT(kbd_bit);
+    uint32_t irq_kbd = BIT(kbd_bit);
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
 
@@ -120,7 +122,34 @@ static GameState state_splash(GameContext *context) {
 }
 
 static GameState state_menu(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+
+    bool lb_click = false;
+    int nav_delta = 0;
+    bool confirm = false;
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+
+        if (event.type == EVENT_KEY_DOWN) {
+            if (event.key == KEY_UP) nav_delta = -1;
+            else if (event.key == KEY_DOWN) nav_delta = 1;
+            else if (event.key == KEY_ENTER || event.key == KEY_SPACE) confirm = true;
+        }
+
+        if (event.type == EVENT_MOUSE_MOVE && event.mouse.lb) lb_click = true;
+    }
+
+    MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
+
+    renderer_clear();
+    menu_draw();
+    renderer_flip();
+
+    if (action == MENU_ACTION_PLAY) return STATE_GAME;
+    if (action == MENU_ACTION_SETTINGS) return STATE_SETTINGS;
+    if (action == MENU_ACTION_EXIT) return STATE_GAME_OVER;
     return STATE_MENU;
 }
 

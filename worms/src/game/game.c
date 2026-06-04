@@ -11,21 +11,21 @@
 
 struct GameContext {
   EventQueue *queue;
-  Worm       *worms[2];
-  int         current_player;
+  Worm *worms[2];
+  int current_player;
   Projectile *projectile;
-  uint32_t    turn_ticks;
+  uint32_t turn_ticks;
 };
 
 GameContext *game_context_create(void) {
   GameContext *context = malloc(sizeof(GameContext));
 
-  context->queue          = event_queue_create(EVENT_QUEUE_CAPACITY);
-  context->worms[0]       = worm_create(WORM0_START_X, WORM0_START_Y);
-  context->worms[1]       = worm_create(WORM1_START_X, WORM1_START_Y);
+  context->queue = event_queue_create(EVENT_QUEUE_CAPACITY);
+  context->worms[0] = worm_create(WORM0_START_X, WORM0_START_Y);
+  context->worms[1] = worm_create(WORM1_START_X, WORM1_START_Y);
   context->current_player = 0;
-  context->projectile     = NULL;
-  context->turn_ticks     = TURN_DURATION_TICKS;
+  context->projectile = NULL;
+  context->turn_ticks = TURN_DURATION_TICKS;
 
   return context;
 }
