@@ -46,7 +46,6 @@ SRCS = main.c \
        terrain_controller.c \
        input.c \
        menu.c
->>>>>>> worms/Makefile
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \

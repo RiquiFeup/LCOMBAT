@@ -1,6 +1,7 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
 #include "../../drivers/timer/timer.h"
+#include "../../engine/input/input.h"
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
