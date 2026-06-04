@@ -72,6 +72,20 @@ int32_t worm_get_x(const Worm *worm);
 int32_t worm_get_y(const Worm *worm);
 
 /**
+ * @brief Gets the horizontal velocity.
+ * @param worm Worm to inspect. NULL returns 0.
+ * @return Horizontal velocity in pixels per tick.
+ */
+int32_t worm_get_vx(const Worm *worm);
+
+/**
+ * @brief Gets the vertical velocity.
+ * @param worm Worm to inspect. NULL returns 0.
+ * @return Vertical velocity in pixels per tick.
+ */
+int32_t worm_get_vy(const Worm *worm);
+
+/**
  * @brief Gets current health.
  * @param worm Worm to inspect. Must not be NULL.
  * @return Health.
@@ -83,6 +97,13 @@ uint16_t worm_get_health(const Worm *worm);
  * @return true when it has non-zero health, false otherwise.
  */
 bool worm_is_alive(const Worm *worm);
+
+/**
+ * @brief Checks whether the worm is currently supported by ground.
+ * @param worm Worm to inspect. NULL returns false.
+ * @return true if grounded, false otherwise.
+ */
+bool worm_is_grounded(const Worm *worm);
 
 /**
  * @brief Gets the current logical state of the worm.
@@ -111,6 +132,35 @@ void worm_set_state(Worm *worm, WormState state);
  * @param dir  New direction.
  */
 void worm_set_direction(Worm *worm, WormDirection dir);
+
+/**
+ * @brief Sets the worm top-left position.
+ * @param worm Worm to update. NULL is accepted.
+ * @param x New horizontal position.
+ * @param y New vertical position.
+ */
+void worm_set_position(Worm *worm, int32_t x, int32_t y);
+
+/**
+ * @brief Sets the horizontal velocity.
+ * @param worm Worm to update. NULL is accepted.
+ * @param vx New horizontal velocity.
+ */
+void worm_set_vx(Worm *worm, int32_t vx);
+
+/**
+ * @brief Sets the vertical velocity.
+ * @param worm Worm to update. NULL is accepted.
+ * @param vy New vertical velocity.
+ */
+void worm_set_vy(Worm *worm, int32_t vy);
+
+/**
+ * @brief Sets whether the worm is grounded.
+ * @param worm Worm to update. NULL is accepted.
+ * @param grounded New grounded state.
+ */
+void worm_set_grounded(Worm *worm, bool grounded);
 
 /**
  * @brief Moves the worm horizontally by dx pixels.

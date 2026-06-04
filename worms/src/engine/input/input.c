@@ -8,7 +8,7 @@
 #include "mouse.h"
 #include "graphics.h"
 
-static InputKey last_key = KEY_NONE;
+static bool key_states[KEY_COUNT];  /* true = currently held; zero-initialized */
 static int16_t mouse_x = 0;
 static int16_t mouse_y = 0;
 static bool mouse_lb = false;
@@ -89,14 +89,11 @@ void input_handle_keyboard(void){
 
     if (!kbc_process_scancode(&is_two_bytes, &sc_size, sc_bytes, &make, &esc_pressed)) return;
 
-    if (!make){
-        last_key = KEY_NONE;
-        return;
-    }
-
     uint8_t sc = (sc_size == 2) ? sc_bytes[1] : sc_bytes[0];
     InputKey key = scancode_to_key(sc_size == 2, sc);
-    if (key != KEY_NONE) last_key = key;
+    if (key == KEY_NONE) return;
+
+    key_states[key] = make;   /* true on press, false on release */
 }
 
 void input_handle_mouse(void){
@@ -119,8 +116,9 @@ void input_handle_mouse(void){
     mouse_rb = p->rb;
 }
 
-InputKey input_get_last_key(void){
-    return last_key;
+bool input_is_key_pressed(InputKey key){
+    if (key == KEY_NONE || key >= KEY_COUNT) return false;
+    return key_states[key];
 }
 
 int16_t input_get_mouse_x(void){

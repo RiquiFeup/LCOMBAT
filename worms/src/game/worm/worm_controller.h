@@ -1,15 +1,18 @@
 #ifndef WORM_CONTROLLER_H
 #define WORM_CONTROLLER_H
 
-#include "../../engine/input/input.h"
 #include "worm.h"
 
 /**
- * @brief Player commands recognized by the worm controller.
+ * @brief Reads all currently pressed keys and applies the resulting movement
+ *        commands to the worm. Safe to call every game tick.
  *
- * Movement commands can be applied to the worm model when movement behavior
- * is added there.
+ * Checks KEY_LEFT, KEY_RIGHT and KEY_SPACE independently, so combinations
+ * such as LEFT + SPACE (walk and jump) are handled correctly.
+ *
+ * @param worm Target worm. NULL is accepted (worm model guards its operations).
  */
+
 typedef enum {
   WORM_COMMAND_NONE,
   WORM_COMMAND_MOVE_LEFT,
@@ -32,5 +35,6 @@ WormCommand worm_controller_command_from_key(InputKey key);
  * @param command Command to apply.
  */
 void worm_controller_apply_command(Worm *worm, WormCommand command);
+
 
 #endif /* WORM_CONTROLLER_H */

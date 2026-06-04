@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "../../engine/physics/hitbox.h"
 
 /**
  * @brief Initializes the terrain map.
@@ -22,6 +23,13 @@ void terrain_cleanup(void);
  * @return true if collision occurs, false otherwise.
  */
 bool terrain_collides(int x, int y);
+
+/**
+ * @brief Checks if a hitbox overlaps solid terrain.
+ * @param hitbox Hitbox to test.
+ * @return true if any sampled hitbox point collides with terrain, false otherwise.
+ */
+bool terrain_collides_hitbox(Hitbox hitbox);
 
 /**
  * @brief Creates an explosion hole in the terrain.
