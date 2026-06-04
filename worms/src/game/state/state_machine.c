@@ -1,8 +1,15 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
-#include <lcom/timer.h>
-#include "timer_ext.h"
-#include "../../engine/input/input.h"
+#include <math.h>
+#include "input.h"
+#include "renderer.h"
+#include "menu.h"
+#include "game_viewer.h"
+#include "game_controller.h"
+#include "worm_controller.h"
+#include "config.h"
+
+static GameViewer *viewer;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -45,10 +52,6 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
 
     if (irqs & kbd_bit) {
         input_handle_keyboard();
-        InputKey key = input_get_last_key();
-        event.type = (key == KEY_NONE) ? EVENT_KEY_UP : EVENT_KEY_DOWN;
-        event.data.key = key;
-        event_queue_push(eventQueue, &event);
     }
 
     if (irqs & mouse_bit) {
@@ -62,12 +65,22 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
     }
 }
 
-void state_machine_run(GameContext *context, GameViewer *viewer) {
-    uint8_t kbd_bit, mouse_bit, timer_bit;
-    if (input_init(&kbd_bit, &mouse_bit) != 0) return;
-    if (timer_subscribe_int(&timer_bit) != 0) { input_cleanup(); return; }
+void state_machine_run(GameContext *context) {
+    viewer = game_viewer_create();
+    if (viewer == NULL) return;
 
-    uint32_t irq_kbd   = BIT(kbd_bit);
+    uint8_t kbd_bit, mouse_bit, timer_bit;
+    if (input_init(&kbd_bit, &mouse_bit) != 0) { 
+        game_viewer_destroy(viewer); 
+        return; 
+    }
+    if (timer_subscribe_int(&timer_bit) != 0) { 
+        input_cleanup(); 
+        game_viewer_destroy(viewer); 
+        return; 
+    }
+
+    uint32_t irq_kbd = BIT(kbd_bit);
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
 
@@ -85,14 +98,6 @@ void state_machine_run(GameContext *context, GameViewer *viewer) {
         if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
             collect_events(eventQueue, msg.m_notify.interrupts, irq_kbd, irq_mouse);
 
-            // Pop all events to check for ESC (temporary fix)
-            GameEvent pop_event;
-            while (event_queue_pop(eventQueue, &pop_event) == 0) {
-                if (pop_event.type == EVENT_KEY_DOWN && pop_event.data.key == KEY_ESC) {
-                    run = false;
-                }
-            }
-
             if (msg.m_notify.interrupts & irq_timer) {
                 timer_int_handler();
 
@@ -107,23 +112,51 @@ void state_machine_run(GameContext *context, GameViewer *viewer) {
                 }
                 cur = next;
                 if (cur == STATE_GAME_OVER) run = false;
-                
-                game_viewer_draw(viewer, context);
             }
         }
     }
 
     timer_unsubscribe_int();
     input_cleanup();
+    game_viewer_destroy(viewer);
+    viewer = NULL;
 }
 
 static GameState state_splash(GameContext *context) {
     (void)context;
-    return STATE_SPLASH;
+    return STATE_MENU;
 }
 
 static GameState state_menu(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+    static int nav_cooldown = 0;
+    if (nav_cooldown > 0) nav_cooldown--;
+
+    bool lb_click = false;
+    int nav_delta = 0;
+    bool confirm = false;
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+        if (event.type == EVENT_MOUSE_MOVE && event.data.mouse.lb) lb_click = true;
+    }
+
+    if (nav_cooldown == 0) {
+        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = 15; }
+        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = 15; }
+    }
+    confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
+
+    MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
+
+    renderer_clear();
+    menu_draw();
+    renderer_flip();
+
+    if (action == MENU_ACTION_PLAY) return STATE_GAME;
+    if (action == MENU_ACTION_SETTINGS) return STATE_SETTINGS;
+    if (action == MENU_ACTION_EXIT) return STATE_GAME_OVER;
     return STATE_MENU;
 }
 
@@ -138,7 +171,52 @@ static GameState state_game(GameContext *context) {
 }
 
 static GameState state_aim(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+    Cursor *cursor = game_context_get_cursor(context);
+    int current = game_context_get_current_player(context);
+    Worm *active_worm = game_context_get_worm(context, current);
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+        game_controller_handle_event(context, &event);
+    }
+
+    if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
+
+    worm_controller_apply_keys(active_worm);
+
+    if (input_is_key_pressed(KEY_LEFT)) {
+        worm_set_state(active_worm, WORM_WALK);
+        worm_set_direction(active_worm, WORM_DIR_LEFT);
+    } else if (input_is_key_pressed(KEY_RIGHT)) {
+        worm_set_state(active_worm, WORM_WALK);
+        worm_set_direction(active_worm, WORM_DIR_RIGHT);
+    } else if (input_is_key_pressed(KEY_SPACE)) {
+        worm_set_state(active_worm, WORM_JUMP);
+    } else {
+        worm_set_state(active_worm, WORM_IDLE);
+    }
+
+    if (cursor_consume_left_click(cursor)) {
+        float dx = cursor_get_x(cursor) - (worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2);
+        float dy = cursor_get_y(cursor) - (worm_get_y(active_worm) + WORM_HITBOX_HEIGHT / 2);
+        float dist = sqrtf(dx * dx + dy * dy);
+        if (dist < 1.0f) dist = 1.0f;
+        int32_t vx = (int32_t)(dx / dist * PROJECTILE_SPEED);
+        int32_t vy = (int32_t)(dy / dist * PROJECTILE_SPEED);
+        Projectile *p = projectile_create(
+            worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2,
+            worm_get_y(active_worm),
+            vx, vy, 8, 8, 25
+        );
+        game_context_set_projectile(context, p);
+        return STATE_FLIGHT;
+    }
+
+    if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
+
+    game_viewer_draw(viewer, context);
     return STATE_AIM;
 }
 
