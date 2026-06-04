@@ -22,6 +22,15 @@
 
 #define PROJECTILE_GRAVITY 1      
 
+/* Weapons */
+#define BAZOOKA_DAMAGE           50
+#define BAZOOKA_EXPLOSION_RADIUS 40
+#define BAZOOKA_SPEED            8       
+#define BAZOOKA_PULL_TICKS       6       
+#define BAZOOKA_RETRACT_TICKS    6       
+#define MISSILE_ANGLE_COUNT      32      
+#define MISSILE_SPRITE_SIZE      60
+
 #define WORM_MOVE_SPEED 10
 #define WORM_JUMP_SPEED 10
 #define WORM_GRAVITY 1

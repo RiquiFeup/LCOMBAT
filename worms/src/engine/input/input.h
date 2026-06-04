@@ -16,6 +16,8 @@ typedef enum {
     KEY_ENTER,
     KEY_SPACE,
     KEY_ESC,
+    KEY_1,
+    KEY_2,
 } InputKey;
 
 /**

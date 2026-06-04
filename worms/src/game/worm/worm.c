@@ -11,6 +11,7 @@ struct Worm {
   uint16_t health;
   WormState state;
   WormDirection direction;
+  WeaponType current_weapon;
 };
 
 Worm *worm_create(int32_t x, int32_t y) {
@@ -23,6 +24,7 @@ Worm *worm_create(int32_t x, int32_t y) {
   worm->health = WORM_INITIAL_HEALTH;
   worm->state = WORM_IDLE;
   worm->direction = WORM_DIR_RIGHT;
+  worm->current_weapon = WEAPON_NONE;
 
   return worm;
 }
@@ -100,7 +102,7 @@ void worm_set_direction(Worm *worm, WormDirection dir) {
 
 void worm_move(Worm *worm, int32_t dx) {
   if (worm == NULL || !worm_is_alive(worm)) return;
-  if (worm->state != WORM_IDLE && worm->state != WORM_WALK) return;
+  if (worm->state != WORM_IDLE && worm->state != WORM_WALK && worm->state != WORM_WEAPON_HOLD) return;
 
   worm->x += dx;
   // update direction based on movement
@@ -119,4 +121,14 @@ void worm_update(Worm *worm) {
 
   worm->y += worm->vy;
   worm->vy += WORM_GRAVITY;
+}
+
+WeaponType worm_get_weapon(const Worm *worm) {
+  if (worm == NULL) return WEAPON_NONE;
+  return worm->current_weapon;
+}
+
+void worm_set_weapon(Worm *worm, WeaponType weapon) {
+  if (worm == NULL) return;
+  worm->current_weapon = weapon;
 }

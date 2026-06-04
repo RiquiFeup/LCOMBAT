@@ -9,6 +9,10 @@ WormCommand worm_controller_command_from_key(InputKey key) {
       return WORM_COMMAND_MOVE_RIGHT;
     case KEY_SPACE:
       return WORM_COMMAND_JUMP;
+    case KEY_1:
+      return WORM_COMMAND_EQUIP_BAZOOKA;
+    case KEY_2:
+      return WORM_COMMAND_EQUIP_GRENADE;
     default:
       return WORM_COMMAND_NONE;
   }
@@ -27,7 +31,18 @@ void worm_controller_apply_command(Worm *worm, WormCommand command) {
     case WORM_COMMAND_JUMP:
       worm_jump(worm);
       break;
-
+    case WORM_COMMAND_EQUIP_BAZOOKA:
+      if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
+        worm_set_weapon(worm, WEAPON_BAZOOKA);
+        worm_set_state(worm, WORM_WEAPON_PULL);
+      }
+      break;
+    case WORM_COMMAND_EQUIP_GRENADE:
+      if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
+        worm_set_weapon(worm, WEAPON_GRENADE);
+        worm_set_state(worm, WORM_WEAPON_PULL);
+      }
+      break;
     case WORM_COMMAND_NONE:
       break;
   }
