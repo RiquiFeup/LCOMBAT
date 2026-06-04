@@ -4,8 +4,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-/** 
- * @brief Game-level key actions, abstracted from physical scancodes. 
+/**
+ * @brief Game-level key actions, abstracted from physical scancodes.
  */
 typedef enum {
     KEY_NONE = 0,
@@ -16,6 +16,7 @@ typedef enum {
     KEY_ENTER,
     KEY_SPACE,
     KEY_ESC,
+    KEY_COUNT   /* sentinel — not a real key; sizes the key_states array */
 } InputKey;
 
 /**
@@ -41,10 +42,16 @@ void input_handle_keyboard(void);
  */
 void input_handle_mouse(void);
 
-/** 
- * @brief Returns the last key pressed, or KEY_NONE if no key is held.
+/**
+ * @brief Returns true if the given key is currently held down.
+ *
+ * Multiple keys can be held simultaneously; each is tracked independently.
+ * KEY_NONE and KEY_COUNT always return false.
+ *
+ * @param key Key to query.
+ * @return true if the key is pressed, false otherwise.
  */
-InputKey input_get_last_key(void);
+bool input_is_key_pressed(InputKey key);
 
 /** 
  * @brief Returns the current mouse X, clamped to [0, screen_width-1]. 
