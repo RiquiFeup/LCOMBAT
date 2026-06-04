@@ -51,8 +51,8 @@ void worm_controller_apply_command(Worm *worm, WormCommand command) {
   }
 }
 void worm_controller_apply_keys(Worm *worm) {
-    if (input_is_key_pressed(KEY_LEFT))        worm_controller_apply_command(worm, WORM_COMMAND_MOVE_LEFT);
-    else if (input_is_key_pressed(KEY_RIGHT))  worm_controller_apply_command(worm, WORM_COMMAND_MOVE_RIGHT);
-    else                                        worm_controller_apply_command(worm, WORM_COMMAND_NONE);
-    if (input_is_key_pressed(KEY_SPACE))       worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
+    if (input_is_key_pressed(KEY_LEFT)) worm_controller_apply_command(worm, WORM_COMMAND_MOVE_LEFT);
+    else if (input_is_key_pressed(KEY_RIGHT)) worm_controller_apply_command(worm, WORM_COMMAND_MOVE_RIGHT);
+    else worm_controller_apply_command(worm, WORM_COMMAND_NONE);
+    if (input_is_key_pressed(KEY_SPACE)) worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
 }
