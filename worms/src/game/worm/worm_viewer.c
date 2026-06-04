@@ -26,6 +26,61 @@ struct WormViewer {
   AnimatedSprite* grenade_retract_r;
 };
 
+static void draw_worm_frame(const Sprite *frame, int x, int y) {
+  const uint32_t *colors;
+  uint32_t transparent_color;
+  uint16_t width, height;
+  int min_x, max_x, min_y, max_y;
+  int visible_center_x, visible_bottom_y, anchor_x, anchor_y;
+  bool found_pixel = false;
+
+  if (frame == NULL) return;
+
+  colors = sprite_get_colors(frame);
+  width = sprite_get_width(frame);
+  height = sprite_get_height(frame);
+  transparent_color = TRANSPARENT_COLOR;
+  if (colors == NULL || width == 0 || height == 0) {
+    renderer_draw_sprite(frame, x, y);
+    return;
+  }
+
+  min_x = width;
+  max_x = 0;
+  min_y = height;
+  max_y = 0;
+
+  for (uint16_t row = 0; row < height; row++) {
+    for (uint16_t col = 0; col < width; col++) {
+      if (colors[col + row * width] == transparent_color) continue;
+
+      if (!found_pixel) {
+        min_x = max_x = col;
+        min_y = max_y = row;
+        found_pixel = true;
+      }
+      else {
+        if (col < min_x) min_x = col;
+        if (col > max_x) max_x = col;
+        if (row < min_y) min_y = row;
+        if (row > max_y) max_y = row;
+      }
+    }
+  }
+
+  if (!found_pixel) {
+    renderer_draw_sprite(frame, x, y);
+    return;
+  }
+
+  visible_center_x = (min_x + max_x) / 2;
+  visible_bottom_y = max_y;
+  anchor_x = x + WORM_HITBOX_WIDTH / 2;
+  anchor_y = y + WORM_HITBOX_HEIGHT;
+
+  renderer_draw_sprite(frame, anchor_x - visible_center_x, anchor_y - visible_bottom_y);
+}
+
 WormViewer *worm_viewer_create(void) {
   WormViewer *wv = (WormViewer *) malloc(sizeof(WormViewer));
   if (wv == NULL) return NULL;
@@ -163,6 +218,6 @@ void worm_viewer_draw(WormViewer *wv, const Worm *worm) {
   if (current_anim != NULL) {
     animated_sprite_tick(current_anim);
     const Sprite* frame = animated_sprite_get_current_frame(current_anim);
-    renderer_draw_sprite(frame, x, y);
+    draw_worm_frame(frame, x, y);
   }
 }
