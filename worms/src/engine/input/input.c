@@ -3,10 +3,10 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "../../drivers/keyboard/keyboard.h"
-#include "../../drivers/keyboard/i8042.h"
-#include "../../drivers/mouse/mouse.h"
-#include "../../drivers/video/video.h"
+#include "keyboard.h"
+#include "i8042.h"
+#include "mouse.h"
+#include "graphics.h"
 
 static InputKey last_key = KEY_NONE;
 static int16_t mouse_x = 0;

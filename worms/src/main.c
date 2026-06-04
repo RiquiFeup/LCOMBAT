@@ -2,7 +2,7 @@
   #include <stddef.h>
 
   #include "config.h"
-  #include "drivers/video/video.h"
+  #include "graphics.h"
   #include "assets/assets.h"
   #include "game/terrain/terrain.h"
   #include "game/game.h"

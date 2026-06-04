@@ -1,7 +1,7 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#include "drivers/video/vbe.h"
+#include "vbe.h"
 
 // Available modes (defined in vbe.h):
 //   MODE_105 → 1024×768,  indexed,  8 bpp
