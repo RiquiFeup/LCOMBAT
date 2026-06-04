@@ -1,7 +1,7 @@
 #include "renderer.h"
 #include "graphics.h"
 #include <lcom/utils.h>
-#include "../../utils_ext.h"
+
 void renderer_clear(void) {
     uint8_t *buf  = video_get_draw_buffer();
     unsigned bpp  = get_bytes_per_pixel();

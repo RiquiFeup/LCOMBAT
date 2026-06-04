@@ -65,7 +65,7 @@
     worm_set_state(game_context_get_worm(context, 1), WORM_WALK);
     worm_set_direction(game_context_get_worm(context, 1), WORM_DIR_RIGHT);
 
-    state_machine_run(context);
+    state_machine_run(context, game_viewer);
 
     game_viewer_destroy(game_viewer);
     game_context_destroy(context);
