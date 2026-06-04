@@ -24,7 +24,8 @@
 #define TURN_DURATION_TICKS (30 * GAME_FPS)
 #define EVENT_QUEUE_CAPACITY 67
 
-#define PROJECTILE_GRAVITY 1      
+#define PROJECTILE_GRAVITY 1
+#define PROJECTILE_SPEED   8
 
 /* Weapons */
 #define BAZOOKA_DAMAGE           50

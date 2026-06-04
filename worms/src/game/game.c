@@ -11,9 +11,9 @@
 
 struct GameContext {
   EventQueue *queue;
-  Cursor     *cursor;
-  Worm       *worms[MAX_WORMS];
-  int         current_player;
+  Cursor *cursor;
+  Worm *worms[MAX_WORMS];
+  int current_player;
   Projectile *projectile;
   Bazooka    *bazooka;
   Explosion  *explosions[MAX_EXPLOSIONS];
@@ -25,18 +25,18 @@ GameContext *game_context_create(void) {
   GameContext *context = malloc(sizeof(GameContext));
   if (context == NULL) return NULL;
 
-  context->queue          = event_queue_create(EVENT_QUEUE_CAPACITY);
-  context->cursor         = cursor_create();
-  context->worms[0]       = worm_create(WORM0_START_X, WORM0_START_Y);
-  context->worms[1]       = worm_create(WORM1_START_X, WORM1_START_Y);
+  context->queue = event_queue_create(EVENT_QUEUE_CAPACITY);
+  context->cursor = cursor_create();
+  context->worms[0] = worm_create(WORM0_START_X, WORM0_START_Y);
+  context->worms[1] = worm_create(WORM1_START_X, WORM1_START_Y);
   context->current_player = 0;
   context->projectile     = NULL;
   context->bazooka        = NULL;
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     context->explosions[i] = NULL;
   }
-  context->water          = water_create(WATER_LEVEL_Y);
-  context->turn_ticks     = TURN_DURATION_TICKS;
+  context->water = water_create(WATER_LEVEL_Y);
+  context->turn_ticks = TURN_DURATION_TICKS;
 
   if (context->queue == NULL || context->cursor == NULL ||
       context->worms[0] == NULL || context->worms[1] == NULL) {

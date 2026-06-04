@@ -89,7 +89,7 @@ void input_handle_keyboard(void){
 
     if (!kbc_process_scancode(&is_two_bytes, &sc_size, sc_bytes, &make, &esc_pressed)) return;
 
-    uint8_t sc = (sc_size == 2) ? sc_bytes[1] : sc_bytes[0];
+    uint8_t sc = ((sc_size == 2) ? sc_bytes[1] : sc_bytes[0]) & 0x7F;
     InputKey key = scancode_to_key(sc_size == 2, sc);
     if (key == KEY_NONE) return;
 
