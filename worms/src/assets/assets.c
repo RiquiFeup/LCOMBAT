@@ -1,6 +1,7 @@
 #include "assets.h"
 
 #include "xpm_includes.h"
+#include "../engine/graphics/font.h"
 #include <stdlib.h>
 
 #define WALK_FRAME_COUNT    15
@@ -56,6 +57,8 @@ static Sprite *s_wind_r;
 static Sprite *s_crosshair = NULL;
 static Sprite *s_arrow = NULL;
 static Sprite *s_cursor = NULL;
+static Sprite *s_font_glyphs[FONT_GLYPH_COUNT];
+static Font   *s_font = NULL;
 
 static int load_one(Sprite **slot, xpm_map_t xpm) {
     *slot = create_sprite_xpm(xpm);
@@ -286,6 +289,30 @@ int assets_init(void) {
     if (load_one(&s_arrow, (xpm_map_t)arrowd)) return 1;
     if (load_one(&s_cursor, (xpm_map_t)cursor)) return 1;
 
+    s_font_glyphs[FONT_IDX_SPACE] = NULL;
+    static xpm_map_t letter_maps[26] = {
+        (xpm_map_t)font_a, (xpm_map_t)font_b, (xpm_map_t)font_c, (xpm_map_t)font_d,
+        (xpm_map_t)font_e, (xpm_map_t)font_f, (xpm_map_t)font_g, (xpm_map_t)font_h,
+        (xpm_map_t)font_i, (xpm_map_t)font_j, (xpm_map_t)font_k, (xpm_map_t)font_l,
+        (xpm_map_t)font_m, (xpm_map_t)font_n, (xpm_map_t)font_o, (xpm_map_t)font_p,
+        (xpm_map_t)font_q, (xpm_map_t)font_r, (xpm_map_t)font_s, (xpm_map_t)font_t,
+        (xpm_map_t)font_u, (xpm_map_t)font_v, (xpm_map_t)font_w, (xpm_map_t)font_x,
+        (xpm_map_t)font_y, (xpm_map_t)font_z,
+    };
+    for (int i = 0; i < 26; i++)
+        if (load_one(&s_font_glyphs[FONT_IDX_A + i], letter_maps[i])) return 1;
+
+    static xpm_map_t digit_maps[10] = {
+        (xpm_map_t)font_0, (xpm_map_t)font_1, (xpm_map_t)font_2, (xpm_map_t)font_3,
+        (xpm_map_t)font_4, (xpm_map_t)font_5, (xpm_map_t)font_6, (xpm_map_t)font_7,
+        (xpm_map_t)font_8, (xpm_map_t)font_9,
+    };
+    for (int i = 0; i < 10; i++)
+        if (load_one(&s_font_glyphs[FONT_IDX_0 + i], digit_maps[i])) return 1;
+
+    s_font = font_create(s_font_glyphs, FONT_CHAR_SPACING);
+    if (s_font == NULL) return 1;
+
     return 0;
 }
 
@@ -358,6 +385,11 @@ void assets_cleanup(void) {
     destroy_sprite(s_crosshair); s_crosshair = NULL;
     destroy_sprite(s_arrow); s_arrow = NULL;
     destroy_sprite(s_cursor);    s_cursor   = NULL;
+
+    font_destroy(s_font); s_font = NULL;
+    for (i = 1; i < FONT_GLYPH_COUNT; i++) {
+        destroy_sprite(s_font_glyphs[i]); s_font_glyphs[i] = NULL;
+    }
 }
 
 Sprite *const *assets_get_walk_l(void)      { return s_walk_l; }
@@ -426,3 +458,5 @@ const Sprite  *assets_get_wind_r(void)     { return s_wind_r; }
 const Sprite  *assets_get_crosshair(void)  { return s_crosshair; }
 const Sprite  *assets_get_arrow(void)      { return s_arrow; }
 const Sprite  *assets_get_cursor(void)     { return s_cursor; }
+
+const Font    *assets_get_font(void)       { return s_font; }

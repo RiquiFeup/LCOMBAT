@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include "../engine/graphics/sprite.h"
+#include "../engine/graphics/font.h"
 
 
 /**
@@ -84,5 +85,7 @@ const Sprite  *assets_get_wind_r(void);
 const Sprite  *assets_get_crosshair(void);
 const Sprite  *assets_get_arrow(void);
 const Sprite  *assets_get_cursor(void);
+
+const Font    *assets_get_font(void);
 
 #endif /* ASSETS_H */
