@@ -1,5 +1,5 @@
-#ifndef KEYBOARD_H
-#define KEYBOARD_H
+#ifndef _LCOM_KEYBOARD_H_
+#define _LCOM_KEYBOARD_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -64,4 +64,4 @@ bool (kbc_process_scancode)(bool *is_two_bytes, uint8_t *size, uint8_t bytes[], 
  */
 int (kbc_restore_keyboard)(void);
 
-#endif /* KEYBOARD_H */
+#endif /* _LCOM_KEYBOARD_H_ */

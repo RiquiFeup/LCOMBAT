@@ -1,5 +1,5 @@
-#ifndef KBC_H
-#define KBC_H
+#ifndef _LCOM_KBC_H_
+#define _LCOM_KBC_H_
 
 #include <stdint.h>
 
@@ -38,4 +38,4 @@ int (kbc_write_command)(uint8_t port, uint8_t command_byte);
    still see kbd_subscribe_int, kbc_ih, kbc_process_scancode, etc. */
 #include "keyboard.h"
 
-#endif /* KBC_H */
+#endif /* _LCOM_KBC_H_ */
