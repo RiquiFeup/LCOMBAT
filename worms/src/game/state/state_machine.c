@@ -1,13 +1,13 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
 #include <math.h>
-#include "../../engine/input/input.h"
-#include "../../engine/graphics/renderer.h"
-#include "../../menu/menu.h"
-#include "../game_viewer.h"
-#include "../game_controller.h"
-#include "../worm/worm_controller.h"
-#include "../../config.h"
+#include "input.h"
+#include "renderer.h"
+#include "menu.h"
+#include "game_viewer.h"
+#include "game_controller.h"
+#include "worm_controller.h"
+#include "config.h"
 
 static GameViewer *viewer;
 
@@ -52,10 +52,6 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
 
     if (irqs & kbd_bit) {
         input_handle_keyboard();
-        InputKey key = input_get_last_key();
-        event.type = (key == KEY_NONE) ? EVENT_KEY_UP : EVENT_KEY_DOWN;
-        event.data.key = key;
-        event_queue_push(eventQueue, &event);
     }
 
     if (irqs & mouse_bit) {
@@ -143,17 +139,14 @@ static GameState state_menu(GameContext *context) {
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
-
-        if (event.type == EVENT_KEY_DOWN) {
-            if (nav_cooldown == 0) {
-                if (event.data.key == KEY_UP) { nav_delta = -1; nav_cooldown = 15; }
-                else if (event.data.key == KEY_DOWN) { nav_delta = 1; nav_cooldown = 15; }
-            }
-            if (event.data.key == KEY_ENTER || event.data.key == KEY_SPACE) confirm = true;
-        }
-
         if (event.type == EVENT_MOUSE_MOVE && event.data.mouse.lb) lb_click = true;
     }
+
+    if (nav_cooldown == 0) {
+        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = 15; }
+        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = 15; }
+    }
+    confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
 
     MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
@@ -183,28 +176,23 @@ static GameState state_aim(GameContext *context) {
     int current = game_context_get_current_player(context);
     Worm *active_worm = game_context_get_worm(context, current);
 
-    WormCommand cmd = WORM_COMMAND_NONE;
-
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
         game_controller_handle_event(context, &event);
-
-        if (event.type == EVENT_KEY_DOWN) {
-            if (event.data.key == KEY_ESC) return STATE_PAUSE;
-            cmd = worm_controller_command_from_key(event.data.key);
-        }
     }
 
-    worm_controller_apply_command(active_worm, cmd);
+    if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
 
-    if (cmd == WORM_COMMAND_MOVE_LEFT) {
+    worm_controller_apply_keys(active_worm);
+
+    if (input_is_key_pressed(KEY_LEFT)) {
         worm_set_state(active_worm, WORM_WALK);
         worm_set_direction(active_worm, WORM_DIR_LEFT);
-    } else if (cmd == WORM_COMMAND_MOVE_RIGHT) {
+    } else if (input_is_key_pressed(KEY_RIGHT)) {
         worm_set_state(active_worm, WORM_WALK);
         worm_set_direction(active_worm, WORM_DIR_RIGHT);
-    } else if (cmd == WORM_COMMAND_JUMP) {
+    } else if (input_is_key_pressed(KEY_SPACE)) {
         worm_set_state(active_worm, WORM_JUMP);
     } else {
         worm_set_state(active_worm, WORM_IDLE);
