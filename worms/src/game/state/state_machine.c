@@ -1,7 +1,6 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
 #include <math.h>
-#include "../../drivers/timer/timer.h"
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
 #include "../../menu/menu.h"
@@ -134,6 +133,8 @@ static GameState state_splash(GameContext *context) {
 
 static GameState state_menu(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
+    static int nav_cooldown = 0;
+    if (nav_cooldown > 0) nav_cooldown--;
 
     bool lb_click = false;
     int nav_delta = 0;
@@ -144,9 +145,11 @@ static GameState state_menu(GameContext *context) {
         event_queue_pop(queue, &event);
 
         if (event.type == EVENT_KEY_DOWN) {
-            if (event.data.key == KEY_UP) nav_delta = -1;
-            else if (event.data.key == KEY_DOWN) nav_delta = 1;
-            else if (event.data.key == KEY_ENTER || event.data.key == KEY_SPACE) confirm = true;
+            if (nav_cooldown == 0) {
+                if (event.data.key == KEY_UP) { nav_delta = -1; nav_cooldown = 15; }
+                else if (event.data.key == KEY_DOWN) { nav_delta = 1; nav_cooldown = 15; }
+            }
+            if (event.data.key == KEY_ENTER || event.data.key == KEY_SPACE) confirm = true;
         }
 
         if (event.type == EVENT_MOUSE_MOVE && event.data.mouse.lb) lb_click = true;

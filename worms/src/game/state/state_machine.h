@@ -17,8 +17,6 @@ typedef enum {
     STATE_COUNT //para n ficar hardcoded o numero de estados
 } GameState;
 
-#include "../game_viewer.h"
-
-void state_machine_run(GameContext *context, GameViewer *viewer);
+void state_machine_run(GameContext *context);
 
 #endif
