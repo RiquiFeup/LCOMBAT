@@ -15,6 +15,10 @@
 #define VBE_MODE_INFO   0x01    // Devolve informações sobre um modo VBE específico
 #define VBE_SET_MODE    0x02    // Configura o modo de vídeo VBE
 #define TEXT_MODE       0x03    // Modo de texto standard (80x25) do Minix
+#define VBE_SET_START   0x07    // Set/Get Display Start (page flipping)
+
+/* --- VBE 07h (SET DISPLAY START) FLAGS --- */
+#define VBE_START_VSYNC BIT(7)  // BL=0x80: wait for vertical retrace before switching
 
 /* --- CONFIGURATION BITS --- */
 #define VBE_LINEAR_FB   BIT(14) // Bit 14 do BX: Ativa o Linear/Flat Frame Buffer

@@ -5,69 +5,70 @@
 #include <stdint.h>
 
 /**
- * @brief Mapeia a VRAM física para o espaço de memória virtual do processo.
- * Deve ser SEMPRE chamada antes de set_graphic_mode() para passar no LCF.
- * @param mode O modo VBE cujas informações (base address, tamanho) serão usadas.
- * @return 0 em caso de sucesso, 1 caso contrário.
+ * @brief Maps the physical VRAM into the process virtual address space.
+ * Maps two pages to support page-flipping.
+ * Must always be called before set_graphic_mode() to pass the LCF checks.
+ * @param mode VBE mode whose info (base address, resolution) is used.
+ * @return 0 on success, 1 otherwise.
  */
 int (map_vram)(uint16_t mode);
 
 /**
- * @brief Invoca a BIOS para alterar o modo de vídeo da placa gráfica.
- * @param mode O modo VBE a ser ativado (ex: 0x105).
- * @return 0 em caso de sucesso, 1 caso contrário.
+ * @brief Invokes the BIOS to switch the graphics card to the given VBE mode.
+ * @param mode VBE mode to activate (e.g. 0x115 = 800x600 direct color).
+ * @return 0 on success, 1 otherwise.
  */
 int (set_graphic_mode)(uint16_t mode);
 
-// Permitem que o lab5.c saiba as dimensões do ecrã sem aceder diretamente 
-// às variáveis globais (que devem ser 'static' no graphics.c).
-
-uint16_t (get_h_res)();
-uint16_t (get_v_res)();
-unsigned (get_bytes_per_pixel)();
-unsigned (get_bits_per_pixel)();
-
+/**
+ * @brief Returns to Minix text mode. Must be called before the program exits.
+ * @return 0 on success, 1 otherwise.
+ */
+int (video_exit)(void);
 
 /**
- * @brief Desenha um único píxel na VRAM. É a ÚNICA função que manipula o buffer.
- * Contém verificação de limites (boundary check) para evitar segmentation faults.
- * @param x Coordenada Horizontal.
- * @param y Coordenada Vertical.
- * @param color Cor do píxel (formatada de acordo com o modo escolhido).
- * @return 0 em caso de sucesso, 1 se o píxel estiver fora do ecrã.
+ * @brief Flips the displayed page using VBE Function 07h.
+ * Makes the draw buffer visible and switches the draw target to the other page.
+ * Call once per frame after all drawing is done.
+ * @return 0 on success, 1 otherwise.
+ */
+int (flip_page)(void);
+
+/**
+ * @brief Returns a pointer to the current draw buffer (the hidden page).
+ * All drawing must target this buffer; never write directly to the other page.
+ */
+uint8_t *(video_get_draw_buffer)(void);
+
+/** Screen dimension and format getters. */
+uint16_t (get_h_res)(void);
+uint16_t (get_v_res)(void);
+unsigned (get_bytes_per_pixel)(void);
+unsigned (get_bits_per_pixel)(void);
+unsigned (get_bytes_per_scanline)(void);
+
+/**
+ * @brief Draws a single pixel into the draw buffer.
+ * @return 0 on success, 1 if the pixel is out of bounds.
  */
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color);
 
 /**
- * @brief Desenha uma linha horizontal iterando chamadas seguras a vg_draw_pixel.
- * @param x Coordenada X inicial.
- * @param y Coordenada Y da linha.
- * @param len Comprimento da linha em píxeis.
- * @param color Cor a preencher.
- * @return 0 em caso de sucesso.
+ * @brief Draws a horizontal line of pixels into the draw buffer.
+ * @return 0 on success, 1 otherwise.
  */
 int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color);
 
 /**
- * @brief Desenha um retângulo preenchido iterando chamadas a vg_draw_hline.
- * @param x Coordenada X do canto superior esquerdo.
- * @param y Coordenada Y do canto superior esquerdo.
- * @param width Largura do retângulo.
- * @param height Altura do retângulo.
- * @param color Cor a preencher.
- * @return 0 em caso de sucesso.
+ * @brief Draws a filled rectangle into the draw buffer.
+ * @return 0 on success, 1 otherwise.
  */
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color);
 
-
-
-
 /**
- * @brief Desenha no ecrã a imagem representada no XPM
- * @param xpm xpm array 
- * @param x coordenada x para desenhar 
- * @param y coordernada y para desenhar
- * @return 0 em caso de sucesso.
+ * @brief Draws an XPM image into the draw buffer.
+ * Kept for lab5 compatibility. In the game, load XPMs once at startup via assets_init() instead.
+ * @return 0 on success, 1 otherwise.
  */
 int (vg_draw_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y);
 

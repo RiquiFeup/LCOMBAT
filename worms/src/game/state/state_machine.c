@@ -1,6 +1,7 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
-#include "../../drivers/timer/timer.h"
+#include <lcom/timer.h>
+#include "timer_ext.h"
 #include "../../engine/input/input.h"
 
 static GameState state_splash(GameContext *context);
@@ -61,7 +62,7 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
     }
 }
 
-void state_machine_run(GameContext *context) {
+void state_machine_run(GameContext *context, GameViewer *viewer) {
     uint8_t kbd_bit, mouse_bit, timer_bit;
     if (input_init(&kbd_bit, &mouse_bit) != 0) return;
     if (timer_subscribe_int(&timer_bit) != 0) { input_cleanup(); return; }
@@ -84,6 +85,14 @@ void state_machine_run(GameContext *context) {
         if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
             collect_events(eventQueue, msg.m_notify.interrupts, irq_kbd, irq_mouse);
 
+            // Pop all events to check for ESC (temporary fix)
+            GameEvent pop_event;
+            while (event_queue_pop(eventQueue, &pop_event) == 0) {
+                if (pop_event.type == EVENT_KEY_DOWN && pop_event.data.key == KEY_ESC) {
+                    run = false;
+                }
+            }
+
             if (msg.m_notify.interrupts & irq_timer) {
                 timer_int_handler();
 
@@ -98,6 +107,8 @@ void state_machine_run(GameContext *context) {
                 }
                 cur = next;
                 if (cur == STATE_GAME_OVER) run = false;
+                
+                game_viewer_draw(viewer, context);
             }
         }
     }
