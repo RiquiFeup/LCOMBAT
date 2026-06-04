@@ -20,6 +20,11 @@ struct GameViewer {
   int explosion_active;
   Worm *test_worms[7];
   WormViewer *test_viewers[7];
+  AnimatedSprite *test_bazooka_pull;
+  AnimatedSprite *test_bazooka_retract;
+  AnimatedSprite *test_grenade_pull;
+  AnimatedSprite *test_grenade_retract;
+  AnimatedSprite *test_fall;
 };
 
 GameViewer *game_viewer_create(void) {
@@ -34,6 +39,11 @@ GameViewer *game_viewer_create(void) {
     gv->test_worms[i] = NULL;
     gv->test_viewers[i] = NULL;
   }
+  gv->test_bazooka_pull = NULL;
+  gv->test_bazooka_retract = NULL;
+  gv->test_grenade_pull = NULL;
+  gv->test_grenade_retract = NULL;
+  gv->test_fall = NULL;
 
   for (int i = 0; i < MAX_WORMS; i++) {
     gv->worm_viewers[i] = worm_viewer_create();
@@ -81,6 +91,12 @@ GameViewer *game_viewer_create(void) {
   worm_set_state(gv->test_worms[6], WORM_DEAD);
   gv->test_viewers[6] = worm_viewer_create();
 
+  gv->test_bazooka_pull = animated_sprite_create(assets_get_bazooka_pull_r(), assets_get_bazooka_pull_count(), 6, false);
+  gv->test_bazooka_retract = animated_sprite_create(assets_get_bazooka_retract_r(), assets_get_bazooka_retract_count(), 6, false);
+  gv->test_grenade_pull = animated_sprite_create(assets_get_grenade_pull_r(), assets_get_grenade_pull_count(), 6, false);
+  gv->test_grenade_retract = animated_sprite_create(assets_get_grenade_retract_r(), assets_get_grenade_retract_count(), 6, false);
+  gv->test_fall = animated_sprite_create(assets_get_fall_r(), assets_get_fall_count(), 10, true);
+
   return gv;
 }
 
@@ -94,6 +110,11 @@ void game_viewer_destroy(GameViewer *gv) {
     worm_viewer_destroy(gv->test_viewers[i]);
     worm_destroy(gv->test_worms[i]);
   }
+  if (gv->test_bazooka_pull) animated_sprite_destroy(gv->test_bazooka_pull);
+  if (gv->test_bazooka_retract) animated_sprite_destroy(gv->test_bazooka_retract);
+  if (gv->test_grenade_pull) animated_sprite_destroy(gv->test_grenade_pull);
+  if (gv->test_grenade_retract) animated_sprite_destroy(gv->test_grenade_retract);
+  if (gv->test_fall) animated_sprite_destroy(gv->test_fall);
   free(gv);
 }
 
@@ -119,6 +140,34 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
 
   for (int i = 0; i < 7; i++) {
     worm_viewer_draw(gv->test_viewers[i], gv->test_worms[i]);
+  }
+
+  // Draw the new arrow above the first worm
+  if (gv->test_worms[0] != NULL) {
+      int wx = worm_get_x(gv->test_worms[0]);
+      int wy = worm_get_y(gv->test_worms[0]);
+      renderer_draw_sprite(assets_get_arrow(), wx - 10, wy - 40);
+  }
+
+  if (gv->test_bazooka_pull) {
+      renderer_draw_sprite(animated_sprite_get_current_frame(gv->test_bazooka_pull), 300, 100);
+      animated_sprite_tick(gv->test_bazooka_pull);
+  }
+  if (gv->test_bazooka_retract) {
+      renderer_draw_sprite(animated_sprite_get_current_frame(gv->test_bazooka_retract), 400, 100);
+      animated_sprite_tick(gv->test_bazooka_retract);
+  }
+  if (gv->test_grenade_pull) {
+      renderer_draw_sprite(animated_sprite_get_current_frame(gv->test_grenade_pull), 500, 100);
+      animated_sprite_tick(gv->test_grenade_pull);
+  }
+  if (gv->test_grenade_retract) {
+      renderer_draw_sprite(animated_sprite_get_current_frame(gv->test_grenade_retract), 500, 200);
+      animated_sprite_tick(gv->test_grenade_retract);
+  }
+  if (gv->test_fall) {
+      renderer_draw_sprite(animated_sprite_get_current_frame(gv->test_fall), 600, 100);
+      animated_sprite_tick(gv->test_fall);
   }
 
   if (gv->explosion_active && gv->anim_explosion && !animated_sprite_is_done(gv->anim_explosion)) {
