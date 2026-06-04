@@ -7,6 +7,7 @@
 #include "cursor/cursor.h"
 #include "worm/worm.h"
 #include "projectile/projectile.h"
+#include "weapons/bazooka/bazooka.h"
 #include "explosion/explosion.h"
 #include "water/water.h"
 
@@ -33,6 +34,9 @@ void game_context_next_player(GameContext *context);
 
 Projectile *game_context_get_projectile(const GameContext *context);
 void game_context_set_projectile(GameContext *context, Projectile *projectile);
+
+Bazooka *game_context_get_bazooka(const GameContext *context);
+void game_context_set_bazooka(GameContext *context, Bazooka *bazooka);
 
 uint32_t game_context_ticks_left(const GameContext *context);
 void game_context_tick(GameContext *context);

@@ -1,58 +1,71 @@
-#ifndef CONFIG_H
-#define CONFIG_H
+• #ifndef CONFIG_H
+  #define CONFIG_H
 
-#include "vbe.h"
+  #include "vbe.h"
 
-// Available modes (defined in vbe.h):
-//   MODE_105 → 1024×768,  indexed,  8 bpp
-//   MODE_110 → 640×480,   direct,  15 bpp
-//   MODE_115 → 800×600,   direct,  24 bpp (use XPM_8_8_8)
-//   MODE_11A → 1280×1024, direct,  16 bpp (use XPM_5_6_5)
-//   MODE_14C → 1152×864,  direct,  32 bpp (use XPM_8_8_8_8)
-#define GAME_VIDEO_MODE   MODE_115
-#define GAME_XPM_TYPE     XPM_8_8_8_8
+  #ifndef M_PI
+  #define M_PI 3.14159265358979323846
+  #endif
 
-#define SCREEN_W  800
-#define SCREEN_H  600
+  // Available modes (defined in vbe.h):
+  //   MODE_105 → 1024×768,  indexed,  8 bpp
+  //   MODE_110 → 640×480,   direct,  15 bpp
+  //   MODE_115 → 800×600,   direct,  24 bpp (use XPM_8_8_8)
+  //   MODE_11A → 1280×1024, direct,  16 bpp (use XPM_5_6_5)
+  //   MODE_14C → 1152×864,  direct,  32 bpp (use XPM_8_8_8_8)
+  #define GAME_VIDEO_MODE   MODE_115
+  #define GAME_XPM_TYPE     XPM_8_8_8_8
 
-#define GAME_FPS          60
-#define TIMER_FREQ_HZ     60
-#define TURN_DURATION_TICKS (30 * GAME_FPS)
-#define EVENT_QUEUE_CAPACITY 67
+  #define SCREEN_W  800
+  #define SCREEN_H  600
 
-#define PROJECTILE_GRAVITY 1
-#define PROJECTILE_SPEED   8
+  #define GAME_FPS          60
+  #define TIMER_FREQ_HZ     60
+  #define TURN_DURATION_TICKS (30 * GAME_FPS)
+  #define EVENT_QUEUE_CAPACITY 67
 
-#define WORM_MOVE_SPEED 1
-#define WORM_JUMP_SPEED 10
-#define WORM_GRAVITY 1
-#define WORM_MAX_STEP_HEIGHT 4
-#define WORM_ANIMATION_TICKS_PER_FRAME 3
-#define WORM_INITIAL_HEALTH 100
-#define MAX_WORMS 2
+  #define PROJECTILE_GRAVITY 1
+  #define PROJECTILE_SPEED   8
 
-#define WORM_HITBOX_WIDTH   32
-#define WORM_HITBOX_HEIGHT  32
+  /* Weapons */
+  #define BAZOOKA_DAMAGE           50
+  #define BAZOOKA_EXPLOSION_RADIUS 40
+  #define BAZOOKA_SPEED            8
+  #define BAZOOKA_PULL_TICKS       6
+  #define BAZOOKA_RETRACT_TICKS    6
+  #define MISSILE_ANGLE_COUNT      32
+  #define MISSILE_SPRITE_SIZE      60
 
-#define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
-#define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
+  #define WORM_MOVE_SPEED 1
+  #define WORM_JUMP_SPEED 10
+  #define WORM_GRAVITY 1
+  #define WORM_MAX_STEP_HEIGHT 4
+  #define WORM_ANIMATION_TICKS_PER_FRAME 3
+  #define WORM_INITIAL_HEALTH 100
+  #define MAX_WORMS 2
 
-#define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
-#define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
+  #define WORM_HITBOX_WIDTH   32
+  #define WORM_HITBOX_HEIGHT  32
 
-#define WORM_IDLE_TICKS_PER_FRAME   8   
-#define WORM_WALK_TICKS_PER_FRAME   6   
-#define WORM_JUMP_TICKS_PER_FRAME   6
-#define WORM_DIE_TICKS_PER_FRAME    8
-#define WORM_IDLE_ANIM_COUNT        4   
+  #define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
+  #define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
 
-#define COLOR_BLACK       0xFF000000
-#define COLOR_WHITE       0xFFFFFFFF
-#define COLOR_RED         0xFFFF0000
-#define COLOR_GREEN       0xFF00FF00
-#define COLOR_BLUE        0xFF0000FF
-#define COLOR_DARK_BLUE   0xFF00008B
-#define COLOR_LIME        0xFF7CFC00
-#define COLOR_GREY        0xFF333333
+  #define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
+  #define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
 
-#endif /* CONFIG_H */
+  #define WORM_IDLE_TICKS_PER_FRAME   8
+  #define WORM_WALK_TICKS_PER_FRAME   6
+  #define WORM_JUMP_TICKS_PER_FRAME   6
+  #define WORM_DIE_TICKS_PER_FRAME    8
+  #define WORM_IDLE_ANIM_COUNT        4
+
+  #define COLOR_BLACK       0xFF000000
+  #define COLOR_WHITE       0xFFFFFFFF
+  #define COLOR_RED         0xFFFF0000
+  #define COLOR_GREEN       0xFF00FF00
+  #define COLOR_BLUE        0xFF0000FF
+  #define COLOR_DARK_BLUE   0xFF00008B
+  #define COLOR_LIME        0xFF7CFC00
+  #define COLOR_GREY        0xFF333333
+
+  #endif /* CONFIG_H */

@@ -14,6 +14,16 @@ struct WormViewer {
   AnimatedSprite* idle_l_anims[WORM_IDLE_ANIM_COUNT];
   AnimatedSprite* idle_r_anims[WORM_IDLE_ANIM_COUNT];
   uint8_t current_idle;
+
+  AnimatedSprite* bazooka_pull_l;
+  AnimatedSprite* bazooka_pull_r;
+  AnimatedSprite* bazooka_retract_l;
+  AnimatedSprite* bazooka_retract_r;
+
+  AnimatedSprite* grenade_pull_l;
+  AnimatedSprite* grenade_pull_r;
+  AnimatedSprite* grenade_retract_l;
+  AnimatedSprite* grenade_retract_r;
 };
 
 static void draw_worm_frame(const Sprite *frame, int x, int y) {
@@ -84,6 +94,14 @@ WormViewer *worm_viewer_create(void) {
     wv->idle_l_anims[i] = NULL;
     wv->idle_r_anims[i] = NULL;
   }
+  wv->bazooka_pull_l = NULL;
+  wv->bazooka_pull_r = NULL;
+  wv->bazooka_retract_l = NULL;
+  wv->bazooka_retract_r = NULL;
+  wv->grenade_pull_l = NULL;
+  wv->grenade_pull_r = NULL;
+  wv->grenade_retract_l = NULL;
+  wv->grenade_retract_r = NULL;
 
   wv->walk_l = animated_sprite_create(assets_get_walk_l(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
   wv->walk_r = animated_sprite_create(assets_get_walk_r(), assets_get_walk_count(), WORM_WALK_TICKS_PER_FRAME, true);
@@ -108,6 +126,16 @@ WormViewer *worm_viewer_create(void) {
     return NULL;
   }
 
+  wv->bazooka_pull_l = animated_sprite_create(assets_get_bazooka_pull_l(), assets_get_bazooka_pull_count(), BAZOOKA_PULL_TICKS, false);
+  wv->bazooka_pull_r = animated_sprite_create(assets_get_bazooka_pull_r(), assets_get_bazooka_pull_count(), BAZOOKA_PULL_TICKS, false);
+  wv->bazooka_retract_l = animated_sprite_create(assets_get_bazooka_retract_l(), assets_get_bazooka_retract_count(), BAZOOKA_RETRACT_TICKS, false);
+  wv->bazooka_retract_r = animated_sprite_create(assets_get_bazooka_retract_r(), assets_get_bazooka_retract_count(), BAZOOKA_RETRACT_TICKS, false);
+
+  wv->grenade_pull_l = animated_sprite_create(assets_get_grenade_pull_l(), assets_get_grenade_pull_count(), BAZOOKA_PULL_TICKS, false);
+  wv->grenade_pull_r = animated_sprite_create(assets_get_grenade_pull_r(), assets_get_grenade_pull_count(), BAZOOKA_PULL_TICKS, false);
+  wv->grenade_retract_l = animated_sprite_create(assets_get_grenade_retract_l(), assets_get_grenade_retract_count(), BAZOOKA_RETRACT_TICKS, false);
+  wv->grenade_retract_r = animated_sprite_create(assets_get_grenade_retract_r(), assets_get_grenade_retract_count(), BAZOOKA_RETRACT_TICKS, false);
+
   wv->current_idle = rand() % WORM_IDLE_ANIM_COUNT;
 
   return wv;
@@ -125,6 +153,16 @@ void worm_viewer_destroy(WormViewer *wv) {
     animated_sprite_destroy(wv->idle_l_anims[i]);
     animated_sprite_destroy(wv->idle_r_anims[i]);
   }
+
+  animated_sprite_destroy(wv->bazooka_pull_l);
+  animated_sprite_destroy(wv->bazooka_pull_r);
+  animated_sprite_destroy(wv->bazooka_retract_l);
+  animated_sprite_destroy(wv->bazooka_retract_r);
+
+  animated_sprite_destroy(wv->grenade_pull_l);
+  animated_sprite_destroy(wv->grenade_pull_r);
+  animated_sprite_destroy(wv->grenade_retract_l);
+  animated_sprite_destroy(wv->grenade_retract_r);
 
   free(wv);
 }
@@ -154,6 +192,27 @@ void worm_viewer_draw(WormViewer *wv, const Worm *worm) {
     current_anim = (direction == WORM_DIR_RIGHT) ? wv->jump_r : wv->jump_l;
   } else if (state == WORM_DEAD) {
     current_anim = wv->die;
+  } else if (state == WORM_WEAPON_PULL || state == WORM_WEAPON_HOLD || state == WORM_WEAPON_RETRACT) {
+
+    WeaponType weapon = worm_get_weapon(worm);
+
+    if (weapon == WEAPON_BAZOOKA) {
+      if (state == WORM_WEAPON_PULL) current_anim = (direction == WORM_DIR_RIGHT) ? wv->bazooka_pull_r : wv->bazooka_pull_l;
+
+      else if (state == WORM_WEAPON_RETRACT) current_anim = (direction == WORM_DIR_RIGHT) ? wv->bazooka_retract_r : wv->bazooka_retract_l;
+
+      else {
+        current_anim = (direction == WORM_DIR_RIGHT) ? wv->bazooka_pull_r : wv->bazooka_pull_l;
+      }
+    } else if (weapon == WEAPON_GRENADE) {
+      if (state == WORM_WEAPON_PULL) current_anim = (direction == WORM_DIR_RIGHT) ? wv->grenade_pull_r : wv->grenade_pull_l;
+
+      else if (state == WORM_WEAPON_RETRACT) current_anim = (direction == WORM_DIR_RIGHT) ? wv->grenade_retract_r : wv->grenade_retract_l;
+      
+      else {
+        current_anim = (direction == WORM_DIR_RIGHT) ? wv->grenade_pull_r : wv->grenade_pull_l;
+      }
+    }
   }
 
   if (current_anim != NULL) {

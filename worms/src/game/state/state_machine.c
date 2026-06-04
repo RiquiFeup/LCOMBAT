@@ -7,9 +7,11 @@
 #include "game_viewer.h"
 #include "game_controller.h"
 #include "worm_controller.h"
+#include "../weapons/bazooka/bazooka_controller.h"
 #include "config.h"
 
 static GameViewer *viewer;
+static int pause_cooldown = 0;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -35,11 +37,12 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_TURN_END] = state_turn_end,
     [STATE_PAUSE] = state_pause,
     [STATE_GAME_OVER] = state_game_over,
+    [STATE_QUIT] = state_game_over,
 };
 
 static void state_enter(GameContext *context, GameState state) {
     (void)context;
-    (void)state;
+    if (state == STATE_PAUSE) pause_cooldown = 30;
 }
 
 static void state_exit(GameContext *context, GameState state) {
@@ -55,13 +58,22 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
     }
 
     if (irqs & mouse_bit) {
+        int16_t px = input_get_mouse_x(), py = input_get_mouse_y();
+        bool plb = input_is_mouse_lb(), prb = input_is_mouse_rb();
+
         input_handle_mouse();
-        event.type = EVENT_MOUSE_MOVE;
-        event.data.mouse.x = input_get_mouse_x();
-        event.data.mouse.y = input_get_mouse_y();
-        event.data.mouse.lb = input_is_mouse_lb();
-        event.data.mouse.rb = input_is_mouse_rb();
-        event_queue_push(eventQueue, &event);
+
+        int16_t nx = input_get_mouse_x(), ny = input_get_mouse_y();
+        bool nlb = input_is_mouse_lb(), nrb = input_is_mouse_rb();
+
+        if (nx != px || ny != py || nlb != plb || nrb != prb) {
+            event.type = EVENT_MOUSE_MOVE;
+            event.data.mouse.x = nx;
+            event.data.mouse.y = ny;
+            event.data.mouse.lb = nlb;
+            event.data.mouse.rb = nrb;
+            event_queue_push(eventQueue, &event);
+        }
     }
 }
 
@@ -70,17 +82,17 @@ void state_machine_run(GameContext *context) {
     if (viewer == NULL) return;
 
     uint8_t kbd_bit, mouse_bit, timer_bit;
-    if (input_init(&kbd_bit, &mouse_bit) != 0) { 
-        game_viewer_destroy(viewer); 
-        return; 
+    if (input_init(&kbd_bit, &mouse_bit) != 0) {
+        game_viewer_destroy(viewer);
+        return;
     }
-    if (timer_subscribe_int(&timer_bit) != 0) { 
-        input_cleanup(); 
-        game_viewer_destroy(viewer); 
-        return; 
+    if (timer_subscribe_int(&timer_bit) != 0) {
+        input_cleanup();
+        game_viewer_destroy(viewer);
+        return;
     }
 
-    uint32_t irq_kbd = BIT(kbd_bit);
+    uint32_t irq_kbd   = BIT(kbd_bit);
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
 
@@ -112,7 +124,7 @@ void state_machine_run(GameContext *context) {
                     state_enter(context, next);
                 }
                 cur = next;
-                if (cur == STATE_GAME_OVER) run = false;
+                if (cur == STATE_QUIT) run = false;
             }
         }
     }
@@ -157,12 +169,19 @@ static GameState state_menu(GameContext *context) {
 
     if (action == MENU_ACTION_PLAY) return STATE_GAME;
     if (action == MENU_ACTION_SETTINGS) return STATE_SETTINGS;
-    if (action == MENU_ACTION_EXIT) return STATE_GAME_OVER;
+    if (action == MENU_ACTION_EXIT) return STATE_QUIT;
     return STATE_MENU;
 }
 
 static GameState state_settings(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+    }
+
+    if (input_is_key_pressed(KEY_ESC)) return STATE_MENU;
     return STATE_SETTINGS;
 }
 
@@ -177,6 +196,8 @@ static GameState state_aim(GameContext *context) {
     int current = game_context_get_current_player(context);
     Worm *active_worm = game_context_get_worm(context, current);
 
+    static bool prev_key1 = false, prev_key2 = false;
+
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
@@ -185,33 +206,34 @@ static GameState state_aim(GameContext *context) {
 
     if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
 
-    worm_controller_apply_keys(active_worm);
+    bool key1 = input_is_key_pressed(KEY_1);
+    bool key2 = input_is_key_pressed(KEY_2);
+    if (key1 && !prev_key1) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_BAZOOKA);
+    if (key2 && !prev_key2) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_GRENADE);
+    prev_key1 = key1;
+    prev_key2 = key2;
 
-    if (input_is_key_pressed(KEY_LEFT)) {
-        worm_set_state(active_worm, WORM_WALK);
-        worm_set_direction(active_worm, WORM_DIR_LEFT);
-    } else if (input_is_key_pressed(KEY_RIGHT)) {
-        worm_set_state(active_worm, WORM_WALK);
-        worm_set_direction(active_worm, WORM_DIR_RIGHT);
-    } else if (input_is_key_pressed(KEY_SPACE)) {
-        worm_set_state(active_worm, WORM_JUMP);
-    } else {
-        worm_set_state(active_worm, WORM_IDLE);
+    WormState wormState = worm_get_state(active_worm);
+    if (wormState != WORM_WEAPON_PULL && wormState != WORM_WEAPON_HOLD && wormState != WORM_WEAPON_RETRACT) {
+        worm_controller_apply_keys(active_worm);
+
+        if (input_is_key_pressed(KEY_LEFT)) {
+            worm_set_state(active_worm, WORM_WALK);
+            worm_set_direction(active_worm, WORM_DIR_LEFT);
+        } else if (input_is_key_pressed(KEY_RIGHT)) {
+            worm_set_state(active_worm, WORM_WALK);
+            worm_set_direction(active_worm, WORM_DIR_RIGHT);
+        } else if (input_is_key_pressed(KEY_SPACE)) {
+            worm_set_state(active_worm, WORM_JUMP);
+        } else {
+            worm_set_state(active_worm, WORM_IDLE);
+        }
     }
 
-    if (cursor_consume_left_click(cursor)) {
-        float dx = cursor_get_x(cursor) - (worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2);
-        float dy = cursor_get_y(cursor) - (worm_get_y(active_worm) + WORM_HITBOX_HEIGHT / 2);
-        float dist = sqrtf(dx * dx + dy * dy);
-        if (dist < 1.0f) dist = 1.0f;
-        int32_t vx = (int32_t)(dx / dist * PROJECTILE_SPEED);
-        int32_t vy = (int32_t)(dy / dist * PROJECTILE_SPEED);
-        Projectile *p = projectile_create(
-            worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2,
-            worm_get_y(active_worm),
-            vx, vy, 8, 8, 25
-        );
-        game_context_set_projectile(context, p);
+    if (cursor_consume_left_click(cursor) && wormState == WORM_WEAPON_PULL) {
+        bazooka_controller_fire(context,
+            worm_get_x(active_worm), worm_get_y(active_worm),
+            cursor_get_x(cursor), cursor_get_y(cursor));
         return STATE_FLIGHT;
     }
 
@@ -222,26 +244,80 @@ static GameState state_aim(GameContext *context) {
 }
 
 static GameState state_flight(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+        game_controller_handle_event(context, &event);
+    }
+
+    Bazooka *bazooka = game_context_get_bazooka(context);
+    if (bazooka == NULL || !bazooka_is_active(bazooka)) return STATE_EXPLOSION;
+
+    game_viewer_draw(viewer, context);
     return STATE_FLIGHT;
 }
 
 static GameState state_explosion(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+        game_controller_handle_event(context, &event);
+    }
+
+    for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+        Explosion *e = game_context_get_explosion(context, i);
+        if (e != NULL && explosion_is_active(e)) {
+            game_viewer_draw(viewer, context);
+            return STATE_EXPLOSION;
+        }
+    }
+
     return STATE_TURN_END;
 }
 
 static GameState state_turn_end(GameContext *context) {
-    (void)context;
+    if (!worm_is_alive(game_context_get_worm(context, 0)) ||
+        !worm_is_alive(game_context_get_worm(context, 1))) {
+        return STATE_GAME_OVER;
+    }
+
+    game_context_next_player(context);
     return STATE_AIM;
 }
 
 static GameState state_pause(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+
+    if (pause_cooldown > 0) pause_cooldown--;
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+    }
+
+    if (pause_cooldown == 0 &&
+        (input_is_key_pressed(KEY_ESC) || input_is_key_pressed(KEY_ENTER))) {
+        return STATE_AIM;
+    }
+
+    game_viewer_draw(viewer, context);
     return STATE_PAUSE;
 }
 
 static GameState state_game_over(GameContext *context) {
-    (void)context;
+    EventQueue *queue = game_context_get_queue(context);
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+    }
+
+    game_viewer_draw(viewer, context);
+
+    if (input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_ESC)) return STATE_QUIT;
     return STATE_GAME_OVER;
 }
