@@ -1,31 +1,41 @@
-#ifndef _LCOM_KBC_H_
-#define _LCOM_KBC_H_
+#ifndef KBC_H
+#define KBC_H
 
-#include <minix/sysutil.h>
-#include <lcom/lcf.h>
 #include <stdint.h>
-#include <stdbool.h>
 
-//função que subscreve as interrupções do teclado
-int (kbd_subscribe_int)(uint8_t *bit_no);
-//função que desinscreve as interrupções do teclado
-int (kbd_unsubscribe_int)();
-//função que trata da interrupção do teclado
-void (kbc_ih)();
+/**
+ * @brief Reads the KBC status register.
+ * @param status Pointer to store the status byte.
+ * @return 0 on success, 1 on failure.
+ */
+int (kbc_read_status)(uint8_t *status);
 
-//função que retorna o scancode
-uint8_t (kbc_get_scancode)();
-//função que retorna se houve erro
-bool (kbc_get_error)();
+/**
+ * @brief Reads one byte from the KBC output buffer.
+ *
+ * Polls until OBF is set, validates parity/timeout errors and the expected
+ * data source (keyboard vs. mouse).
+ *
+ * @param port   Port to read from (KBC_OUT_BUF = 0x60).
+ * @param data   Pointer to store the byte read.
+ * @param mouse  KBC_SOURCE_MOUSE or KBC_SOURCE_KEYBOARD.
+ * @return 0 on success, 1 on error.
+ */
+int (kbc_read_data)(uint8_t port, uint8_t *data, uint8_t mouse);
 
-//função que processa o scancode
-bool (kbc_process_scancode)(bool *is_two_bytes, uint8_t *size, uint8_t bytes[], bool *make, bool *is_esc_pressed);
-
-//função que lê o scancode em modo polling
-int (kbc_read_scancode_poll)();
-//função que escreve um comando no teclado
+/**
+ * @brief Writes a command byte to a KBC port.
+ *
+ * Polls until IBF is clear before writing.
+ *
+ * @param port         Port to write to (KBC_CMD_REG or KBC_IN_BUF).
+ * @param command_byte The command/data byte to send.
+ * @return 0 on success, 1 on error.
+ */
 int (kbc_write_command)(uint8_t port, uint8_t command_byte);
-//função que restaura o teclado
-int (kbc_restore_keyboard)();
 
-#endif /* _LCOM_KBC_H_ */
+/* Pull in the keyboard-level API so callers that only include kbc.h
+   still see kbd_subscribe_int, kbc_ih, kbc_process_scancode, etc. */
+#include "keyboard.h"
+
+#endif /* KBC_H */
