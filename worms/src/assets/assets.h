@@ -47,6 +47,34 @@ const Sprite  *assets_get_bazooka(void);
 Sprite *const *assets_get_explosion(void); 
 uint8_t        assets_get_explosion_count(void);
 
+Sprite *const *assets_get_missile_angles(void);
+uint8_t        assets_get_missile_angles_count(void);
+
+Sprite *const *assets_get_grenade_angles(void);
+uint8_t        assets_get_grenade_angles_count(void);
+
+const Sprite  *assets_get_grenade_icon(void);
+
+Sprite *const *assets_get_bazooka_pull_l(void);
+Sprite *const *assets_get_bazooka_pull_r(void);
+uint8_t        assets_get_bazooka_pull_count(void);
+
+Sprite *const *assets_get_bazooka_retract_l(void);
+Sprite *const *assets_get_bazooka_retract_r(void);
+uint8_t        assets_get_bazooka_retract_count(void);
+
+Sprite *const *assets_get_grenade_pull_l(void);
+Sprite *const *assets_get_grenade_pull_r(void);
+uint8_t        assets_get_grenade_pull_count(void);
+
+Sprite *const *assets_get_grenade_retract_l(void);
+Sprite *const *assets_get_grenade_retract_r(void);
+uint8_t        assets_get_grenade_retract_count(void);
+
+Sprite *const *assets_get_fall_l(void);
+Sprite *const *assets_get_fall_r(void);
+uint8_t        assets_get_fall_count(void);
+
 const Sprite  *assets_get_background(void);
 const Sprite  *assets_get_terrain(void);
 const Sprite  *assets_get_water(void);
@@ -54,6 +82,7 @@ const Sprite  *assets_get_wind_l(void);
 const Sprite  *assets_get_wind_r(void);
 
 const Sprite  *assets_get_crosshair(void);
+const Sprite  *assets_get_arrow(void);
 const Sprite  *assets_get_cursor(void);
 
 #endif /* ASSETS_H */

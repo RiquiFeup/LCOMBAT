@@ -9,9 +9,19 @@
 typedef struct Worm Worm;
 
 typedef enum {
+  WEAPON_NONE,
+  WEAPON_BAZOOKA,
+  WEAPON_GRENADE
+} WeaponType;
+
+typedef enum {
   WORM_IDLE,
   WORM_WALK,
   WORM_JUMP,
+  WORM_FALL,
+  WORM_WEAPON_PULL,
+  WORM_WEAPON_HOLD,
+  WORM_WEAPON_RETRACT,
   WORM_DEAD
 } WormState;
 
@@ -170,5 +180,15 @@ void worm_jump(Worm *worm);
  * @param worm Worm to update. NULL is accepted.
  */
 void worm_update(Worm *worm);
+
+/**
+ * @brief Gets the worm's currently equipped weapon type.
+ */
+WeaponType worm_get_weapon(const Worm *worm);
+
+/**
+ * @brief Sets the worm's equipped weapon type.
+ */
+void worm_set_weapon(Worm *worm, WeaponType weapon);
 
 #endif /* WORM_H */

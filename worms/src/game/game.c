@@ -15,9 +15,10 @@ struct GameContext {
   Worm *worms[MAX_WORMS];
   int current_player;
   Projectile *projectile;
-  Explosion *explosions[MAX_EXPLOSIONS];
-  Water *water;
-  uint32_t turn_ticks;
+  Bazooka    *bazooka;
+  Explosion  *explosions[MAX_EXPLOSIONS];
+  Water      *water;
+  uint32_t    turn_ticks;
 };
 
 GameContext *game_context_create(void) {
@@ -29,7 +30,8 @@ GameContext *game_context_create(void) {
   context->worms[0] = worm_create(WORM0_START_X, WORM0_START_Y);
   context->worms[1] = worm_create(WORM1_START_X, WORM1_START_Y);
   context->current_player = 0;
-  context->projectile = NULL;
+  context->projectile     = NULL;
+  context->bazooka        = NULL;
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     context->explosions[i] = NULL;
   }
@@ -52,6 +54,7 @@ void game_context_destroy(GameContext *context) {
   worm_destroy(context->worms[0]);
   worm_destroy(context->worms[1]);
   projectile_destroy(context->projectile);
+  bazooka_destroy(context->bazooka);
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     explosion_destroy(context->explosions[i]);
   }
@@ -123,6 +126,20 @@ void game_context_set_projectile(GameContext *context, Projectile *projectile) {
   }
   projectile_destroy(context->projectile);
   context->projectile = projectile;
+}
+
+Bazooka *game_context_get_bazooka(const GameContext *context) {
+  if (context == NULL) return NULL;
+  return context->bazooka;
+}
+
+void game_context_set_bazooka(GameContext *context, Bazooka *bazooka) {
+  if (context == NULL) {
+    bazooka_destroy(bazooka);
+    return;
+  }
+  bazooka_destroy(context->bazooka);
+  context->bazooka = bazooka;
 }
 
 void game_context_tick(GameContext *context) {
