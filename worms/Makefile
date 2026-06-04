@@ -14,6 +14,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/state
 .PATH: ${.CURDIR}/src/game/terrain
 .PATH: ${.CURDIR}/src/game/explosion
+.PATH: ${.CURDIR}/src/game/water
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
@@ -51,6 +52,9 @@ SRCS = main.c \
        explosion.c \
        explosion_viewer.c \
        explosion_controller.c \
+       water.c \
+       water_viewer.c \
+       water_controller.c \
        input.c \
        menu.c
 
@@ -69,6 +73,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game/state \
           -I${.CURDIR}/src/game/terrain \
           -I${.CURDIR}/src/game/explosion \
+          -I${.CURDIR}/src/game/water \
           -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \
