@@ -12,10 +12,10 @@ void bazooka_controller_fire(GameContext *context, int32_t start_x, int32_t star
     double dist = sqrt(dx * dx + dy * dy);
     if (dist == 0) return;
 
-    int32_t vx = (int32_t)((dx / dist) * BAZOOKA_SPEED);
-    int32_t vy = (int32_t)((dy / dist) * BAZOOKA_SPEED);
+    double vx = (dx / dist) * BAZOOKA_SPEED;
+    double vy = (dy / dist) * BAZOOKA_SPEED;
 
-    Bazooka *b = bazooka_create(start_x, start_y, vx, vy);
+    Bazooka *b = bazooka_create((double)start_x, (double)start_y, vx, vy);
     if (b != NULL) {
         game_context_set_bazooka(context, b);
     }

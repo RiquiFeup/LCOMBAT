@@ -5,18 +5,18 @@
 #include "../../config.h"
 
 struct Projectile {
-  int32_t x;
-  int32_t y;
-  int32_t vx;
-  int32_t vy;
+  double x;
+  double y;
+  double vx;
+  double vy;
   uint16_t width;
   uint16_t height;
   uint16_t damage;
   bool active;
 };
 
-Projectile* projectile_create(int32_t x, int32_t y,
-                              int32_t vx, int32_t vy,
+Projectile* projectile_create(double x, double y,
+                              double vx, double vy,
                               uint16_t width, uint16_t height,
                               uint16_t damage) {
   Projectile *projectile = (Projectile *) malloc(sizeof(Projectile));
@@ -88,12 +88,12 @@ uint16_t projectile_get_damage(const Projectile *projectile) {
   return projectile->damage;
 }
 
-int32_t projectile_get_vx(const Projectile *projectile) {
+double projectile_get_vx(const Projectile *projectile) {
   if (projectile == NULL) return 0;
   return projectile->vx;
 }
 
-int32_t projectile_get_vy(const Projectile *projectile) {
+double projectile_get_vy(const Projectile *projectile) {
   if (projectile == NULL) return 0;
   return projectile->vy;
 }

@@ -12,8 +12,8 @@ typedef struct Projectile Projectile;
  * @brief Creates an active projectile.
  * @return Pointer to the projectile, or NULL on allocation failure.
  */
-Projectile* projectile_create(int32_t x, int32_t y,
-                              int32_t vx, int32_t vy,
+Projectile* projectile_create(double x, double y,
+                              double vx, double vy,
                               uint16_t width, uint16_t height,
                               uint16_t damage);
 
@@ -57,12 +57,12 @@ uint16_t projectile_get_damage(const Projectile *projectile);
  * @brief Gets the projectile x velocity.
  * @return Projectile vx, or 0 if projectile is NULL.
  */
-int32_t projectile_get_vx(const Projectile *projectile);
+double projectile_get_vx(const Projectile *projectile);
 
 /**
  * @brief Gets the projectile y velocity.
  * @return Projectile vy, or 0 if projectile is NULL.
  */
-int32_t projectile_get_vy(const Projectile *projectile);
+double projectile_get_vy(const Projectile *projectile);
 
 #endif /* PROJECTILE_H */

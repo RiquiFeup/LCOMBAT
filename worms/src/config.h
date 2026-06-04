@@ -24,16 +24,16 @@
 #define TURN_DURATION_TICKS (30 * GAME_FPS)
 #define EVENT_QUEUE_CAPACITY 67
 
-#define PROJECTILE_GRAVITY 1
+#define PROJECTILE_GRAVITY 0.15
 #define PROJECTILE_SPEED   8
 
 /* Weapons */
 #define BAZOOKA_DAMAGE           50
 #define BAZOOKA_EXPLOSION_RADIUS 40
-#define BAZOOKA_SPEED            8
-#define BAZOOKA_PULL_TICKS       6
-#define BAZOOKA_RETRACT_TICKS    6
-#define MISSILE_ANGLE_COUNT      32
+#define BAZOOKA_SPEED            15.0       
+#define BAZOOKA_PULL_TICKS       6       
+#define BAZOOKA_RETRACT_TICKS    6       
+#define MISSILE_ANGLE_COUNT      32      
 #define MISSILE_SPRITE_SIZE      60
 
 #define WORM_MOVE_SPEED 1
