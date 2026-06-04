@@ -97,6 +97,7 @@ void state_machine_run(GameContext *context) {
 
         if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
             collect_events(eventQueue, msg.m_notify.interrupts, irq_kbd, irq_mouse);
+            if (input_is_key_pressed(KEY_ESC)) run = false;
 
             if (msg.m_notify.interrupts & irq_timer) {
                 timer_int_handler();
