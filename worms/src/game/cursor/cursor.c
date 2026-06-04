@@ -37,7 +37,7 @@ void cursor_set_position(Cursor *cursor, int16_t x, int16_t y) {
 void cursor_set_left_pressed(Cursor *cursor, bool pressed) {
     if (cursor == NULL) return;
 
-    cursor->left_clicked = pressed && !cursor->left_pressed;
+    if (pressed && !cursor->left_pressed) cursor->left_clicked = true;
     cursor->left_pressed = pressed;
 }
 

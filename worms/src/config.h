@@ -36,11 +36,11 @@
 #define MISSILE_ANGLE_COUNT      32      
 #define MISSILE_SPRITE_SIZE      60
 
-#define WORM_MOVE_SPEED 10
+#define WORM_MOVE_SPEED 1
 #define WORM_JUMP_SPEED 10
 #define WORM_GRAVITY 1
 #define WORM_MAX_STEP_HEIGHT 4
-#define WORM_ANIMATION_TICKS_PER_FRAME 5
+#define WORM_ANIMATION_TICKS_PER_FRAME 3
 #define WORM_INITIAL_HEALTH 100
 #define MAX_WORMS 2
 
@@ -53,11 +53,11 @@
 #define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
 #define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
 
-#define WORM_IDLE_TICKS_PER_FRAME   8   
-#define WORM_WALK_TICKS_PER_FRAME   6   
+#define WORM_IDLE_TICKS_PER_FRAME   8
+#define WORM_WALK_TICKS_PER_FRAME   6
 #define WORM_JUMP_TICKS_PER_FRAME   6
 #define WORM_DIE_TICKS_PER_FRAME    8
-#define WORM_IDLE_ANIM_COUNT        4   
+#define WORM_IDLE_ANIM_COUNT        4
 
 #define COLOR_BLACK       0xFF000000
 #define COLOR_WHITE       0xFFFFFFFF
