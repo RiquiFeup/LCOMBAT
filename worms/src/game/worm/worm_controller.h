@@ -37,5 +37,9 @@ WormCommand worm_controller_command_from_key(InputKey key);
  */
 void worm_controller_apply_command(Worm *worm, WormCommand command);
 
+/**
+ * @brief Legacy polling function for state machine.
+ */
+void worm_controller_apply_keys(Worm *worm);
 
 #endif /* WORM_CONTROLLER_H */
