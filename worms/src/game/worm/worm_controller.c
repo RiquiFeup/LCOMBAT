@@ -18,7 +18,7 @@ WormCommand worm_controller_command_from_key(InputKey key) {
     default:
       return WORM_COMMAND_NONE;
   }
-
+}
 
 void worm_controller_apply_command(Worm *worm, WormCommand command) {
   switch (command) {
