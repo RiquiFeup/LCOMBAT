@@ -2,6 +2,9 @@
 #include <lcom/lcf.h>
 #include "../../drivers/timer/timer.h"
 #include "../../engine/input/input.h"
+#include "../game_viewer.h"
+
+static GameViewer *viewer;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -56,9 +59,18 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
 }
 
 void state_machine_run(GameContext *context) {
+    viewer = game_viewer_create();
+
     uint8_t kbd_bit, mouse_bit, timer_bit;
-    if (input_init(&kbd_bit, &mouse_bit) != 0) return;
-    if (timer_subscribe_int(&timer_bit) != 0) { input_cleanup(); return; }
+    if (input_init(&kbd_bit, &mouse_bit) != 0) { 
+        game_viewer_destroy(viewer); 
+        return; 
+    }
+    if (timer_subscribe_int(&timer_bit) != 0) { 
+        input_cleanup(); 
+        game_viewer_destroy(viewer); 
+        return; 
+    }
 
     uint32_t irq_kbd   = BIT(kbd_bit);
     uint32_t irq_mouse = BIT(mouse_bit);
@@ -98,6 +110,8 @@ void state_machine_run(GameContext *context) {
 
     timer_unsubscribe_int();
     input_cleanup();
+    game_viewer_destroy(viewer);
+    viewer = NULL;
 }
 
 static GameState state_splash(GameContext *context) {
