@@ -14,6 +14,7 @@ typedef enum {
     STATE_TURN_END,
     STATE_PAUSE,
     STATE_GAME_OVER,
+    STATE_QUIT,
     STATE_COUNT //para n ficar hardcoded o numero de estados
 } GameState;
 
