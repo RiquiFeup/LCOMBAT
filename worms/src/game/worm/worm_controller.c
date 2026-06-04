@@ -1,34 +1,25 @@
 #include "worm_controller.h"
+#include "../../engine/input/input.h"
 #include "../../config.h"
 
-WormCommand worm_controller_command_from_key(InputKey key) {
-  switch (key) {
-    case KEY_LEFT:
-      return WORM_COMMAND_MOVE_LEFT;
-    case KEY_RIGHT:
-      return WORM_COMMAND_MOVE_RIGHT;
-    case KEY_SPACE:
-      return WORM_COMMAND_JUMP;
-    default:
-      return WORM_COMMAND_NONE;
-  }
+typedef enum {
+    WORM_COMMAND_NONE,
+    WORM_COMMAND_MOVE_LEFT,
+    WORM_COMMAND_MOVE_RIGHT,
+    WORM_COMMAND_JUMP
+} WormCommand;
+
+static void apply_command(Worm *worm, WormCommand command) {
+    switch (command) {
+        case WORM_COMMAND_MOVE_LEFT:  worm_move(worm, -WORM_MOVE_SPEED); break;
+        case WORM_COMMAND_MOVE_RIGHT: worm_move(worm,  WORM_MOVE_SPEED); break;
+        case WORM_COMMAND_JUMP:       worm_jump(worm);                    break;
+        case WORM_COMMAND_NONE:                                            break;
+    }
 }
 
-void worm_controller_apply_command(Worm *worm, WormCommand command) {
-  switch (command) {
-    case WORM_COMMAND_MOVE_LEFT:
-      worm_move(worm, -WORM_MOVE_SPEED);
-      break;
-
-    case WORM_COMMAND_MOVE_RIGHT:
-      worm_move(worm, WORM_MOVE_SPEED);
-      break;
-
-    case WORM_COMMAND_JUMP:
-      worm_jump(worm);
-      break;
-
-    case WORM_COMMAND_NONE:
-      break;
-  }
+void worm_controller_apply_keys(Worm *worm) {
+    if (input_is_key_pressed(KEY_LEFT))  apply_command(worm, WORM_COMMAND_MOVE_LEFT);
+    if (input_is_key_pressed(KEY_RIGHT)) apply_command(worm, WORM_COMMAND_MOVE_RIGHT);
+    if (input_is_key_pressed(KEY_SPACE)) apply_command(worm, WORM_COMMAND_JUMP);
 }
