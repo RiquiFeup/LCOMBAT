@@ -2,6 +2,7 @@
 #define WORM_CONTROLLER_H
 
 #include "worm.h"
+#include "../../engine/input/input.h"
 
 /**
  * @brief Reads all currently pressed keys and applies the resulting movement
