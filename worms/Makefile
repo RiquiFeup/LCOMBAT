@@ -9,6 +9,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/drivers/utils
 .PATH: ${.CURDIR}/src/game
 .PATH: ${.CURDIR}/src/game/cursor
+.PATH: ${.CURDIR}/src/game/physics
 .PATH: ${.CURDIR}/src/game/worm
 .PATH: ${.CURDIR}/src/game/projectile
 .PATH: ${.CURDIR}/src/game/state
@@ -27,6 +28,7 @@ SRCS = main.c \
        game.c \
        game_viewer.c \
        game_controller.c \
+       physics_controller.c \
        state_machine.c \
        event_queue.c \
        hitbox.c \
@@ -69,6 +71,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/drivers/utils \
           -I${.CURDIR}/src/game \
           -I${.CURDIR}/src/game/cursor \
+          -I${.CURDIR}/src/game/physics \
           -I${.CURDIR}/src/game/worm \
           -I${.CURDIR}/src/game/projectile \
           -I${.CURDIR}/src/game/state \

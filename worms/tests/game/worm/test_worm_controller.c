@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stddef.h>
 
 #include "../../../src/config.h"
 #include "../../../src/game/worm/worm_controller.h"
@@ -35,8 +36,9 @@ static void test_horizontal_command_works_after_jump_starts(void) {
   worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
   worm_controller_apply_command(worm, WORM_COMMAND_MOVE_RIGHT);
   worm_update(worm);
-  assert(worm_get_x(worm) == 20 + WORM_MOVE_SPEED);
+  assert(worm_get_x(worm) == 20);
   assert(worm_get_y(worm) == 100 - WORM_JUMP_SPEED);
+  assert(worm_get_vx(worm) == WORM_MOVE_SPEED);
 
   worm_destroy(worm);
 }
