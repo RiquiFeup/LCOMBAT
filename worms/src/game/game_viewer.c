@@ -6,7 +6,7 @@
 #include "../engine/graphics/renderer.h"
 #include "../engine/graphics/animated_sprite.h"
 #include "../assets/assets.h"
-#include "cursor/cursor.h"
+#include "cursor/cursor_viewer.h"
 #include "terrain/terrain_viewer.h"
 #include "worm/worm_viewer.h"
 #include "explosion/explosion_viewer.h"
@@ -126,8 +126,7 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
     animated_sprite_tick(gv->anim_explosion);
   }
 
-  Cursor *cursor = game_context_get_cursor(context);
-  renderer_draw_sprite(assets_get_cursor(), cursor_get_x(cursor), cursor_get_y(cursor));
+  cursor_viewer_draw(game_context_get_cursor(context));
 
   renderer_flip();
 }

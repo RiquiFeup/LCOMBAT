@@ -33,6 +33,7 @@ SRCS = main.c \
        projectile.c \
        cursor.c \
        cursor_controller.c \
+       cursor_viewer.c \
        worm.c \
        worm_viewer.c \
        worm_controller.c \
