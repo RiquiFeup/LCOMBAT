@@ -3,6 +3,10 @@
 
 #include "vbe.h"
 
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 // Available modes (defined in vbe.h):
 //   MODE_105 → 1024×768,  indexed,  8 bpp
 //   MODE_110 → 640×480,   direct,  15 bpp

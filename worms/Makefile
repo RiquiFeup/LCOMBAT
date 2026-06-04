@@ -14,6 +14,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/terrain
 .PATH: ${.CURDIR}/src/game/explosion
 .PATH: ${.CURDIR}/src/game/water
+.PATH: ${.CURDIR}/src/game/weapons/bazooka
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
@@ -33,6 +34,9 @@ SRCS = main.c \
        cursor.c \
        cursor_controller.c \
        cursor_viewer.c \
+       bazooka.c \
+       bazooka_viewer.c \
+       bazooka_controller.c \
        worm.c \
        worm_viewer.c \
        worm_controller.c \
@@ -73,6 +77,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game/terrain \
           -I${.CURDIR}/src/game/explosion \
           -I${.CURDIR}/src/game/water \
+          -I${.CURDIR}/src/game/weapons/bazooka \
           -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \
@@ -82,6 +87,6 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/assets/xpm
 
 DPADD += ${LIBLCF}
-LDADD += -llcf -L.
+LDADD += -llcf -lm -L.
 
 .include <minix.lcom.mk>
