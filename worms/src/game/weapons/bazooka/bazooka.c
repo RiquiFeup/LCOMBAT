@@ -6,7 +6,7 @@ struct Bazooka {
     Projectile *projectile;
 };
 
-Bazooka* bazooka_create(int32_t x, int32_t y, int32_t vx, int32_t vy) {
+Bazooka* bazooka_create(double x, double y, double vx, double vy) {
     Bazooka *bazooka = (Bazooka *)malloc(sizeof(Bazooka));
     if (bazooka == NULL) return NULL;
 

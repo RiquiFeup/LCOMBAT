@@ -198,9 +198,9 @@ int assets_init(void) {
         (xpm_map_t)bazooka_pull_6
     };
     for (int i = 0; i < BAZOOKA_PULL_FRAME_COUNT; i++) {
-        if (load_one(&s_bazooka_pull_r[i], bazooka_pull_maps[i])) return 1;
-        s_bazooka_pull_l[i] = create_sprite_flipped_horizontal(s_bazooka_pull_r[i]);
-        if (s_bazooka_pull_l[i] == NULL) return 1;
+        if (load_one(&s_bazooka_pull_l[i], bazooka_pull_maps[i])) return 1;
+        s_bazooka_pull_r[i] = create_sprite_flipped_horizontal(s_bazooka_pull_l[i]);
+        if (s_bazooka_pull_r[i] == NULL) return 1;
     }
 
     static xpm_map_t bazooka_retract_maps[BAZOOKA_RETRACT_FRAME_COUNT] = {
@@ -209,9 +209,9 @@ int assets_init(void) {
         (xpm_map_t)bazooka_retract_6
     };
     for (int i = 0; i < BAZOOKA_RETRACT_FRAME_COUNT; i++) {
-        if (load_one(&s_bazooka_retract_r[i], bazooka_retract_maps[i])) return 1;
-        s_bazooka_retract_l[i] = create_sprite_flipped_horizontal(s_bazooka_retract_r[i]);
-        if (s_bazooka_retract_l[i] == NULL) return 1;
+        if (load_one(&s_bazooka_retract_l[i], bazooka_retract_maps[i])) return 1;
+        s_bazooka_retract_r[i] = create_sprite_flipped_horizontal(s_bazooka_retract_l[i]);
+        if (s_bazooka_retract_r[i] == NULL) return 1;
     }
 
     static xpm_map_t grenade_pull_maps[GRENADE_PULL_FRAME_COUNT] = {
@@ -220,9 +220,9 @@ int assets_init(void) {
         (xpm_map_t)grenade_pull_6, (xpm_map_t)grenade_pull_7, (xpm_map_t)grenade_pull_8, (xpm_map_t)grenade_pull_9
     };
     for (int i = 0; i < GRENADE_PULL_FRAME_COUNT; i++) {
-        if (load_one(&s_grenade_pull_r[i], grenade_pull_maps[i])) return 1;
-        s_grenade_pull_l[i] = create_sprite_flipped_horizontal(s_grenade_pull_r[i]);
-        if (s_grenade_pull_l[i] == NULL) return 1;
+        if (load_one(&s_grenade_pull_l[i], grenade_pull_maps[i])) return 1;
+        s_grenade_pull_r[i] = create_sprite_flipped_horizontal(s_grenade_pull_l[i]);
+        if (s_grenade_pull_r[i] == NULL) return 1;
     }
 
     static xpm_map_t grenade_retract_maps[GRENADE_RETRACT_FRAME_COUNT] = {
@@ -231,9 +231,9 @@ int assets_init(void) {
         (xpm_map_t)grenade_retract_6, (xpm_map_t)grenade_retract_7, (xpm_map_t)grenade_retract_8, (xpm_map_t)grenade_retract_9
     };
     for (int i = 0; i < GRENADE_RETRACT_FRAME_COUNT; i++) {
-        if (load_one(&s_grenade_retract_r[i], grenade_retract_maps[i])) return 1;
-        s_grenade_retract_l[i] = create_sprite_flipped_horizontal(s_grenade_retract_r[i]);
-        if (s_grenade_retract_l[i] == NULL) return 1;
+        if (load_one(&s_grenade_retract_l[i], grenade_retract_maps[i])) return 1;
+        s_grenade_retract_r[i] = create_sprite_flipped_horizontal(s_grenade_retract_l[i]);
+        if (s_grenade_retract_r[i] == NULL) return 1;
     }
 
     static xpm_map_t fall_maps[FALL_FRAME_COUNT] = {

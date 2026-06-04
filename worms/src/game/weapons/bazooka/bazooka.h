@@ -11,14 +11,14 @@
 typedef struct Bazooka Bazooka;
 
 /**
- * @brief Creates a new bazooka projectile.
+ * @brief Creates a bazooka aiming state or firing state.
  * @param x Initial X coordinate.
  * @param y Initial Y coordinate.
  * @param vx Initial X velocity.
  * @param vy Initial Y velocity.
  * @return Pointer to the newly created Bazooka, or NULL on failure.
  */
-Bazooka* bazooka_create(int32_t x, int32_t y, int32_t vx, int32_t vy);
+Bazooka* bazooka_create(double x, double y, double vx, double vy);
 
 /**
  * @brief Destroys a bazooka projectile and frees its resources.

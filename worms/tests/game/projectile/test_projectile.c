@@ -6,7 +6,7 @@
 #include "../../../src/game/projectile/projectile.h"
 
 static void test_projectile_movement(void) {
-  Projectile *p = projectile_create(10, 20, 3, 4, 5, 5, 10);
+  Projectile *p = projectile_create(10.0, 20.0, 3.0, 4.0, 5, 5, 10);
   Hitbox h;
 
   assert(p != NULL);
@@ -23,7 +23,7 @@ static void test_projectile_movement(void) {
 }
 
 static void test_projectile_gravity_accelerates_downward(void) {
-  Projectile *p = projectile_create(10, 100, 2, -10, 5, 5, 10);
+  Projectile *p = projectile_create(10.0, 100.0, 2.0, -10.0, 5, 5, 10);
   Hitbox h;
 
   assert(p != NULL);
@@ -42,7 +42,7 @@ static void test_projectile_gravity_accelerates_downward(void) {
 }
 
 static void test_inactive_projectile_does_not_move(void) {
-  Projectile *p = projectile_create(10, 100, 2, 3, 5, 5, 10);
+  Projectile *p = projectile_create(10.0, 100.0, 2.0, 3.0, 5, 5, 10);
   Hitbox h;
 
   assert(p != NULL);
@@ -58,7 +58,7 @@ static void test_inactive_projectile_does_not_move(void) {
 }
 
 static void test_projectile_deactivates_out_of_bounds(void) {
-  Projectile *p = projectile_create(798, 10, 3, 0, 5, 5, 10);
+  Projectile *p = projectile_create(798.0, 10.0, 3.0, 0.0, 5, 5, 10);
   Hitbox h;
 
   assert(p != NULL);
@@ -75,7 +75,7 @@ static void test_projectile_deactivates_out_of_bounds(void) {
 }
 
 static void test_projectile_above_screen_has_empty_hitbox(void) {
-  Projectile *p = projectile_create(100, 0, 0, -10, 5, 5, 10);
+  Projectile *p = projectile_create(100.0, 0.0, 0.0, -10.0, 5, 5, 10);
   Hitbox h;
 
   assert(p != NULL);

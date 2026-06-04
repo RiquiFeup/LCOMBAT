@@ -38,7 +38,7 @@ static void test_water_deactivates_projectile(void) {
   GameContext *ctx = game_context_create();
   
   // Create a projectile inside the water area
-  Projectile *proj = projectile_create(100, 600, 0, 0, 10, 10, 50);
+  Projectile *proj = projectile_create(100.0, 600.0, 0.0, 0.0, 10, 10, 50);
   game_context_set_projectile(ctx, proj);
 
   const Water *w = game_context_get_water(ctx); // water is at 500
