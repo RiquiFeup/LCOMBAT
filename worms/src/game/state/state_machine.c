@@ -58,13 +58,22 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
     }
 
     if (irqs & mouse_bit) {
+        int16_t px = input_get_mouse_x(), py = input_get_mouse_y();
+        bool plb = input_is_mouse_lb(), prb = input_is_mouse_rb();
+
         input_handle_mouse();
-        event.type = EVENT_MOUSE_MOVE;
-        event.data.mouse.x = input_get_mouse_x();
-        event.data.mouse.y = input_get_mouse_y();
-        event.data.mouse.lb = input_is_mouse_lb();
-        event.data.mouse.rb = input_is_mouse_rb();
-        event_queue_push(eventQueue, &event);
+
+        int16_t nx = input_get_mouse_x(), ny = input_get_mouse_y();
+        bool nlb = input_is_mouse_lb(), nrb = input_is_mouse_rb();
+
+        if (nx != px || ny != py || nlb != plb || nrb != prb) {
+            event.type = EVENT_MOUSE_MOVE;
+            event.data.mouse.x = nx;
+            event.data.mouse.y = ny;
+            event.data.mouse.lb = nlb;
+            event.data.mouse.rb = nrb;
+            event_queue_push(eventQueue, &event);
+        }
     }
 }
 
