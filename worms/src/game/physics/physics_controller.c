@@ -85,6 +85,9 @@ static void apply_vertical_motion(Worm *worm) {
 }
 
 static void update_worm_state(Worm *worm) {
+  WormState current = worm_get_state(worm);
+  if (current == WORM_WEAPON_PULL || current == WORM_WEAPON_HOLD || current == WORM_WEAPON_RETRACT) return;
+
   if (!worm_is_grounded(worm)) {
     worm_set_state(worm, WORM_JUMP);
   }
