@@ -89,4 +89,12 @@ const Sprite  *assets_get_cursor(void);
 
 const Font    *assets_get_font(void);
 
+/**
+ * @brief Returns the splash logo sprite, or NULL if not yet loaded.
+ *        Enable by placing logo.xpm in src/assets/xpm/ui/logo/ and
+ *        adding -DHAVE_LOGO_XPM to CFLAGS.
+ */
+const Sprite  *assets_get_logo(void);
+const Sprite  *assets_get_logo_menu(void);
+
 #endif /* ASSETS_H */

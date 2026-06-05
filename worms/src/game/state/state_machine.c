@@ -11,6 +11,7 @@
 #include "../../menu/menu.h"
 #include "../../menu/pause_menu.h"
 #include "../../menu/controls.h"
+#include "../../menu/splash_menu.h"
 #include "../game_viewer.h"
 #include "../game_controller.h"
 #include "../worm/worm_controller.h"
@@ -115,6 +116,7 @@ void state_machine_run(GameContext *context) {
 
     EventQueue *eventQueue = game_context_get_queue(context);
     GameState cur = STATE_SPLASH;
+    splash_menu_reset();
 
     bool run = true;
     while (run) {
@@ -150,8 +152,17 @@ void state_machine_run(GameContext *context) {
 }
 
 static GameState state_splash(GameContext *context) {
-    (void)context;
-    return STATE_MENU;
+    EventQueue *queue = game_context_get_queue(context);
+    GameEvent event;
+    while (!event_queue_empty(queue)) event_queue_pop(queue, &event);
+
+    if (splash_menu_update() == SPLASH_ACTION_DONE ||
+        input_is_key_pressed(KEY_ENTER)) {
+        return STATE_MENU;
+    }
+
+    splash_menu_draw();
+    return STATE_SPLASH;
 }
 
 static GameState state_menu(GameContext *context) {

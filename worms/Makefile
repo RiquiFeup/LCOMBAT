@@ -77,12 +77,13 @@ SRCS = main.c \
        menu.c \
        pause_menu.c \
        controls.c \
+       splash_menu.c \
        ui_panel.c \
        ui_bar.c \
        ui_menu.c \
        hud.c
 
-CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
+CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -DHAVE_LOGO_XPM -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
           -I${.CURDIR}/../lab1 \
           -I${.CURDIR}/../lab2 \
