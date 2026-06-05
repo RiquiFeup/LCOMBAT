@@ -7,7 +7,10 @@
  * Geometry and colours for a horizontal fill bar (health, timer, etc.).
  */
 typedef struct {
-  int      x, y, w, h;
+  int      x;
+  int      y;
+  int      w;
+  int      h;
   int      border;
   uint32_t border_color;
   uint32_t bg_color;    /* empty section colour */
