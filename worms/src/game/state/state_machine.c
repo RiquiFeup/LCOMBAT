@@ -213,6 +213,7 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
         bazooka_controller_fire(context,
             worm_get_x(*active_worm), worm_get_y(*active_worm),
             cursor_get_x(cursor), cursor_get_y(cursor));
+        worm_set_state(*active_worm, WORM_IDLE);
         return STATE_FLIGHT;
     }
 
