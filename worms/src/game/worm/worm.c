@@ -101,7 +101,7 @@ uint16_t worm_get_health(const Worm *worm) {
 
 bool worm_is_alive(const Worm *worm) {
   if (worm == NULL) return false;
-  return worm->state != WORM_DEAD && worm->health > 0;
+  return worm->state != WORM_DEAD && worm->state != WORM_DROWNED && worm->health > 0;
 }
 
 bool worm_is_grounded(const Worm *worm) {

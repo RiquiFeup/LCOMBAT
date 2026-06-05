@@ -68,4 +68,8 @@
 #define COLOR_LIME        0xFF7CFC00
 #define COLOR_GREY        0xFF333333
 
+#define FONT_CHAR_SPACING  2    /* px gap between consecutive glyphs */
+#define FONT_SPACE_WIDTH   8    /* px advance for a space character */
+#define FONT_GLYPH_HEIGHT  16   /* expected height of all glyph sprites */
+
 #endif /* CONFIG_H */

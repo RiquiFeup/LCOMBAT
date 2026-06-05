@@ -50,6 +50,7 @@ SRCS = main.c \
        renderer.c \
        sprite.c \
        animated_sprite.c \
+       font.c \
        assets.c \
        utils.c \
        terrain.c \
