@@ -210,9 +210,9 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
     if (!cursor_consume_left_click(cursor)) return STATE_AIM;
 
     if (*wormState == WORM_WEAPON_PULL) {
-        bazooka_controller_fire(context,
-            worm_get_x(*active_worm), worm_get_y(*active_worm),
-            cursor_get_x(cursor), cursor_get_y(cursor));
+        bazooka_controller_fire_from_worm(context, *active_worm,
+                                          cursor_get_x(cursor),
+                                          cursor_get_y(cursor));
         worm_set_state(*active_worm, WORM_IDLE);
         return STATE_FLIGHT;
     }
