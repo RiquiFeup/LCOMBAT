@@ -33,21 +33,25 @@ void worm_controller_apply_command(Worm *worm, WormCommand command) {
       worm_jump(worm);
       break;
     case WORM_COMMAND_EQUIP_BAZOOKA:
-      if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
-        worm_set_weapon(worm, WEAPON_BAZOOKA);
-        worm_set_state(worm, WORM_WEAPON_PULL);
-        worm_set_vx(worm, 0);
-      } else if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_BAZOOKA) {
-        worm_set_state(worm, WORM_IDLE);
+      if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK || worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) {
+        if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_BAZOOKA) {
+          worm_set_state(worm, WORM_IDLE);
+        } else {
+          worm_set_weapon(worm, WEAPON_BAZOOKA);
+          worm_set_state(worm, WORM_WEAPON_PULL);
+          worm_set_vx(worm, 0);
+        }
       }
       break;
     case WORM_COMMAND_EQUIP_GRENADE:
-      if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
-        worm_set_weapon(worm, WEAPON_GRENADE);
-        worm_set_state(worm, WORM_WEAPON_PULL);
-        worm_set_vx(worm, 0);
-      } else if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_GRENADE) {
-        worm_set_state(worm, WORM_IDLE);
+      if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK || worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) {
+        if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_GRENADE) {
+          worm_set_state(worm, WORM_IDLE);
+        } else {
+          worm_set_weapon(worm, WEAPON_GRENADE);
+          worm_set_state(worm, WORM_WEAPON_PULL);
+          worm_set_vx(worm, 0);
+        }
       }
       break;
     case WORM_COMMAND_NONE:
