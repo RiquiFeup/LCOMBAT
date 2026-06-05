@@ -230,7 +230,7 @@ static GameState state_aim(GameContext *context) {
         } else if (input_is_key_pressed(KEY_RIGHT)) {
             worm_set_state(active_worm, WORM_WALK);
             worm_set_direction(active_worm, WORM_DIR_RIGHT);
-        } else if (input_is_key_pressed(KEY_SPACE)) {
+        } else if (input_is_key_pressed(KEY_UP)) {
             worm_set_state(active_worm, WORM_JUMP);
         } else {
             worm_set_state(active_worm, WORM_IDLE);

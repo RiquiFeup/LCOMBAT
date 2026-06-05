@@ -64,7 +64,7 @@
       worm_controller_apply_command(worm, WORM_COMMAND_NONE);
     }
 
-    if (input_is_key_pressed(KEY_SPACE)) {
+    if (input_is_key_pressed(KEY_UP)) {
       worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
     }
   }
