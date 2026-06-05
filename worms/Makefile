@@ -67,6 +67,8 @@ SRCS = main.c \
        water_controller.c \
        input.c \
        menu.c \
+       pause_menu.c \
+       controls.c \
        ui_panel.c \
        ui_bar.c \
        ui_menu.c \

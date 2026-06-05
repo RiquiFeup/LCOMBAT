@@ -7,7 +7,10 @@
 
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
+#include "cursor_viewer.h"
 #include "../../menu/menu.h"
+#include "../../menu/pause_menu.h"
+#include "../../menu/controls.h"
 #include "../game_viewer.h"
 #include "../game_controller.h"
 #include "../worm/worm_controller.h"
@@ -15,14 +18,18 @@
 #include "../../config.h"
 
 static GameViewer *viewer;
+static int menu_cooldown = 0;
 static int pause_cooldown = 0;
+static int controls_cooldown = 0;
 static double aim_angle = 0.0;
 static int aim_power = 0;
 static bool space_held = false;
 
+static GameState controls_origin = STATE_MENU;
+
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
-static GameState state_settings(GameContext *context);
+static GameState state_controls(GameContext *context);
 static GameState state_game(GameContext *context);
 static GameState state_aim(GameContext *context);
 static GameState state_flight(GameContext *context);
@@ -36,7 +43,7 @@ typedef GameState (*StateFunction)(GameContext *);
 static StateFunction dispatch[STATE_COUNT] = {
     [STATE_SPLASH] = state_splash,
     [STATE_MENU] = state_menu,
-    [STATE_SETTINGS] = state_settings,
+    [STATE_CONTROLS] = state_controls,
     [STATE_GAME] = state_game,
     [STATE_AIM] = state_aim,
     [STATE_FLIGHT] = state_flight,
@@ -47,15 +54,6 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_QUIT] = state_game_over,
 };
 
-static void state_enter(GameContext *context, GameState state) {
-    (void)context;
-    if (state == STATE_PAUSE) pause_cooldown = PAUSE_COOLDOWN_TICKS;
-}
-
-static void state_exit(GameContext *context, GameState state) {
-    (void)context;
-    (void)state;
-}
 
 static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_bit, uint32_t mouse_bit) {
     GameEvent event;
@@ -116,7 +114,6 @@ void state_machine_run(GameContext *context) {
 
     EventQueue *eventQueue = game_context_get_queue(context);
     GameState cur = STATE_SPLASH;
-    state_enter(context, cur);
 
     bool run = true;
     while (run) {
@@ -124,7 +121,7 @@ void state_machine_run(GameContext *context) {
 
         if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
             collect_events(eventQueue, msg.m_notify.interrupts, irq_kbd, irq_mouse);
-            if (input_is_key_pressed(KEY_ESC)) run = false;
+            if (input_is_key_pressed(KEY_Q)) run = false;
 
             if (msg.m_notify.interrupts & irq_timer) {
                 timer_int_handler();
@@ -135,8 +132,9 @@ void state_machine_run(GameContext *context) {
 
                 GameState next = dispatch[cur](context);
                 if (next != cur) {
-                    state_exit(context, cur);
-                    state_enter(context, next);
+                    if (next == STATE_MENU)     menu_cooldown     = PAUSE_COOLDOWN_TICKS;
+                    if (next == STATE_PAUSE)    pause_cooldown    = PAUSE_COOLDOWN_TICKS;
+                    if (next == STATE_CONTROLS) controls_cooldown = PAUSE_COOLDOWN_TICKS;
                 }
                 cur = next;
                 if (cur == STATE_QUIT) run = false;
@@ -158,6 +156,7 @@ static GameState state_splash(GameContext *context) {
 static GameState state_menu(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
     static int nav_cooldown = 0;
+    if (menu_cooldown > 0) menu_cooldown--;
     if (nav_cooldown > 0) nav_cooldown--;
 
     bool lb_click = false;
@@ -170,34 +169,62 @@ static GameState state_menu(GameContext *context) {
         if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
     }
 
-    if (nav_cooldown == 0) {
-        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
-        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+    if (menu_cooldown == 0) {
+        if (nav_cooldown == 0) {
+            if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+            else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+        }
+        confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
+    } else {
+        lb_click = false;
     }
-    confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
 
     MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
     renderer_clear();
     menu_draw();
+    cursor_viewer_draw(game_context_get_cursor(context));
     renderer_flip();
 
     if (action == MENU_ACTION_PLAY) return STATE_GAME;
-    if (action == MENU_ACTION_SETTINGS) return STATE_SETTINGS;
+    if (action == MENU_ACTION_CONTROLS) { controls_origin = STATE_MENU; return STATE_CONTROLS; }
     if (action == MENU_ACTION_EXIT) return STATE_QUIT;
     return STATE_MENU;
 }
 
-static GameState state_settings(GameContext *context) {
+static GameState state_controls(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
+
+    if (controls_cooldown > 0) controls_cooldown--;
+
+    bool lb_click = false;
 
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
+        if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
     }
 
-    if (input_is_key_pressed(KEY_ESC)) return STATE_MENU;
-    return STATE_SETTINGS;
+    if (controls_cooldown > 0) {
+        renderer_clear();
+        controls_draw();
+        cursor_viewer_draw(game_context_get_cursor(context));
+        renderer_flip();
+        return STATE_CONTROLS;
+    }
+
+    if (input_is_key_pressed(KEY_ESC)) return controls_origin;
+
+    bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
+    ControlsAction action = controls_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, confirm);
+
+    renderer_clear();
+    controls_draw();
+    cursor_viewer_draw(game_context_get_cursor(context));
+    renderer_flip();
+
+    if (action == CONTROLS_ACTION_BACK) return controls_origin;
+    return STATE_CONTROLS;
 }
 
 static GameState state_game(GameContext *context) {
@@ -353,20 +380,40 @@ static GameState state_turn_end(GameContext *context) {
 
 static GameState state_pause(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
+    static int nav_cooldown = 0;
 
     if (pause_cooldown > 0) pause_cooldown--;
+    if (nav_cooldown > 0) nav_cooldown--;
+
+    bool lb_click = false;
+    int nav_delta = 0;
+    bool confirm = false;
 
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
+        if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
     }
 
-    if (pause_cooldown == 0 &&
-        (input_is_key_pressed(KEY_ESC) || input_is_key_pressed(KEY_ENTER))) {
-        return STATE_AIM;
+    if (pause_cooldown == 0) {
+        if (input_is_key_pressed(KEY_ESC)) return STATE_AIM;
+        if (nav_cooldown == 0) {
+            if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+            else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+        }
+        confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
     }
 
-    game_viewer_draw(viewer, context);
+    PauseAction action = pause_menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
+
+    game_viewer_draw_scene(viewer, context);
+    pause_menu_draw();
+    cursor_viewer_draw(game_context_get_cursor(context));
+    renderer_flip();
+
+    if (action == PAUSE_ACTION_RESUME) return STATE_AIM;
+    if (action == PAUSE_ACTION_CONTROLS) { controls_origin = STATE_PAUSE; return STATE_CONTROLS; }
+    if (action == PAUSE_ACTION_EXIT_MENU) return STATE_MENU;
     return STATE_PAUSE;
 }
 

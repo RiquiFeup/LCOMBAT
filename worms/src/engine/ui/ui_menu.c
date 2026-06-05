@@ -35,9 +35,9 @@ UiMenu *ui_menu_create(int center_x, int y_start,
     m->title_panel = (UiPanel){
       .x = btn_x, .y = cur_y, .w = btn_w, .h = MENU_TITLE_H,
       .border        = MENU_BTN_BORDER,
-      .border_color  = COLOR_HUD_BORDER,
-      .fill_color    = COLOR_HUD_BG,
-      .fill_selected = COLOR_HUD_BG
+      .border_color  = COLOR_MENU_BTN_BDR,
+      .fill_color    = COLOR_MENU_TITLE_BG,
+      .fill_selected = COLOR_MENU_TITLE_BG
     };
     cur_y += MENU_TITLE_H + btn_gap;
   }
@@ -46,9 +46,9 @@ UiMenu *ui_menu_create(int center_x, int y_start,
     m->buttons[i] = (UiPanel){
       .x = btn_x, .y = cur_y, .w = btn_w, .h = btn_h,
       .border        = MENU_BTN_BORDER,
-      .border_color  = COLOR_WHITE,
-      .fill_color    = COLOR_BLACK,
-      .fill_selected = COLOR_GREY
+      .border_color  = COLOR_MENU_BTN_BDR,
+      .fill_color    = COLOR_MENU_BTN,
+      .fill_selected = COLOR_MENU_BTN_SEL
     };
     m->labels[i] = (labels != NULL) ? labels[i] : NULL;
     cur_y += btn_h + btn_gap;
