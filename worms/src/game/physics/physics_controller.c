@@ -106,17 +106,13 @@ static void update_worm_state(Worm *worm) {
   WormState current = worm_get_state(worm);
   if (current == WORM_WEAPON_PULL || current == WORM_WEAPON_HOLD || current == WORM_WEAPON_RETRACT) return;
 
-  if (!worm_is_grounded(worm)) {
-    if (worm_get_vy(worm) < 0) {
-      worm_set_state(worm, WORM_JUMP);
-    } else {
-      worm_set_state(worm, WORM_FALL);
-    }
-  }
-  else if (worm_get_vx(worm) != 0) {
+  if (!worm_is_grounded(worm) && worm_get_vy(worm) < 0) {
+    worm_set_state(worm, WORM_JUMP);
+  } else if (!worm_is_grounded(worm) && worm_get_vy(worm) > 1.5) {
+    worm_set_state(worm, WORM_FALL);
+  } else if (worm_get_vx(worm) != 0) {
     worm_set_state(worm, WORM_WALK);
-  }
-  else {
+  } else {
     worm_set_state(worm, WORM_IDLE);
   }
 }

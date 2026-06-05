@@ -269,6 +269,7 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
     }
 
     if (game_context_select_worm_at_position(context, cursor_get_x(cursor), cursor_get_y(cursor)) == 0) {
+        if (*active_worm != NULL) worm_set_vx(*active_worm, 0);
         *active_worm = game_context_get_active_worm(context);
         if (*active_worm == NULL || !worm_is_alive(*active_worm)) return STATE_AIM;
         *wormState = worm_get_state(*active_worm);
@@ -334,7 +335,10 @@ static GameState state_aim(GameContext *context) {
 
     handle_active_worm_movement(active_worm, wormState);
 
-    if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
+    if (game_context_ticks_left(context) == 0) {
+        if (active_worm != NULL) worm_set_vx(active_worm, 0);
+        return STATE_TURN_END;
+    }
 
     if (cursor != NULL) {
         cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
