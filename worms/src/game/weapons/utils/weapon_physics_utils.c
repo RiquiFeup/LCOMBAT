@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stddef.h>
 #include "../../../config.h"
+#include "../../../engine/input/input.h"
 
 bool weapon_get_muzzle_spawn(const Worm *worm, uint16_t projectile_size, int32_t *spawn_x, int32_t *spawn_y) {
     if (worm == NULL || spawn_x == NULL || spawn_y == NULL) return false;
@@ -31,6 +32,24 @@ bool weapon_prepare_aimed_shot_from_worm(const Worm *worm, uint16_t projectile_s
                                          double *vx, double *vy) {
     if (!weapon_get_muzzle_spawn(worm, projectile_size, start_x, start_y)) return false;
     return weapon_velocity_from_angle(angle, power, speed, vx, vy);
+}
+
+bool weapon_update_aim_input(double *aim_angle, int *aim_power, bool *space_held) {
+    if (aim_angle == NULL || aim_power == NULL || space_held == NULL) return false;
+
+    if (input_is_key_pressed(KEY_UP)) *aim_angle -= 0.04;
+    if (input_is_key_pressed(KEY_DOWN)) *aim_angle += 0.04;
+
+    bool space_now = input_is_key_pressed(KEY_SPACE);
+    if (space_now && *aim_power < 100) (*aim_power)++;
+
+    if (*space_held && !space_now) {
+        *space_held = false;
+        return true;
+    }
+
+    *space_held = space_now;
+    return false;
 }
 
 void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx,

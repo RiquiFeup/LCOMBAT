@@ -6,9 +6,7 @@
 #include "graphics.h"
 #include "assets/assets.h"
 #include "game/terrain/terrain.h"
-#include "game/terrain/terrain_controller.h"
 #include "game/game.h"
-#include "game/game_viewer.h"
 #include "game/state/state_machine.h"
 
 int main(int argc, char *argv[]) {
@@ -46,13 +44,6 @@ int (proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
-  if (terrain_controller_init() != 0) {
-    terrain_cleanup();
-    assets_cleanup();
-    video_exit();
-    return 1;
-  }
-
   GameContext *context = game_context_create();
   if (context == NULL) {
     terrain_cleanup();
@@ -61,18 +52,8 @@ int (proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
-  GameViewer *game_viewer = game_viewer_create();
-  if (game_viewer == NULL) {
-    game_context_destroy(context);
-    terrain_cleanup();
-    assets_cleanup();
-    video_exit();
-    return 1;
-  }
-
   state_machine_run(context);
 
-  game_viewer_destroy(game_viewer);
   game_context_destroy(context);
 
   terrain_cleanup();

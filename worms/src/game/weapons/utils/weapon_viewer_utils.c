@@ -29,7 +29,9 @@ void weapon_draw_rotated(const Projectile *p, Sprite *const *frames, uint8_t cou
     renderer_draw_sprite(frame, draw_x, draw_y);
 }
 
-void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power, int dir, Sprite *const *frames, uint8_t count) {
+void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power,
+                                int dir, Sprite *const *frames, uint8_t count,
+                                double projectile_speed, uint16_t projectile_size) {
     if (frames == NULL || count == 0) return;
 
     int index = ((int)(aim_angle * count / (2 * M_PI)) + count / 4 + count * 100) % count;
@@ -42,9 +44,9 @@ void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power,
 
     if (aim_power <= 0) return;
 
-    double speed = BAZOOKA_SPEED * aim_power / 100.0;
-    double ptx = tx - MISSILE_SPRITE_SIZE / 2;
-    double pty = ty - MISSILE_SPRITE_SIZE / 2;
+    double speed = projectile_speed * aim_power / 100.0;
+    double ptx = tx - projectile_size / 2;
+    double pty = ty - projectile_size / 2;
     double tvx = cos(aim_angle) * speed;
     double tvy = sin(aim_angle) * speed;
 
@@ -53,8 +55,8 @@ void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power,
         pty += tvy;
         tvy += PROJECTILE_GRAVITY;
 
-        int cx = (int)ptx + MISSILE_SPRITE_SIZE / 2;
-        int cy = (int)pty + MISSILE_SPRITE_SIZE / 2;
+        int cx = (int)ptx + projectile_size / 2;
+        int cy = (int)pty + projectile_size / 2;
 
         if (cx < 0 || cx >= SCREEN_W || cy >= SCREEN_H) break;
         if (cy >= 0 && terrain_collides(cx, cy)) break;

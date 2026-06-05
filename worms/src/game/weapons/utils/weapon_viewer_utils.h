@@ -22,7 +22,11 @@ void weapon_draw_rotated(const Projectile *p, Sprite *const *frames, uint8_t cou
  * @param dir Worm's direction (1 for right, -1 for left).
  * @param frames Array of angle sprite frames.
  * @param count Number of angle frames.
+ * @param projectile_speed Full-power projectile speed.
+ * @param projectile_size Square projectile sprite size.
  */
-void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power, int dir, Sprite *const *frames, uint8_t count);
+void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power,
+                                int dir, Sprite *const *frames, uint8_t count,
+                                double projectile_speed, uint16_t projectile_size);
 
 #endif /* WEAPON_VIEWER_UTILS_H */

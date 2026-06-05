@@ -56,6 +56,16 @@ bool weapon_prepare_aimed_shot_from_worm(const Worm *worm, uint16_t projectile_s
                                          double *vx, double *vy);
 
 /**
+ * @brief Updates shared weapon aim controls.
+ *
+ * @param aim_angle Pointer to the current aim angle.
+ * @param aim_power Pointer to the current aim power percentage.
+ * @param space_held Pointer to the previous space-key state.
+ * @return true when space was released and the weapon should fire.
+ */
+bool weapon_update_aim_input(double *aim_angle, int *aim_power, bool *space_held);
+
+/**
  * @brief Updates a projectile and applies bouncing physics on collision.
  *
  * @param p Pointer to the projectile.

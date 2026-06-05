@@ -56,7 +56,6 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_TURN_END] = state_turn_end,
     [STATE_PAUSE] = state_pause,
     [STATE_GAME_OVER] = state_game_over,
-    [STATE_QUIT] = state_game_over,
 };
 
 
@@ -96,6 +95,8 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
 }
 
 void state_machine_run(GameContext *context) {
+    if (context == NULL) return;
+
     viewer = game_viewer_create();
     if (viewer == NULL) return;
 
@@ -110,7 +111,7 @@ void state_machine_run(GameContext *context) {
         return;
     }
 
-    uint32_t irq_kbd   = BIT(kbd_bit);
+    uint32_t irq_kbd = BIT(kbd_bit);
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
 
@@ -138,8 +139,8 @@ void state_machine_run(GameContext *context) {
 
                 GameState next = dispatch[cur](context);
                 if (next != cur) {
-                    if (next == STATE_MENU)     menu_cooldown     = PAUSE_COOLDOWN_TICKS;
-                    if (next == STATE_PAUSE)    pause_cooldown    = PAUSE_COOLDOWN_TICKS;
+                    if (next == STATE_MENU) menu_cooldown = PAUSE_COOLDOWN_TICKS;
+                    if (next == STATE_PAUSE) pause_cooldown = PAUSE_COOLDOWN_TICKS;
                     if (next == STATE_CONTROLS) controls_cooldown = PAUSE_COOLDOWN_TICKS;
                 }
                 cur = next;
@@ -400,10 +401,11 @@ static GameState state_explosion(GameContext *context) {
 }
 
 static GameState state_turn_end(GameContext *context) {
-    if (!game_context_is_team_alive(context, 0) ||
-        !game_context_is_team_alive(context, 1)) {
-        return STATE_GAME_OVER;
+    int living_teams = 0;
+    for (int team = 0; team < MAX_TEAMS; team++) {
+        if (game_context_is_team_alive(context, team)) living_teams++;
     }
+    if (living_teams <= 1) return STATE_GAME_OVER;
 
     Worm *active = game_context_get_active_worm(context);
     if (active != NULL) {
