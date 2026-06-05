@@ -16,6 +16,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/explosion
 .PATH: ${.CURDIR}/src/game/water
 .PATH: ${.CURDIR}/src/game/weapons/bazooka
+.PATH: ${.CURDIR}/src/game/hud
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
@@ -68,7 +69,8 @@ SRCS = main.c \
        menu.c \
        ui_panel.c \
        ui_bar.c \
-       ui_menu.c
+       ui_menu.c \
+       hud.c
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \
@@ -93,6 +95,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/engine/physics \
           -I${.CURDIR}/src/menu \
           -I${.CURDIR}/src/engine/ui \
+          -I${.CURDIR}/src/game/hud \
           -I${.CURDIR}/src/assets \
           -I${.CURDIR}/src/assets/xpm
 

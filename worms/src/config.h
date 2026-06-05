@@ -148,6 +148,8 @@
 #define HUD_HOTBAR_X           ((SCREEN_W \
     - HUD_HOTBAR_SLOT_COUNT * HUD_HOTBAR_SLOT_W \
     - (HUD_HOTBAR_SLOT_COUNT - 1) * HUD_HOTBAR_GAP) / 2)
+#define HUD_HOTBAR_ICON_W      32
+#define HUD_HOTBAR_ICON_H      32
 
 /* ── Colors (additions) ──────────────────────────────────────────────── */
 #define COLOR_HEALTH_OK   0xFF00CC44
