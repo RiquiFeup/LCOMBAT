@@ -3,6 +3,7 @@ proj
 
 # Object files
 *.o
+*.o-*
 *.d
 .depend
 
