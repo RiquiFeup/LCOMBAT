@@ -10,6 +10,8 @@ struct EventQueue { //ring buffer queue, muito basicamente um array circular
 };
 
 EventQueue *event_queue_create(uint16_t capacity) {
+    if (capacity == 0) return NULL;
+
     EventQueue *q = malloc(sizeof(EventQueue));
     if (q == NULL) return NULL;
 

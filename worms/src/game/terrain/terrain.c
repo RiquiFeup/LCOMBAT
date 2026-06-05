@@ -189,6 +189,7 @@ int terrain_generate_procedural(uint32_t seed) {
 }
 
 void terrain_cleanup(void) {
+    /* Terrain data is stored statically and has no dynamic resources to free. */
 }
 
 bool terrain_collides(int x, int y) {
@@ -199,9 +200,18 @@ bool terrain_collides(int x, int y) {
 bool terrain_collides_hitbox(Hitbox hitbox) {
     if (hitbox.width == 0 || hitbox.height == 0) return false;
 
-    for (uint16_t x = hitbox.x; x < hitbox.x + hitbox.width; x++) {
-        for (uint16_t y = hitbox.y; y < hitbox.y + hitbox.height; y++) {
-            if (terrain_collides(x, y)) return true;
+    uint32_t start_x = hitbox.x;
+    uint32_t start_y = hitbox.y;
+    uint32_t end_x = start_x + hitbox.width;
+    uint32_t end_y = start_y + hitbox.height;
+
+    if (start_x >= TERRAIN_WIDTH || start_y >= TERRAIN_HEIGHT) return false;
+    if (end_x > TERRAIN_WIDTH) end_x = TERRAIN_WIDTH;
+    if (end_y > TERRAIN_HEIGHT) end_y = TERRAIN_HEIGHT;
+
+    for (uint32_t x = start_x; x < end_x; x++) {
+        for (uint32_t y = start_y; y < end_y; y++) {
+            if (s_terrain_map[x][y] == 1) return true;
         }
     }
 

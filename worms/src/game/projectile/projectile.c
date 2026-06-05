@@ -49,6 +49,7 @@ void projectile_update(Projectile *projectile, uint16_t screen_width, uint16_t s
 
   if (projectile->x < 0 ||
       projectile->x >= screen_width ||
+      projectile->y + projectile->height < 0 ||
       projectile->y >= screen_height) {
     projectile->active = false;
   }

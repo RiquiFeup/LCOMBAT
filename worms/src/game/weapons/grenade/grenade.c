@@ -75,7 +75,7 @@ bool grenade_check_collision(const Grenade *grenade, struct GameContext *ctx, in
     if (out_cy) *out_cy = cy;
 
     if (cy >= WATER_LEVEL_Y) return true;
-    if (terrain_collides(cx, cy)) return true;
+    if (terrain_collides_hitbox(hb)) return true;
 
     return false;
 }

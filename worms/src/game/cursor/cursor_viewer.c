@@ -4,10 +4,9 @@
 
 #include "../../assets/assets.h"
 #include "../../engine/graphics/renderer.h"
-#include "../../engine/input/input.h"
 
 void cursor_viewer_draw(const Cursor *cursor) {
   if (cursor == NULL) return;
 
-  renderer_draw_sprite(assets_get_cursor(), input_get_mouse_x(), input_get_mouse_y());
+  renderer_draw_sprite(assets_get_cursor(), cursor_get_x(cursor), cursor_get_y(cursor));
 }

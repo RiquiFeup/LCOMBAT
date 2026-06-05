@@ -223,6 +223,7 @@ uint32_t game_context_ticks_left(const GameContext *context) {
 }
 
 Explosion *game_context_get_explosion(const GameContext *context, int index) {
+  if (context == NULL) return NULL;
   if (index < 0 || index >= MAX_EXPLOSIONS) return NULL;
   return context->explosions[index];
 }
