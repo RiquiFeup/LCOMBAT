@@ -30,14 +30,23 @@
 /* Weapons */
 #define BAZOOKA_DAMAGE           50
 #define BAZOOKA_EXPLOSION_RADIUS 40
-#define BAZOOKA_SPEED            15.0       
+#define BAZOOKA_SPEED            15.0
 #define BAZOOKA_PULL_TICKS       2
 #define BAZOOKA_RETRACT_TICKS    2
 #define BAZOOKA_TEAM_INVULNERABLE_TICKS 4
 #define BAZOOKA_MUZZLE_OFFSET_X  30
 #define BAZOOKA_MUZZLE_OFFSET_Y  (WORM_HITBOX_HEIGHT / 2)
-#define MISSILE_ANGLE_COUNT      32      
+#define MISSILE_ANGLE_COUNT      32
 #define MISSILE_SPRITE_SIZE      60
+
+#define GRENADE_DAMAGE                     50
+#define GRENADE_EXPLOSION_RADIUS           40
+#define GRENADE_SPEED                      15.0
+#define GRENADE_SPRITE_SIZE                60
+#define GRENADE_EXPLOSION_TICKS            180
+#define GRENADE_RESTITUTION                0.6
+#define GRENADE_FRICTION                   0.95
+#define GRENADE_SELF_COLLISION_GRACE_TICKS 10
 
 #define WORM_MOVE_SPEED 0.2
 #define WORM_JUMP_SPEED 7.0
@@ -114,7 +123,7 @@
 
 /* ── Splash ──────────────────────────────────────────────────────────── */
 #define SPLASH_DURATION_TICKS  180   /* 3 s at 60 Hz */
-#define GAME_TITLE_TEXT        "WORMS LCOM EDITION"
+#define GAME_TITLE_TEXT        "LCOMBAT"
 
 /* ── Generic menu layout ─────────────────────────────────────────────── */
 #define MENU_TITLE_H      48
@@ -185,5 +194,12 @@
 #define COLOR_TEAM_BLUE   0xFF0055CC
 #define COLOR_HUD_BG      0xFF222222
 #define COLOR_HUD_BORDER  0xFF888888
+
+#define COLOR_MENU_BTN       0xFF0A1428
+#define COLOR_MENU_BTN_SEL   0xFF1A50A8
+#define COLOR_MENU_BTN_BDR   0xFF89C8E8
+#define COLOR_MENU_TITLE_BG  0xFF0A1428
+#define COLOR_MENU_BACKDROP  0xFF0A1428
+#define MENU_BACKDROP_PAD    14
 
 #endif /* CONFIG_H */

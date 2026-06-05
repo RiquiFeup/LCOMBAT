@@ -10,6 +10,7 @@
 #include "projectile/projectile.h"
 #include "weapons/bazooka/bazooka.h"
 #include "explosion/explosion.h"
+#include "weapons/grenade/grenade.h"
 #include "water/water.h"
 
 #define MAX_EXPLOSIONS 5
@@ -80,6 +81,20 @@ void game_context_set_projectile(GameContext *context, Projectile *projectile);
 
 Bazooka *game_context_get_bazooka(const GameContext *context);
 void game_context_set_bazooka(GameContext *context, Bazooka *bazooka);
+
+/**
+ * @brief Retrieves the active grenade from the game context.
+ * @param context Pointer to the GameContext.
+ * @return Pointer to the Grenade.
+ */
+Grenade *game_context_get_grenade(const GameContext *context);
+
+/**
+ * @brief Sets the active grenade in the game context.
+ * @param context Pointer to the GameContext.
+ * @param grenade Pointer to the Grenade.
+ */
+void game_context_set_grenade(GameContext *context, Grenade *grenade);
 
 uint32_t game_context_ticks_left(const GameContext *context);
 void game_context_tick(GameContext *context);

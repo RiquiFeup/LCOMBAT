@@ -97,3 +97,33 @@ double projectile_get_vy(const Projectile *projectile) {
   if (projectile == NULL) return 0;
   return projectile->vy;
 }
+
+void projectile_set_vx(Projectile *projectile, double vx) {
+  if (projectile == NULL) return;
+  projectile->vx = vx;
+}
+
+void projectile_set_vy(Projectile *projectile, double vy) {
+  if (projectile == NULL) return;
+  projectile->vy = vy;
+}
+
+double projectile_get_precise_x(const Projectile *projectile) {
+  if (projectile == NULL) return 0;
+  return projectile->x;
+}
+
+double projectile_get_precise_y(const Projectile *projectile) {
+  if (projectile == NULL) return 0;
+  return projectile->y;
+}
+
+void projectile_set_x(Projectile *projectile, double x) {
+  if (projectile == NULL) return;
+  projectile->x = x;
+}
+
+void projectile_set_y(Projectile *projectile, double y) {
+  if (projectile == NULL) return;
+  projectile->y = y;
+}

@@ -25,6 +25,7 @@ static uint8_t sc_size = 0;
 #define SC_ESC 0x01
 #define SC_1 0x02
 #define SC_2 0x03
+#define SC_Q 0x10
 #define SC_ENTER 0x1C
 #define SC_SPACE 0x39
 #define SC_UP 0x48
@@ -50,6 +51,7 @@ static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
     }
     switch (sc){
         case SC_ESC: return KEY_ESC;
+        case SC_Q: return KEY_Q;
         case SC_ENTER: return KEY_ENTER;
         case SC_SPACE: return KEY_SPACE;
         case SC_1: return KEY_1;

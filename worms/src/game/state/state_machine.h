@@ -6,7 +6,7 @@
 typedef enum {
     STATE_SPLASH, 
     STATE_MENU,
-    STATE_SETTINGS,
+    STATE_CONTROLS,
     STATE_GAME,
     STATE_AIM,
     STATE_FLIGHT,

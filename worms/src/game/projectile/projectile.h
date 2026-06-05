@@ -65,4 +65,46 @@ double projectile_get_vx(const Projectile *projectile);
  */
 double projectile_get_vy(const Projectile *projectile);
 
+/**
+ * @brief Sets the projectile x velocity.
+ * @param projectile Projectile to modify.
+ * @param vx New x velocity.
+ */
+void projectile_set_vx(Projectile *projectile, double vx);
+
+/**
+ * @brief Sets the projectile y velocity.
+ * @param projectile Projectile to modify.
+ * @param vy New y velocity.
+ */
+void projectile_set_vy(Projectile *projectile, double vy);
+
+/**
+ * @brief Gets the precise x coordinate of the projectile.
+ * @param projectile Projectile to inspect.
+ * @return The x coordinate.
+ */
+double projectile_get_precise_x(const Projectile *projectile);
+
+/**
+ * @brief Gets the precise y coordinate of the projectile.
+ * @param projectile Projectile to inspect.
+ * @return The y coordinate.
+ */
+double projectile_get_precise_y(const Projectile *projectile);
+
+/**
+ * @brief Sets the precise x coordinate of the projectile.
+ * @param projectile Projectile to modify.
+ * @param x The new x coordinate.
+ */
+void projectile_set_x(Projectile *projectile, double x);
+
+/**
+ * @brief Sets the precise y coordinate of the projectile.
+ * @param projectile Projectile to modify.
+ * @param y The new y coordinate.
+ */
+void projectile_set_y(Projectile *projectile, double y);
+
 #endif /* PROJECTILE_H */

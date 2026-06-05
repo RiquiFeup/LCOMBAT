@@ -10,7 +10,7 @@
 typedef enum {
     MENU_ACTION_NONE = 0,
     MENU_ACTION_PLAY,
-    MENU_ACTION_SETTINGS,
+    MENU_ACTION_CONTROLS,
     MENU_ACTION_EXIT,
 } MenuAction;
 
@@ -18,6 +18,7 @@ typedef enum {
  * @brief Draws the main menu based on the current selection state.
  *        Call after renderer_clear(), before renderer_flip().
  */
+void menu_draw_bg(void);
 void menu_draw(void);
 
 /**

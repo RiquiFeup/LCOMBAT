@@ -35,3 +35,9 @@ Session.vim
 # MINIX source
 .minix-src/
 .agent/
+
+# Lab compiled binaries
+lab[0-9]/lab[0-9]
+
+# Experiment compiled binary
+experiment/io_experiment
