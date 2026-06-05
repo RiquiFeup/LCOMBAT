@@ -133,14 +133,16 @@
 #define MENU_BTN_BORDER    2
 
 /* ── Game Over / Win screen ──────────────────────────────────────────── */
-#define GAME_OVER_PANEL_W            350
-#define GAME_OVER_PANEL_H            220
-#define GAME_OVER_PANEL_GAP           20
-#define GAME_OVER_TEAM_NAME_OFFSET_Y  20
-#define GAME_OVER_WIN_LINE1_OFFSET_Y  80
-#define GAME_OVER_WIN_LINE2_OFFSET_Y 110
-#define GAME_OVER_LOSE_MSG_OFFSET_Y   90
-#define GAME_OVER_HINT_OFFSET_Y       20
+#define GAME_OVER_PANEL_W             350
+#define GAME_OVER_PANEL_H             240
+#define GAME_OVER_PANEL_GAP            20
+#define GAME_OVER_HEADER_H             50
+#define GAME_OVER_WIN_LINE1_OFFSET_Y  126
+#define GAME_OVER_WIN_LINE2_OFFSET_Y  150
+#define GAME_OVER_LOSE_MSG_OFFSET_Y   138
+#define GAME_OVER_PROMPT_OFFSET_Y      20
+#define GAME_OVER_PROMPT_PAD_X         20
+#define GAME_OVER_PROMPT_PAD_Y          6
 
 /* ── Controls screen ─────────────────────────────────────────────────── */
 #define CONTROLS_TITLE_X   160

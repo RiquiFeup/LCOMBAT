@@ -450,7 +450,7 @@ static GameState state_game_over(GameContext *context) {
     bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_ESC);
     GameOverAction action = game_over_update(confirm);
 
-    game_viewer_draw_scene(viewer, context);
+    renderer_clear();
     game_over_draw(winner);
     renderer_flip();
 
