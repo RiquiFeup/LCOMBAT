@@ -5,10 +5,13 @@
 #include "../config.h"
 #include "terrain/terrain.h"
 
-static const int worm_spawn_x[MAX_WORMS] = {
+static const int team_spawn_start_x[MAX_TEAMS] = {
   TEAM0_WORM0_START_X,
+  TEAM1_WORM0_START_X
+};
+
+static const int team_spawn_end_x[MAX_TEAMS] = {
   TEAM0_WORM1_START_X,
-  TEAM1_WORM0_START_X,
   TEAM1_WORM1_START_X
 };
 
@@ -78,10 +81,24 @@ static int find_spawn_y(int x) {
   return WORM_START_Y;
 }
 
+static int spawn_x_for_worm_index(int index) {
+  int team = game_context_get_worm_team(index);
+  int team_worm = index % WORMS_PER_TEAM;
+
+  if (team < 0 || team >= MAX_TEAMS) return SCREEN_W / 2;
+  if (WORMS_PER_TEAM <= 1) {
+    return (team_spawn_start_x[team] + team_spawn_end_x[team]) / 2;
+  }
+
+  int start = team_spawn_start_x[team];
+  int end = team_spawn_end_x[team];
+  return start + ((end - start) * team_worm) / (WORMS_PER_TEAM - 1);
+}
+
 static Worm *create_worm_at_index(int index) {
   if (index < 0 || index >= MAX_WORMS) return NULL;
 
-  int x = worm_spawn_x[index];
+  int x = spawn_x_for_worm_index(index);
   return worm_create(x, find_spawn_y(x));
 }
 

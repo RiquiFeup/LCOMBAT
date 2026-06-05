@@ -1,5 +1,8 @@
 #include "hud.h"
 
+#include <stdbool.h>
+#include <stddef.h>
+
 #include "../../engine/graphics/renderer.h"
 #include "../../engine/graphics/font.h"
 #include "../../engine/ui/ui_bar.h"
@@ -8,10 +11,7 @@
 
 #define WORM_MAX_HP  WORM_INITIAL_HEALTH
 #define TEAM_MAX_HP  (WORMS_PER_TEAM * WORM_INITIAL_HEALTH)
-
-static const char *const s_worm_names[MAX_WORMS] = {
-  "RED 1", "RED 2", "BLU 1", "BLU 2"
-};
+#define HUD_WORM_NAME_MAX_LEN 16
 
 static const char *const s_team_names[MAX_TEAMS] = {
   "RED", "BLU"
@@ -29,6 +29,9 @@ static const WeaponType s_hotbar_weapons[HUD_HOTBAR_SLOT_COUNT] = {
   WEAPON_BAZOOKA, WEAPON_GRENADE
 };
 
+static char s_worm_names[MAX_WORMS][HUD_WORM_NAME_MAX_LEN];
+static bool s_worm_names_ready = false;
+
 static void uint_to_str(uint32_t v, char *buf) {
   if (v == 0) { buf[0] = '0'; buf[1] = '\0'; return; }
   char tmp[12];
@@ -36,6 +39,41 @@ static void uint_to_str(uint32_t v, char *buf) {
   while (v > 0) { tmp[len++] = (char)('0' + v % 10); v /= 10; }
   for (int i = 0; i < len; i++) buf[i] = tmp[len - 1 - i];
   buf[len] = '\0';
+}
+
+static void append_str(char *dst, size_t dst_size, const char *src) {
+  size_t i = 0;
+
+  if (dst == NULL || dst_size == 0 || src == NULL) return;
+
+  while (i < dst_size && dst[i] != '\0') i++;
+  if (i >= dst_size) return;
+
+  while (*src != '\0' && i + 1 < dst_size) {
+    dst[i++] = *src++;
+  }
+  dst[i] = '\0';
+}
+
+static void init_worm_names(void) {
+  if (s_worm_names_ready) return;
+
+  for (int wi = 0; wi < MAX_WORMS; wi++) {
+    int team = wi / WORMS_PER_TEAM;
+    int worm_number = (wi % WORMS_PER_TEAM) + 1;
+    char number[12];
+    const char *team_name = s_team_names[team];
+
+    if (team_name == NULL) team_name = "TEAM";
+    uint_to_str((uint32_t)worm_number, number);
+
+    s_worm_names[wi][0] = '\0';
+    append_str(s_worm_names[wi], HUD_WORM_NAME_MAX_LEN, team_name);
+    append_str(s_worm_names[wi], HUD_WORM_NAME_MAX_LEN, " ");
+    append_str(s_worm_names[wi], HUD_WORM_NAME_MAX_LEN, number);
+  }
+
+  s_worm_names_ready = true;
 }
 
 static void draw_timer(const Font *f, uint32_t ticks_left) {
@@ -138,6 +176,7 @@ void hud_draw(const GameContext *ctx) {
   const Font *f = assets_get_font();
   if (f == NULL) return;
 
+  init_worm_names();
   draw_timer(f, game_context_ticks_left(ctx));
   draw_team_bars(f, ctx);
   draw_worm_overlays(f, ctx);

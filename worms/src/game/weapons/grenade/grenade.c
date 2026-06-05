@@ -65,7 +65,7 @@ bool grenade_check_collision(const Grenade *grenade, struct GameContext *ctx, in
     Projectile *p = grenade->projectile;
     if (p == NULL) return false;
 
-    (void)ctx;   /* worm collision disabled; ctx kept for WeaponCollisionFunc signature */
+    (void)ctx;
 
     Hitbox hb = projectile_get_hitbox(p);
     int cx = hb.x + hb.width / 2;

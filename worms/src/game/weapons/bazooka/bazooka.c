@@ -1,7 +1,8 @@
 #include "bazooka.h"
 #include <stdlib.h>
 #include "../../../config.h"
-
+#include "../../game.h"
+#include "../../terrain/terrain.h"
 struct Bazooka {
     Projectile *projectile;
     uint32_t ticks;
@@ -47,9 +48,6 @@ void bazooka_deactivate(Bazooka *bazooka) {
     if (bazooka == NULL) return;
     projectile_deactivate(bazooka->projectile);
 }
-
-#include "../../game.h"
-#include "../../terrain/terrain.h"
 
 bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, int *out_cx, int *out_cy) {
     if (bazooka == NULL || ctx == NULL) return false;
