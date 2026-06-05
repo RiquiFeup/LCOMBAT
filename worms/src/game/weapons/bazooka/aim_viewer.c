@@ -20,7 +20,7 @@ void aim_viewer_draw(const Worm *worm, double aim_angle, int aim_power) {
   int index = ((int)(aim_angle * count / (2 * M_PI)) + count / 4 + count * 100) % count;
 
   const Sprite *frame = frames[index];
-  
+
   int dir = (worm_get_direction(worm) == WORM_DIR_RIGHT) ? 1 : -1;
   int tx = wx + dir * 30;
   int ty = wy + WORM_HITBOX_HEIGHT / 2;
@@ -33,7 +33,7 @@ void aim_viewer_draw(const Worm *worm, double aim_angle, int aim_power) {
   double tvx = cos(aim_angle) * speed;
   double tvy = sin(aim_angle) * speed;
 
-  for (int step = 0; step < 240; step++) {
+  for (int step = 0; step < 40; step++) {
     ptx += tvx;
     pty += tvy;
     tvy += PROJECTILE_GRAVITY;
