@@ -3,17 +3,21 @@
 #include <stdlib.h>
 
 #include "../config.h"
+#include "terrain/terrain.h"
 
-#define WORM0_START_X 150
-#define WORM0_START_Y 400
-#define WORM1_START_X 580
-#define WORM1_START_Y 400
+static const int worm_spawn_x[MAX_WORMS] = {
+  TEAM0_WORM0_START_X,
+  TEAM0_WORM1_START_X,
+  TEAM1_WORM0_START_X,
+  TEAM1_WORM1_START_X
+};
 
 struct GameContext {
   EventQueue *queue;
   Cursor *cursor;
   Worm *worms[MAX_WORMS];
-  int current_player;
+  int current_team;
+  int selected_worm[MAX_TEAMS];
   Projectile *projectile;
   Bazooka    *bazooka;
   Explosion  *explosions[MAX_EXPLOSIONS];
@@ -21,18 +25,63 @@ struct GameContext {
   uint32_t    turn_ticks;
 };
 
-static void init_worms(GameContext *context) {
-  context->worms[0] = worm_create(WORM0_START_X, WORM0_START_Y);
-  context->worms[1] = worm_create(WORM1_START_X, WORM1_START_Y);
-  context->current_player = 0;
+static int first_living_worm_on_team(const GameContext *context, int team) {
+  if (context == NULL || team < 0 || team >= MAX_TEAMS) return -1;
+
+  int start = team * WORMS_PER_TEAM;
+  for (int i = 0; i < WORMS_PER_TEAM; i++) {
+    int worm_index = start + i;
+    if (worm_is_alive(context->worms[worm_index])) return worm_index;
+  }
+
+  return -1;
 }
 
-static void init_objects(GameContext *context) {
-  context->projectile     = NULL;
-  context->bazooka        = NULL;
-  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
-    context->explosions[i] = NULL;
+static bool is_valid_team_worm(int team, int worm_index) {
+  if (team < 0 || team >= MAX_TEAMS) return false;
+  if (worm_index < 0 || worm_index >= MAX_WORMS) return false;
+  return game_context_get_worm_team(worm_index) == team;
+}
+
+static void ensure_selected_worm_is_alive(GameContext *context, int team) {
+  if (context == NULL || team < 0 || team >= MAX_TEAMS) return;
+
+  int selected = context->selected_worm[team];
+  if (is_valid_team_worm(team, selected) && worm_is_alive(context->worms[selected])) return;
+
+  context->selected_worm[team] = first_living_worm_on_team(context, team);
+}
+
+static int find_spawn_y(int x) {
+  Hitbox hitbox;
+
+  for (int y = 0; y + WORM_HITBOX_HEIGHT + 1 < SCREEN_H; y++) {
+    hitbox = hitbox_create((uint16_t) x,
+                           (uint16_t) y,
+                           WORM_HITBOX_WIDTH,
+                           WORM_HITBOX_HEIGHT);
+    if (terrain_collides_hitbox(hitbox)) continue;
+
+    hitbox_set_position(&hitbox, (uint16_t) x, (uint16_t) (y + 1));
+    if (terrain_collides_hitbox(hitbox)) return y;
   }
+
+  for (int y = 0; y + WORM_HITBOX_HEIGHT < SCREEN_H; y++) {
+    hitbox = hitbox_create((uint16_t) x,
+                           (uint16_t) y,
+                           WORM_HITBOX_WIDTH,
+                           WORM_HITBOX_HEIGHT);
+    if (!terrain_collides_hitbox(hitbox)) return y;
+  }
+
+  return WORM_START_Y;
+}
+
+static Worm *create_worm_at_index(int index) {
+  if (index < 0 || index >= MAX_WORMS) return NULL;
+
+  int x = worm_spawn_x[index];
+  return worm_create(x, find_spawn_y(x));
 }
 
 GameContext *game_context_create(void) {
@@ -41,15 +90,31 @@ GameContext *game_context_create(void) {
 
   context->queue = event_queue_create(EVENT_QUEUE_CAPACITY);
   context->cursor = cursor_create();
-  init_worms(context);
-  init_objects(context);
+  for (int i = 0; i < MAX_WORMS; i++) {
+    context->worms[i] = create_worm_at_index(i);
+  }
+  context->current_team = 0;
+  for (int i = 0; i < MAX_TEAMS; i++) {
+    context->selected_worm[i] = i * WORMS_PER_TEAM;
+  }
+  context->projectile     = NULL;
+  context->bazooka        = NULL;
+  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+    context->explosions[i] = NULL;
+  }
   context->water = water_create(WATER_LEVEL_Y);
   context->turn_ticks = TURN_DURATION_TICKS;
 
-  if (context->queue == NULL || context->cursor == NULL ||
-      context->worms[0] == NULL || context->worms[1] == NULL) {
+  if (context->queue == NULL || context->cursor == NULL || context->water == NULL) {
     game_context_destroy(context);
     return NULL;
+  }
+
+  for (int i = 0; i < MAX_WORMS; i++) {
+    if (context->worms[i] == NULL) {
+      game_context_destroy(context);
+      return NULL;
+    }
   }
 
   return context;
@@ -59,8 +124,9 @@ void game_context_destroy(GameContext *context) {
   if (context == NULL) return;
   event_queue_destroy(context->queue);
   cursor_destroy(context->cursor);
-  worm_destroy(context->worms[0]);
-  worm_destroy(context->worms[1]);
+  for (int i = 0; i < MAX_WORMS; i++) {
+    worm_destroy(context->worms[i]);
+  }
   projectile_destroy(context->projectile);
   bazooka_destroy(context->bazooka);
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
@@ -86,9 +152,61 @@ Worm *game_context_get_worm(const GameContext *context, int index){
   return context->worms[index];
 }
 
-int game_context_get_current_player(const GameContext *context){
+int game_context_get_current_team(const GameContext *context) {
   if (context == NULL) return 0;
-  return context->current_player;
+  return context->current_team;
+}
+
+int game_context_get_active_worm_index(const GameContext *context) {
+  if (context == NULL) return 0;
+
+  int team = context->current_team;
+  if (team < 0 || team >= MAX_TEAMS) return 0;
+
+  int selected = context->selected_worm[team];
+  if (!is_valid_team_worm(team, selected) || !worm_is_alive(context->worms[selected])) {
+    return first_living_worm_on_team(context, team);
+  }
+  return selected;
+}
+
+Worm *game_context_get_active_worm(const GameContext *context) {
+  if (context == NULL) return NULL;
+  return game_context_get_worm(context, game_context_get_active_worm_index(context));
+}
+
+int game_context_get_worm_team(int worm_index) {
+  if (worm_index < 0 || worm_index >= MAX_WORMS) return -1;
+  return worm_index / WORMS_PER_TEAM;
+}
+
+bool game_context_is_team_alive(const GameContext *context, int team) {
+  return first_living_worm_on_team(context, team) >= 0;
+}
+
+int game_context_select_worm(GameContext *context, int worm_index) {
+  if (context == NULL) return 1;
+  if (!is_valid_team_worm(context->current_team, worm_index)) return 1;
+  if (!worm_is_alive(context->worms[worm_index])) return 1;
+
+  context->selected_worm[context->current_team] = worm_index;
+  return 0;
+}
+
+int game_context_select_worm_at_position(GameContext *context, int16_t x, int16_t y) {
+  if (context == NULL || x < 0 || y < 0) return 1;
+
+  for (int i = 0; i < MAX_WORMS; i++) {
+    Worm *worm = game_context_get_worm(context, i);
+    if (game_context_get_worm_team(i) != context->current_team || !worm_is_alive(worm)) continue;
+
+    Hitbox hitbox = worm_get_hitbox(worm);
+    if (hitbox_contains_point(&hitbox, (uint16_t) x, (uint16_t) y)) {
+      return game_context_select_worm(context, i);
+    }
+  }
+
+  return 1;
 }
 
 Projectile *game_context_get_projectile(const GameContext *context){
@@ -161,8 +279,14 @@ void game_context_reset_turn(GameContext *context) {
   context->turn_ticks = TURN_DURATION_TICKS;
 }
 
-void game_context_next_player(GameContext *context) {
+void game_context_next_team_turn(GameContext *context) {
   if (context == NULL) return;
-  context->current_player = (context->current_player + 1) % MAX_WORMS;
+
+  for (int i = 0; i < MAX_TEAMS; i++) {
+    context->current_team = (context->current_team + 1) % MAX_TEAMS;
+    if (game_context_is_team_alive(context, context->current_team)) break;
+  }
+
+  ensure_selected_worm_is_alive(context, context->current_team);
   game_context_reset_turn(context);
 }

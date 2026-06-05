@@ -1,23 +1,23 @@
-  #include "worm_controller.h"
-  #include "../../engine/input/input.h"
-  #include "../../config.h"
+#include "worm_controller.h"
+#include "../../engine/input/input.h"
+#include "../../config.h"
 
-  WormCommand worm_controller_command_from_key(InputKey key) {
-    switch (key) {
-      case KEY_LEFT:
-        return WORM_COMMAND_MOVE_LEFT;
-      case KEY_RIGHT:
-        return WORM_COMMAND_MOVE_RIGHT;
-      case KEY_SPACE:
-        return WORM_COMMAND_JUMP;
-      case KEY_1:
-        return WORM_COMMAND_EQUIP_BAZOOKA;
-      case KEY_2:
-        return WORM_COMMAND_EQUIP_GRENADE;
-      default:
-        return WORM_COMMAND_NONE;
-    }
+WormCommand worm_controller_command_from_key(InputKey key) {
+  switch (key) {
+    case KEY_LEFT:
+      return WORM_COMMAND_MOVE_LEFT;
+    case KEY_RIGHT:
+      return WORM_COMMAND_MOVE_RIGHT;
+    case KEY_SPACE:
+      return WORM_COMMAND_JUMP;
+    case KEY_1:
+      return WORM_COMMAND_EQUIP_BAZOOKA;
+    case KEY_2:
+      return WORM_COMMAND_EQUIP_GRENADE;
+    default:
+      return WORM_COMMAND_NONE;
   }
+}
 
 void worm_controller_apply_command(Worm *worm, WormCommand command) {
   switch (command) {
@@ -71,4 +71,3 @@ void worm_controller_apply_keys(Worm *worm) {
     worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
   }
 }
-  

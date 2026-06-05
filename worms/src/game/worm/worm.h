@@ -77,14 +77,28 @@ int32_t worm_get_y(const Worm *worm);
  * @param worm Worm to inspect. NULL returns 0.
  * @return Horizontal velocity in pixels per tick.
  */
-int32_t worm_get_vx(const Worm *worm);
+double worm_get_vx(const Worm *worm);
 
 /**
  * @brief Gets the vertical velocity.
  * @param worm Worm to inspect. NULL returns 0.
  * @return Vertical velocity in pixels per tick.
  */
-int32_t worm_get_vy(const Worm *worm);
+double worm_get_vy(const Worm *worm);
+
+/**
+ * @brief Gets the precise horizontal position.
+ * @param worm Worm to inspect. NULL returns 0.
+ * @return Position in pixels.
+ */
+double worm_get_precise_x(const Worm *worm);
+
+/**
+ * @brief Gets the precise vertical position.
+ * @param worm Worm to inspect. NULL returns 0.
+ * @return Position in pixels.
+ */
+double worm_get_precise_y(const Worm *worm);
 
 /**
  * @brief Gets current health.
@@ -140,21 +154,21 @@ void worm_set_direction(Worm *worm, WormDirection dir);
  * @param x New horizontal position.
  * @param y New vertical position.
  */
-void worm_set_position(Worm *worm, int32_t x, int32_t y);
+void worm_set_position(Worm *worm, double x, double y);
 
 /**
  * @brief Sets the horizontal velocity.
  * @param worm Worm to update. NULL is accepted.
  * @param vx New horizontal velocity.
  */
-void worm_set_vx(Worm *worm, int32_t vx);
+void worm_set_vx(Worm *worm, double vx);
 
 /**
  * @brief Sets the vertical velocity.
  * @param worm Worm to update. NULL is accepted.
  * @param vy New vertical velocity.
  */
-void worm_set_vy(Worm *worm, int32_t vy);
+void worm_set_vy(Worm *worm, double vy);
 
 /**
  * @brief Sets whether the worm is grounded.
@@ -168,7 +182,7 @@ void worm_set_grounded(Worm *worm, bool grounded);
  * @param worm Worm to move. NULL or dead worms are ignored.
  * @param dx   Horizontal displacement (positive = right).
  */
-void worm_move(Worm *worm, int32_t dx);
+void worm_move(Worm *worm, double dx);
 
 /**
  * @brief Starts upward jump velocity for a living worm.
