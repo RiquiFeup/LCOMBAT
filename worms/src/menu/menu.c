@@ -1,6 +1,8 @@
 #include "menu.h"
 
 #include "../engine/graphics/renderer.h"
+#include "../engine/graphics/font.h"
+#include "../assets/assets.h"
 #include "../config.h"
 
 #define MENU_BTN_W        220
@@ -17,6 +19,7 @@
 #define MENU_TITLE_W      300
 #define MENU_TITLE_H       80
 #define MENU_TITLE_BORDER   4
+#define MENU_TITLE_TEXT   "WORMS LCOM EDITION"
 
 typedef enum {
     BTN_PLAY = 0,
@@ -41,6 +44,12 @@ static const MenuAction s_actions[BTN_COUNT] = {
     [BTN_EXIT]     = MENU_ACTION_EXIT,
 };
 
+static const char *const s_labels[BTN_COUNT] = {
+    [BTN_PLAY]     = "PLAY",
+    [BTN_SETTINGS] = "SETTINGS",
+    [BTN_EXIT]     = "EXIT",
+};
+
 static int s_selected = BTN_PLAY;
 
 // Returns true if (px, py) lies within b's bounding box.
@@ -49,8 +58,8 @@ static bool button_contains(const Button *b, int16_t px, int16_t py) {
         && (int)py >= (int)b->y && (int)py < (int)b->y + (int)b->h;
 }
 
-// Draws a bordered button; highlighted (grey fill) when selected, black otherwise.
-static void button_draw(const Button *b, bool selected) {
+// Draws a bordered button with a centred label; highlighted when selected.
+static void button_draw(const Button *b, bool selected, const char *label) {
     uint32_t fill = selected ? COLOR_GREY : COLOR_BLACK;
     renderer_draw_rect(b->x, b->y, b->w, b->h, COLOR_WHITE);
     renderer_draw_rect(
@@ -59,6 +68,13 @@ static void button_draw(const Button *b, bool selected) {
         (uint16_t)(b->w - 2 * MENU_BTN_BORDER),
         (uint16_t)(b->h - 2 * MENU_BTN_BORDER),
         fill);
+    const Font *f = assets_get_font();
+    if (f != NULL && label != NULL) {
+        int text_w = font_measure_string(f, label);
+        int text_x = (int)b->x + ((int)b->w - text_w) / 2;
+        int text_y = (int)b->y + ((int)b->h - FONT_GLYPH_HEIGHT) / 2;
+        font_draw_string(f, label, text_x, text_y);
+    }
 }
 
 void menu_draw(void) {
@@ -69,9 +85,16 @@ void menu_draw(void) {
         (uint16_t)(MENU_TITLE_W - 2 * MENU_TITLE_BORDER),
         (uint16_t)(MENU_TITLE_H - 2 * MENU_TITLE_BORDER),
         COLOR_BLACK);
+    const Font *f = assets_get_font();
+    if (f != NULL) {
+        int text_w = font_measure_string(f, MENU_TITLE_TEXT);
+        int text_x = MENU_TITLE_X + (MENU_TITLE_W - text_w) / 2;
+        int text_y = MENU_TITLE_Y + (MENU_TITLE_H - FONT_GLYPH_HEIGHT) / 2;
+        font_draw_string(f, MENU_TITLE_TEXT, text_x, text_y);
+    }
 
     for (int i = 0; i < BTN_COUNT; i++) {
-        button_draw(&s_buttons[i], s_selected == i);
+        button_draw(&s_buttons[i], s_selected == i, s_labels[i]);
     }
 }
 
