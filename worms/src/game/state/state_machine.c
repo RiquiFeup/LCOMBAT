@@ -12,6 +12,7 @@
 #include "../game_controller.h"
 #include "../worm/worm_controller.h"
 #include "../weapons/bazooka/bazooka_controller.h"
+#include "../weapons/grenade/grenade_controller.h"
 #include "../../config.h"
 
 static GameViewer *viewer;
@@ -210,9 +211,15 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
     if (!cursor_consume_left_click(cursor)) return STATE_AIM;
 
     if (*wormState == WORM_WEAPON_PULL) {
-        bazooka_controller_fire(context,
-            worm_get_x(*active_worm), worm_get_y(*active_worm),
-            cursor_get_x(cursor), cursor_get_y(cursor));
+        if (worm_get_weapon(*active_worm) == WEAPON_GRENADE) {
+            grenade_controller_fire(context,
+                worm_get_x(*active_worm), worm_get_y(*active_worm),
+                cursor_get_x(cursor), cursor_get_y(cursor));
+        } else {
+            bazooka_controller_fire(context,
+                worm_get_x(*active_worm), worm_get_y(*active_worm),
+                cursor_get_x(cursor), cursor_get_y(cursor));
+        }
         worm_set_state(*active_worm, WORM_IDLE);
         return STATE_FLIGHT;
     }
@@ -286,8 +293,13 @@ static GameState state_aim(GameContext *context) {
     handle_weapon_keys(active_worm, &wormState);
 
     if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) {
-        if (bazooka_controller_handle_aim(context, active_worm, &aim_angle, &aim_power, &space_held))
-            return STATE_FLIGHT;
+        if (worm_get_weapon(active_worm) == WEAPON_GRENADE) {
+            if (grenade_controller_handle_aim(context, active_worm, &aim_angle, &aim_power, &space_held))
+                return STATE_FLIGHT;
+        } else {
+            if (bazooka_controller_handle_aim(context, active_worm, &aim_angle, &aim_power, &space_held))
+                return STATE_FLIGHT;
+        }
     }
 
     handle_active_worm_movement(active_worm, wormState);
@@ -311,7 +323,12 @@ static GameState state_flight(GameContext *context) {
     }
 
     Bazooka *bazooka = game_context_get_bazooka(context);
-    if (bazooka == NULL || !bazooka_is_active(bazooka)) return STATE_EXPLOSION;
+    Grenade *grenade = game_context_get_grenade(context);
+    bool any_active = false;
+    if (bazooka != NULL && bazooka_is_active(bazooka)) any_active = true;
+    if (grenade != NULL && grenade_is_active(grenade)) any_active = true;
+    
+    if (!any_active) return STATE_EXPLOSION;
 
     Cursor *cursor = game_context_get_cursor(context);
     if (cursor != NULL) {

@@ -12,7 +12,8 @@
 #include "explosion/explosion_viewer.h"
 #include "water/water_viewer.h"
 #include "weapons/bazooka/bazooka_viewer.h"
-#include "weapons/bazooka/aim_viewer.h"
+#include "weapons/aim_viewer.h"
+#include "weapons/grenade/grenade_viewer.h"
 
 struct GameViewer {
   WormViewer *worm_viewers[MAX_WORMS];
@@ -72,6 +73,11 @@ static void draw_scene(GameViewer *gv, const GameContext *context) {
   Bazooka *active_bazooka = game_context_get_bazooka(context);
   if (active_bazooka != NULL) {
     bazooka_viewer_draw(active_bazooka);
+  }
+
+  Grenade *active_grenade = game_context_get_grenade(context);
+  if (active_grenade != NULL) {
+    grenade_viewer_draw(active_grenade);
   }
 
   cursor_viewer_draw(game_context_get_cursor(context));

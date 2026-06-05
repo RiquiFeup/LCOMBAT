@@ -20,6 +20,7 @@ struct GameContext {
   int selected_worm[MAX_TEAMS];
   Projectile *projectile;
   Bazooka    *bazooka;
+  Grenade    *grenade;
   Explosion  *explosions[MAX_EXPLOSIONS];
   Water      *water;
   uint32_t    turn_ticks;
@@ -99,6 +100,7 @@ GameContext *game_context_create(void) {
   }
   context->projectile     = NULL;
   context->bazooka        = NULL;
+  context->grenade        = NULL;
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     context->explosions[i] = NULL;
   }
@@ -129,6 +131,7 @@ void game_context_destroy(GameContext *context) {
   }
   projectile_destroy(context->projectile);
   bazooka_destroy(context->bazooka);
+  grenade_destroy(context->grenade);
   for (int i = 0; i < MAX_EXPLOSIONS; i++) {
     explosion_destroy(context->explosions[i]);
   }
@@ -266,6 +269,20 @@ void game_context_set_bazooka(GameContext *context, Bazooka *bazooka) {
   }
   bazooka_destroy(context->bazooka);
   context->bazooka = bazooka;
+}
+
+Grenade *game_context_get_grenade(const GameContext *context) {
+  if (context == NULL) return NULL;
+  return context->grenade;
+}
+
+void game_context_set_grenade(GameContext *context, Grenade *grenade) {
+  if (context == NULL) {
+    grenade_destroy(grenade);
+    return;
+  }
+  grenade_destroy(context->grenade);
+  context->grenade = grenade;
 }
 
 void game_context_tick(GameContext *context) {

@@ -16,6 +16,8 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/explosion
 .PATH: ${.CURDIR}/src/game/water
 .PATH: ${.CURDIR}/src/game/weapons/bazooka
+.PATH: ${.CURDIR}/src/game/weapons/grenade
+.PATH: ${.CURDIR}/src/game/weapons
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
 .PATH: ${.CURDIR}/src/engine/input
@@ -39,6 +41,10 @@ SRCS = main.c \
        bazooka.c \
        bazooka_viewer.c \
        bazooka_controller.c \
+       grenade.c \
+       grenade_viewer.c \
+       grenade_controller.c \
+       weapon_viewer_utils.c \
        aim_viewer.c \
        worm.c \
        worm_viewer.c \
@@ -82,7 +88,9 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game/terrain \
           -I${.CURDIR}/src/game/explosion \
           -I${.CURDIR}/src/game/water \
+          -I${.CURDIR}/src/game/weapons \
           -I${.CURDIR}/src/game/weapons/bazooka \
+          -I${.CURDIR}/src/game/weapons/grenade \
           -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \

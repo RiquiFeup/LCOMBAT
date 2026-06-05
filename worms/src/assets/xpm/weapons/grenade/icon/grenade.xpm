@@ -22,7 +22,7 @@ static const char *grenade[] = {
 ",  c #F87C7C",
 "<  c #FC0000",
 "1  c #F4221A",
-"2  c #010101",
+"2  c None",
 "3  c #140F08",
 "4  c #3E3030",
 "5  c #5C4240",
