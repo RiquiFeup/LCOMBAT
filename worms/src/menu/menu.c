@@ -1,6 +1,7 @@
 #include "menu.h"
 
 #include "../engine/ui/ui_menu.h"
+#include "../engine/graphics/renderer.h"
 #include "../assets/assets.h"
 #include "../config.h"
 
@@ -17,9 +18,26 @@ static UiMenu *get_menu(void) {
     return menu;
 }
 
+void menu_draw_bg(void) {
+    renderer_draw_rect(0, 0, SCREEN_W, SCREEN_H, 0xFF0A1428);
+}
+
 void menu_draw(void) {
     UiMenu *m = get_menu();
     if (m == NULL) return;
+
+    menu_draw_bg();
+
+    int menu_h = MENU_TITLE_H + MENU_BTN_GAP + 3 * MENU_BTN_H + 2 * MENU_BTN_GAP;
+    int y = (SCREEN_H - MENU_TITLE_H - 3 * (MENU_BTN_H + MENU_BTN_GAP) - MENU_BTN_GAP) / 2;
+    int bx = SCREEN_W / 2 - MENU_BTN_W / 2 - MENU_BACKDROP_PAD;
+    int by = y - MENU_BACKDROP_PAD;
+    int bw = MENU_BTN_W + 2 * MENU_BACKDROP_PAD;
+    int bh = menu_h + 2 * MENU_BACKDROP_PAD;
+
+    renderer_draw_rect(bx - 2, by - 2, bw + 4, bh + 4, COLOR_MENU_BTN_BDR);
+    renderer_draw_rect(bx, by, bw, bh, COLOR_MENU_BACKDROP);
+
     ui_menu_draw(m, assets_get_font());
 }
 

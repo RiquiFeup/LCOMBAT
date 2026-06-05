@@ -87,7 +87,7 @@
 
 /* ── Splash ──────────────────────────────────────────────────────────── */
 #define SPLASH_DURATION_TICKS  180   /* 3 s at 60 Hz */
-#define GAME_TITLE_TEXT        "WORMS LCOM EDITION"
+#define GAME_TITLE_TEXT        "LCOMBAT"
 
 /* ── Generic menu layout ─────────────────────────────────────────────── */
 #define MENU_TITLE_H      48
@@ -156,5 +156,12 @@
 #define COLOR_TEAM_BLUE   0xFF0055CC
 #define COLOR_HUD_BG      0xFF222222
 #define COLOR_HUD_BORDER  0xFF888888
+
+#define COLOR_MENU_BTN       0xFF0A1428
+#define COLOR_MENU_BTN_SEL   0xFF1A50A8
+#define COLOR_MENU_BTN_BDR   0xFF89C8E8
+#define COLOR_MENU_TITLE_BG  0xFF0A1428
+#define COLOR_MENU_BACKDROP  0xFF0A1428
+#define MENU_BACKDROP_PAD    14
 
 #endif /* CONFIG_H */

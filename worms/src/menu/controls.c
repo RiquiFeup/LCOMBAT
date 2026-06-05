@@ -1,4 +1,5 @@
 #include "controls.h"
+#include "menu.h"
 
 #include "../engine/ui/ui_menu.h"
 #include "../engine/graphics/renderer.h"
@@ -27,11 +28,13 @@ static UiMenu *get_back(void) {
 void controls_draw(void) {
     const Font *f = assets_get_font();
 
+    menu_draw_bg();
+
     renderer_draw_rect(CONTROLS_TITLE_X, CONTROLS_TITLE_Y,
-                       CONTROLS_TITLE_W, CONTROLS_TITLE_H, COLOR_WHITE);
+                       CONTROLS_TITLE_W, CONTROLS_TITLE_H, COLOR_MENU_BTN_BDR);
     renderer_draw_rect(CONTROLS_TITLE_X + MENU_BTN_BORDER, CONTROLS_TITLE_Y + MENU_BTN_BORDER,
                        CONTROLS_TITLE_W - 2 * MENU_BTN_BORDER, CONTROLS_TITLE_H - 2 * MENU_BTN_BORDER,
-                       COLOR_BLACK);
+                       COLOR_MENU_TITLE_BG);
     if (f != NULL) {
         int tw = font_measure_string(f, "CONTROLS");
         int tx = CONTROLS_TITLE_X + (CONTROLS_TITLE_W - tw) / 2;
