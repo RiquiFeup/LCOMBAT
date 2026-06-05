@@ -26,6 +26,15 @@ void bazooka_controller_tick(GameContext *context, Bazooka *bazooka);
  */
 void bazooka_controller_fire_aimed_from_worm(GameContext *context, Worm *active_worm, double angle, int power);
 
+/**
+ * @brief Handles bazooka aim input and fires on space release.
+ * @param context Pointer to the game context.
+ * @param active_worm Worm currently aiming.
+ * @param aim_angle Pointer to current aim angle.
+ * @param aim_power Pointer to current aim power.
+ * @param space_held Pointer to previous space-key state.
+ * @return true when a shot was fired, false otherwise.
+ */
 bool bazooka_controller_handle_aim(GameContext *context, Worm *active_worm, double *aim_angle, int *aim_power, bool *space_held);
 
 #endif /* BAZOOKA_CONTROLLER_H */

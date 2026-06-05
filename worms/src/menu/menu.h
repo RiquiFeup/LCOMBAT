@@ -15,10 +15,14 @@ typedef enum {
 } MenuAction;
 
 /**
+ * @brief Draws the menu background.
+ */
+void menu_draw_bg(void);
+
+/**
  * @brief Draws the main menu based on the current selection state.
  *        Call after renderer_clear(), before renderer_flip().
  */
-void menu_draw_bg(void);
 void menu_draw(void);
 
 /**
