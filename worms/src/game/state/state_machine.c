@@ -192,11 +192,13 @@ static GameState state_game(GameContext *context) {
 
 static GameState state_aim(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
-    Cursor *cursor = game_context_get_cursor(context);
     int current = game_context_get_current_player(context);
     Worm *active_worm = game_context_get_worm(context, current);
 
     static bool prev_key1 = false, prev_key2 = false;
+    static double aim_angle = 0.0;
+    static int aim_power = 0;
+    static bool space_held = false;
 
     GameEvent event;
     while (!event_queue_empty(queue)) {
@@ -210,6 +212,11 @@ static GameState state_aim(GameContext *context) {
     bool key2 = input_is_key_pressed(KEY_2);
     if (key1 && !prev_key1) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_BAZOOKA);
     if (key2 && !prev_key2) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_GRENADE);
+    if ((key1 && !prev_key1) || (key2 && !prev_key2)) {
+        aim_angle = (worm_get_direction(active_worm) == WORM_DIR_RIGHT) ? 0.0 : M_PI;
+        aim_power = 0;
+        space_held = false;
+    }
     prev_key1 = key1;
     prev_key2 = key2;
 
@@ -228,13 +235,21 @@ static GameState state_aim(GameContext *context) {
         } else {
             worm_set_state(active_worm, WORM_IDLE);
         }
-    }
+    } else {
+        if (input_is_key_pressed(KEY_UP))   aim_angle -= 0.04;
+        if (input_is_key_pressed(KEY_DOWN)) aim_angle += 0.04;
 
-    if (cursor_consume_left_click(cursor) && wormState == WORM_WEAPON_PULL) {
-        bazooka_controller_fire(context,
-            worm_get_x(active_worm), worm_get_y(active_worm),
-            cursor_get_x(cursor), cursor_get_y(cursor));
-        return STATE_FLIGHT;
+        bool space_now = input_is_key_pressed(KEY_SPACE);
+        if (space_now && aim_power < 100) aim_power++;
+        if (space_held && !space_now) {
+            int32_t wx = worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2;
+            int32_t wy = worm_get_y(active_worm);
+            bazooka_controller_fire_aimed(context, wx, wy, aim_angle, aim_power);
+            aim_power = 0;
+            space_held = false;
+            return STATE_FLIGHT;
+        }
+        space_held = space_now;
     }
 
     if (game_context_ticks_left(context) == 0) return STATE_TURN_END;

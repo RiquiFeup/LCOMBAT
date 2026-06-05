@@ -52,7 +52,7 @@
       worm_set_vx(worm, 0);
       break;
   }
-
+  }
   void worm_controller_apply_keys(Worm *worm) {
     if (input_is_key_pressed(KEY_LEFT)) {
       worm_controller_apply_command(worm, WORM_COMMAND_MOVE_LEFT);

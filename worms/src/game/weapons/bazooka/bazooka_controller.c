@@ -4,6 +4,13 @@
 #include "../../../config.h"
 #include "../../terrain/terrain.h"
 
+void bazooka_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power) {
+    if (context == NULL || power <= 0) return;
+    double speed = BAZOOKA_SPEED * power / 100.0;
+    Bazooka *bazooka = bazooka_create((double)start_x, (double)start_y, cos(angle) * speed, sin(angle) * speed);
+    if (bazooka != NULL) game_context_set_bazooka(context, bazooka);
+}
+
 void bazooka_controller_fire(GameContext *context, int32_t start_x, int32_t start_y, int16_t target_x, int16_t target_y) {
     if (context == NULL) return;
 

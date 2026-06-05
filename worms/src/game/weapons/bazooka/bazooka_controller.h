@@ -29,5 +29,6 @@ void bazooka_controller_fire(GameContext *context, int32_t start_x, int32_t star
  * @param bazooka Pointer to the active Bazooka.
  */
 void bazooka_controller_tick(GameContext *context, Bazooka *bazooka);
+void bazooka_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power);
 
 #endif /* BAZOOKA_CONTROLLER_H */
