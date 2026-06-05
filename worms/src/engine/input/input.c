@@ -1,5 +1,6 @@
 #include "input.h"
 
+#include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -7,6 +8,7 @@
 #include "i8042.h"
 #include "mouse.h"
 #include "graphics.h"
+#include "rtc.h"
 
 static bool key_states[KEY_COUNT];  /* true = currently held; zero-initialized */
 static int16_t mouse_x = 0;
@@ -119,6 +121,22 @@ void input_handle_mouse(void){
 bool input_is_key_pressed(InputKey key){
     if (key == KEY_NONE || key >= KEY_COUNT) return false;
     return key_states[key];
+}
+
+uint32_t input_get_rtc_seed(void){
+    rtc_setup();
+
+    const real_time_info *time = rtc_get_time();
+    if (time == NULL) return 1;
+
+    uint32_t seed = ((uint32_t) time->year << 24) |
+                    ((uint32_t) time->month << 20) |
+                    ((uint32_t) time->day << 16) |
+                    ((uint32_t) time->hours << 12) |
+                    ((uint32_t) time->minutes << 6) |
+                    (uint32_t) time->seconds;
+
+    return (seed == 0) ? 1 : seed;
 }
 
 int16_t input_get_mouse_x(void){

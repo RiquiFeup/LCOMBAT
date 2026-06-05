@@ -23,6 +23,23 @@ int renderer_draw_sprite(const Sprite *sprite, int x, int y);
 int renderer_draw_terrain(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h);
 
 /**
+ * @brief Draws a terrain mask using a terrain sprite as a depth-based texture.
+ *
+ * Solid mask pixels are rendered by sampling the sprite from each texture
+ * column's first visible terrain pixel downward, so procedural terrain keeps
+ * the original grass/dirt look instead of drawing flat rectangles.
+ *
+ * @param sprite Texture sprite used for terrain colors.
+ * @param x Destination X.
+ * @param y Destination Y.
+ * @param mask Terrain mask stored as [mask_w][mask_h].
+ * @param mask_w Mask width.
+ * @param mask_h Mask height.
+ * @return 0 on success, 1 on error.
+ */
+int renderer_draw_textured_terrain(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h);
+
+/**
  * @brief Draws a solid color rectangle.
  */
 int renderer_draw_rect(int x, int y, int w, int h, uint32_t color);
