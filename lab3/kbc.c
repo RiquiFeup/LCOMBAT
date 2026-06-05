@@ -30,6 +30,23 @@ int (kbc_read_data)(uint8_t port, uint8_t *data, uint8_t mouse) {
   return 1;
 }
 
+int (kbc_read_data_ih)(uint8_t *data, uint8_t mouse) {
+  if (data == NULL) return 1;
+  uint8_t status;
+  if (kbc_read_status(&status) != 0) return 1;
+
+  if ((status & KBC_OBF) == 0) return 1;
+
+  if (util_sys_inb(KBC_OUT_BUF, data) != 0) return 1;
+  if ((status & KBC_PAR_ERR) != 0) return 1;
+  if ((status & KBC_TO_ERR) != 0) return 1;
+  if (mouse && !(status & KBC_AUX)) return 1;
+  if (!mouse && (status & KBC_AUX)) return 1;
+
+  return 0;
+}
+
+
 int (kbc_write_command)(uint8_t port, uint8_t command_byte) {
   uint8_t status;
   uint8_t attempts = MAX_ATTEMPTS;
