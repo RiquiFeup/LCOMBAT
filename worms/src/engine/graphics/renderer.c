@@ -96,32 +96,44 @@ static uint32_t sample_texture(const uint32_t *colors, int texture_w, int textur
     return fallback;
 }
 
-static uint32_t terrain_texture_color(const uint32_t *colors, int texture_w, int texture_h, int col, int depth) {
+static uint32_t terrain_texture_color(const uint32_t *grass_colors,
+                                      int grass_w,
+                                      int grass_h,
+                                      const uint32_t *dirt_colors,
+                                      int dirt_w,
+                                      int dirt_h,
+                                      int col,
+                                      int row,
+                                      int depth) {
     if (depth < TERRAIN_GRASS_DEPTH) {
         int texture_x = TERRAIN_GRASS_TEXTURE_X + (col % TERRAIN_GRASS_TEXTURE_W);
-        int surface_y = find_texture_surface_y(colors, texture_w, texture_h, texture_x);
+        int surface_y = find_texture_surface_y(grass_colors, grass_w, grass_h, texture_x);
         if (surface_y >= 0) {
-            return sample_texture(colors, texture_w, texture_h,
+            return sample_texture(grass_colors, grass_w, grass_h,
                                   texture_x, surface_y + depth,
                                   COLOR_TERRAIN_GRASS);
         }
         return COLOR_TERRAIN_GRASS;
     }
 
-    int texture_x = TERRAIN_DIRT_TEXTURE_X + (col % TERRAIN_DIRT_TEXTURE_W);
-    int texture_y = TERRAIN_DIRT_TEXTURE_Y + ((depth - TERRAIN_GRASS_DEPTH) % TERRAIN_DIRT_TEXTURE_H);
-    return sample_texture(colors, texture_w, texture_h,
+    int texture_x = col % dirt_w;
+    int texture_y = row % dirt_h;
+    return sample_texture(dirt_colors, dirt_w, dirt_h,
                           texture_x, texture_y,
                           COLOR_TERRAIN_DIRT);
 }
 
-int renderer_draw_textured_terrain(const Sprite *sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
-    if (sprite == NULL || mask == NULL || mask_w <= 0 || mask_h <= 0) return 1;
+int renderer_draw_textured_terrain(const Sprite *grass_sprite, const Sprite *dirt_sprite, int x, int y, const uint8_t *mask, int mask_w, int mask_h) {
+    if (grass_sprite == NULL || dirt_sprite == NULL || mask == NULL || mask_w <= 0 || mask_h <= 0) return 1;
 
-    const uint32_t *colors = sprite_get_colors(sprite);
-    int texture_w = sprite_get_width(sprite);
-    int texture_h = sprite_get_height(sprite);
-    if (colors == NULL || texture_w <= 0 || texture_h <= 0) return 1;
+    const uint32_t *grass_colors = sprite_get_colors(grass_sprite);
+    int grass_w = sprite_get_width(grass_sprite);
+    int grass_h = sprite_get_height(grass_sprite);
+    const uint32_t *dirt_colors = sprite_get_colors(dirt_sprite);
+    int dirt_w = sprite_get_width(dirt_sprite);
+    int dirt_h = sprite_get_height(dirt_sprite);
+    if (grass_colors == NULL || dirt_colors == NULL ||
+        grass_w <= 0 || grass_h <= 0 || dirt_w <= 0 || dirt_h <= 0) return 1;
 
     int screen_w = (int)get_h_res();
     int screen_h = (int)get_v_res();
@@ -149,7 +161,9 @@ int renderer_draw_textured_terrain(const Sprite *sprite, int x, int y, const uin
                 depth = 0;
             }
 
-            uint32_t color = terrain_texture_color(colors, texture_w, texture_h, col, depth);
+            uint32_t color = terrain_texture_color(grass_colors, grass_w, grass_h,
+                                                   dirt_colors, dirt_w, dirt_h,
+                                                   col, row, depth);
             unsigned int idx = (y + row) * scanline + ((x + col) * bpp);
             set_pixel_buffer(buf, idx, color, bpp);
             depth++;

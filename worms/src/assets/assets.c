@@ -51,6 +51,7 @@ static Sprite *s_grenade_angles[GRENADE_ANGLE_COUNT];
 static Sprite *s_grenade_icon;
 static Sprite *s_background;
 static Sprite *s_terrain;
+static Sprite *s_terrain_dirt;
 static Sprite *s_water;
 static Sprite *s_wind_l;
 static Sprite *s_wind_r;
@@ -280,6 +281,7 @@ int assets_init(void) {
 
     if (load_one(&s_background, (xpm_map_t)background_xpm)) return 1;
     if (load_one(&s_terrain,  (xpm_map_t)terrenocomrelva)) return 1;
+    if (load_one(&s_terrain_dirt, (xpm_map_t)terreno)) return 1;
     if (load_one(&s_water,    (xpm_map_t)water))           return 1;
     if (load_one(&s_wind_r,   (xpm_map_t)windr))           return 1;
     s_wind_l = create_sprite_flipped_horizontal(s_wind_r);
@@ -379,6 +381,7 @@ void assets_cleanup(void) {
     destroy_sprite(s_grenade_icon); s_grenade_icon = NULL;
     destroy_sprite(s_background); s_background = NULL;
     destroy_sprite(s_terrain);   s_terrain  = NULL;
+    destroy_sprite(s_terrain_dirt); s_terrain_dirt = NULL;
     destroy_sprite(s_water);     s_water    = NULL;
     destroy_sprite(s_wind_l);    s_wind_l   = NULL;
     destroy_sprite(s_wind_r);    s_wind_r   = NULL;
@@ -451,6 +454,7 @@ uint8_t        assets_get_fall_count(void)  { return FALL_FRAME_COUNT; }
 
 const Sprite  *assets_get_background(void) { return s_background; }
 const Sprite  *assets_get_terrain(void)    { return s_terrain; }
+const Sprite  *assets_get_terrain_dirt(void) { return s_terrain_dirt; }
 const Sprite  *assets_get_water(void)      { return s_water; }
 const Sprite  *assets_get_wind_l(void)     { return s_wind_l; }
 const Sprite  *assets_get_wind_r(void)     { return s_wind_r; }

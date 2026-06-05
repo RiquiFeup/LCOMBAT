@@ -68,7 +68,7 @@
 #define TERRAIN_PLATFORM_COUNT     5
 #define TERRAIN_PLATFORM_MIN_WIDTH 34
 #define TERRAIN_PLATFORM_MAX_WIDTH 70
-#define TERRAIN_CLIFF_COUNT        5
+#define TERRAIN_CLIFF_COUNT        7
 #define TERRAIN_CLIFF_MIN_HEIGHT  22
 #define TERRAIN_CLIFF_MAX_HEIGHT  58
 #define TERRAIN_CRATER_MIN_COUNT   6
@@ -79,10 +79,6 @@
 #define TERRAIN_GRASS_DEPTH         7
 #define TERRAIN_GRASS_TEXTURE_X   101
 #define TERRAIN_GRASS_TEXTURE_W   309
-#define TERRAIN_DIRT_TEXTURE_X    104
-#define TERRAIN_DIRT_TEXTURE_Y    480
-#define TERRAIN_DIRT_TEXTURE_W     64
-#define TERRAIN_DIRT_TEXTURE_H     64
 
 #define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
 #define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
