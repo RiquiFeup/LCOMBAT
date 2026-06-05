@@ -58,6 +58,28 @@
 
 #define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
 #define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
+#define TERRAIN_BASE_HEIGHT      360
+#define TERRAIN_VARIATION        120
+#define TERRAIN_MIN_HEIGHT       300
+#define TERRAIN_MAX_HEIGHT       430
+#define TERRAIN_SMOOTH_PASSES      3
+#define TERRAIN_SEGMENT_MIN_WIDTH 35
+#define TERRAIN_SEGMENT_MAX_WIDTH 110
+#define TERRAIN_NOISE_AMPLITUDE   4
+#define TERRAIN_PLATFORM_COUNT     5
+#define TERRAIN_PLATFORM_MIN_WIDTH 34
+#define TERRAIN_PLATFORM_MAX_WIDTH 70
+#define TERRAIN_CLIFF_COUNT        7
+#define TERRAIN_CLIFF_MIN_HEIGHT  22
+#define TERRAIN_CLIFF_MAX_HEIGHT  58
+#define TERRAIN_CRATER_MIN_COUNT   6
+#define TERRAIN_CRATER_MAX_COUNT  11
+#define TERRAIN_CRATER_MIN_RADIUS 18
+#define TERRAIN_CRATER_MAX_RADIUS 42
+#define TERRAIN_CRATER_DEPTH       8
+#define TERRAIN_GRASS_DEPTH         7
+#define TERRAIN_GRASS_TEXTURE_X   101
+#define TERRAIN_GRASS_TEXTURE_W   309
 
 #define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
 #define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
@@ -80,9 +102,85 @@
 #define COLOR_DARK_BLUE   0xFF00008B
 #define COLOR_LIME        0xFF7CFC00
 #define COLOR_GREY        0xFF333333
+#define COLOR_TERRAIN_GRASS 0xFF3F9B2F
+#define COLOR_TERRAIN_DIRT  0xFF7A3F20
 
 #define FONT_CHAR_SPACING  2    /* px gap between consecutive glyphs */
 #define FONT_SPACE_WIDTH   8    /* px advance for a space character */
 #define FONT_GLYPH_HEIGHT  16   /* expected height of all glyph sprites */
+
+/* ── Splash ──────────────────────────────────────────────────────────── */
+#define SPLASH_DURATION_TICKS  180   /* 3 s at 60 Hz */
+#define GAME_TITLE_TEXT        "WORMS LCOM EDITION"
+
+/* ── Generic menu layout ─────────────────────────────────────────────── */
+#define MENU_TITLE_H      48
+#define MENU_BTN_W       220
+#define MENU_BTN_H        56
+#define MENU_BTN_GAP      16
+#define MENU_BTN_BORDER    2
+
+/* ── Win screen ──────────────────────────────────────────────────────── */
+#define WIN_TITLE_X      200
+#define WIN_TITLE_Y      180
+#define WIN_TITLE_W      400
+#define WIN_TITLE_H       60
+#define WIN_BTN_Y        290
+
+/* ── Controls screen ─────────────────────────────────────────────────── */
+#define CONTROLS_TITLE_X   160
+#define CONTROLS_TITLE_Y    30
+#define CONTROLS_TITLE_W   480
+#define CONTROLS_TITLE_H    50
+#define CONTROLS_COL1_X    150
+#define CONTROLS_COL2_X    450
+#define CONTROLS_ROWS_Y    120
+#define CONTROLS_ROW_H      32
+#define CONTROLS_BTN_Y     490
+
+/* ── HUD — timer (bottom-left square) ───────────────────────────────── */
+#define HUD_TIMER_W   60
+#define HUD_TIMER_H   60
+#define HUD_TIMER_X    8
+#define HUD_TIMER_Y   (SCREEN_H - HUD_TIMER_H - 8)
+
+/* ── HUD — team health bars (top corners, fixed) ─────────────────────── */
+#define HUD_TEAM_BAR_W       150
+#define HUD_TEAM_BAR_H        14
+#define HUD_TEAM_BAR_BORDER    2
+#define HUD_TEAM_BAR0_X        8
+#define HUD_TEAM_BAR1_X       (SCREEN_W - HUD_TEAM_BAR_W - 8)
+#define HUD_TEAM_BAR_Y        26
+#define HUD_TEAM_NAME_Y        8
+#define HUD_TEAM_BAR_LOW_PCT  30
+
+/* ── HUD — per-worm health bar (floating, above sprite) ──────────────── */
+#define HUD_WORM_BAR_W        60
+#define HUD_WORM_BAR_H         8
+#define HUD_WORM_BAR_BORDER    1
+#define HUD_WORM_BAR_OFFSET_Y 20
+
+/* ── HUD — worm name (floating, above worm bar) ──────────────────────── */
+#define HUD_NAME_OFFSET_Y     36
+
+/* ── HUD — hotbar (bottom-center) ───────────────────────────────────── */
+#define HUD_HOTBAR_SLOT_COUNT   2
+#define HUD_HOTBAR_SLOT_W      48
+#define HUD_HOTBAR_SLOT_H      48
+#define HUD_HOTBAR_GAP          6
+#define HUD_HOTBAR_Y           (SCREEN_H - HUD_HOTBAR_SLOT_H - 8)
+#define HUD_HOTBAR_X           ((SCREEN_W \
+    - HUD_HOTBAR_SLOT_COUNT * HUD_HOTBAR_SLOT_W \
+    - (HUD_HOTBAR_SLOT_COUNT - 1) * HUD_HOTBAR_GAP) / 2)
+#define HUD_HOTBAR_ICON_W      32
+#define HUD_HOTBAR_ICON_H      32
+
+/* ── Colors (additions) ──────────────────────────────────────────────── */
+#define COLOR_HEALTH_OK   0xFF00CC44
+#define COLOR_HEALTH_LOW  0xFFFF3333
+#define COLOR_TEAM_RED    0xFFCC2200
+#define COLOR_TEAM_BLUE   0xFF0055CC
+#define COLOR_HUD_BG      0xFF222222
+#define COLOR_HUD_BORDER  0xFF888888
 
 #endif /* CONFIG_H */

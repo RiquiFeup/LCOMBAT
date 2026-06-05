@@ -4,6 +4,12 @@
 #include "terrain.h"
 
 /**
+ * @brief Initializes terrain procedurally using an RTC-derived seed.
+ * @return 0 on success, 1 on failure.
+ */
+int terrain_controller_init(void);
+
+/**
  * @brief Processes an explosion event on the terrain.
  *
  * Delegates to terrain_explode() in the model.
