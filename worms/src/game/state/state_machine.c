@@ -18,6 +18,7 @@
 #include "../weapons/grenade/grenade_controller.h"
 #include "../../config.h"
 #include "../../menu/game_over.h"
+#include "../terrain/terrain_controller.h"
 
 static GameViewer *viewer;
 static int menu_cooldown = 0;
@@ -230,7 +231,11 @@ static GameState state_controls(GameContext *context) {
 }
 
 static GameState state_game(GameContext *context) {
-    (void)context;
+    terrain_controller_init();
+    game_context_reset(context);
+    aim_angle = 0.0;
+    aim_power = 0;
+    space_held = false;
     return STATE_AIM;
 }
 

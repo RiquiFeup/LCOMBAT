@@ -100,4 +100,6 @@ uint32_t game_context_ticks_left(const GameContext *context);
 void game_context_tick(GameContext *context);
 void game_context_reset_turn(GameContext *context);
 
+void game_context_reset(GameContext *context);
+
 #endif
