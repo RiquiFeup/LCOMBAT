@@ -66,10 +66,14 @@ bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, in
     if (cy >= WATER_LEVEL_Y) return true;
     if (terrain_collides(cx, cy)) return true;
 
+    int firing_team = game_context_get_current_team(ctx);
     for (int i = 0; i < MAX_WORMS; i++) {
         Worm *w = game_context_get_worm(ctx, i);
         if (w != NULL && worm_is_alive(w)) {
-            if (w == game_context_get_active_worm(ctx) && bazooka->ticks < 10) continue;
+            if (game_context_get_worm_team(i) == firing_team &&
+                bazooka->ticks < BAZOOKA_TEAM_INVULNERABLE_TICKS) {
+                continue;
+            }
 
             Hitbox whb = worm_get_damage_hitbox(w);
             if (hitbox_contains_point(&whb, (uint16_t)cx, (uint16_t)cy)) return true;

@@ -66,9 +66,14 @@ void game_viewer_draw_scene(GameViewer *gv, const GameContext *context) {
 
   Worm *active_worm = game_context_get_active_worm(context);
   if (active_worm != NULL && worm_is_alive(active_worm)) {
-    int wx = worm_get_x(active_worm);
-    int wy = worm_get_y(active_worm);
-    renderer_draw_sprite(assets_get_arrow(), wx, wy - 40);
+    const Sprite *arrow = assets_get_arrow();
+    if (arrow != NULL) {
+      int cx = (int)worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2;
+      int top = (int)worm_get_y(active_worm);
+      int ax = cx - sprite_get_width(arrow) / 2;
+      int ay = top - HUD_NAME_OFFSET_Y - sprite_get_height(arrow) - 4;
+      renderer_draw_sprite(arrow, ax, ay);
+    }
   }
 
   Bazooka *active_bazooka = game_context_get_bazooka(context);
@@ -81,13 +86,13 @@ void game_viewer_draw_scene(GameViewer *gv, const GameContext *context) {
     grenade_viewer_draw(active_grenade);
   }
 
-  cursor_viewer_draw(game_context_get_cursor(context));
 }
 
 void game_viewer_draw(GameViewer *gv, const GameContext *context) {
   if (gv == NULL || context == NULL) return;
   game_viewer_draw_scene(gv, context);
   hud_draw(context);
+  cursor_viewer_draw(game_context_get_cursor(context));
   renderer_flip();
 }
 
@@ -96,5 +101,6 @@ void game_viewer_draw_aimed(GameViewer *gv, const GameContext *context, double a
   game_viewer_draw_scene(gv, context);
   aim_viewer_draw(game_context_get_active_worm(context), aim_angle, aim_power);
   hud_draw(context);
+  cursor_viewer_draw(game_context_get_cursor(context));
   renderer_flip();
 }

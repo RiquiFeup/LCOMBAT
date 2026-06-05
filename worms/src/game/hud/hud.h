@@ -14,4 +14,11 @@
  */
 void hud_draw(const GameContext *context);
 
+/**
+ * @brief Gets the weapon type assigned to a hotbar slot.
+ * @param slot_index The zero-based index of the slot.
+ * @return The weapon type, or WEAPON_NONE if the index is out of bounds.
+ */
+WeaponType hud_get_hotbar_weapon(int slot_index);
+
 #endif /* HUD_H */

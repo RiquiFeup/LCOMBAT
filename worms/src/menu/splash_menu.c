@@ -12,7 +12,7 @@ void splash_menu_reset(void) {
 }
 
 void splash_menu_draw(void) {
-    renderer_clear();
+    renderer_draw_rect(0, 0, SCREEN_W, SCREEN_H, COLOR_MENU_BACKDROP);
 
     const Sprite *logo = assets_get_logo();
     if (logo != NULL) {

@@ -1,5 +1,4 @@
 #include "grenade_controller.h"
-#include <math.h>
 #include <stddef.h>
 #include "../../../config.h"
 #include "../../../engine/input/input.h"
@@ -9,28 +8,19 @@
 
 #include "../utils/weapon_physics_utils.h"
 
-void grenade_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power) {
-    if (context == NULL || power <= 0) return;
-    double speed = GRENADE_SPEED * power / 100.0;
-    Grenade *grenade = grenade_create(start_x, start_y, cos(angle) * speed, sin(angle) * speed);
-    if (grenade != NULL) game_context_set_grenade(context, grenade);
-}
+void grenade_controller_fire_aimed_from_worm(GameContext *context, Worm *active_worm, double angle, int power) {
+    if (context == NULL || active_worm == NULL) return;
 
-void grenade_controller_fire(GameContext *context, int32_t start_x, int32_t start_y, int16_t target_x, int16_t target_y) {
-    if (context == NULL) return;
-
-    int32_t dx = target_x - start_x;
-    int32_t dy = target_y - start_y;
-    double dist = sqrt(dx * dx + dy * dy);
-    if (dist == 0) return;
-
-    double vx = (dx / dist) * GRENADE_SPEED;
-    double vy = (dy / dist) * GRENADE_SPEED;
-
-    Grenade *g = grenade_create(start_x, start_y, vx, vy);
-    if (g != NULL) {
-        game_context_set_grenade(context, g);
+    int32_t start_x, start_y;
+    double vx, vy;
+    if (!weapon_prepare_aimed_shot_from_worm(active_worm, GRENADE_SPRITE_SIZE,
+                                             angle, power, GRENADE_SPEED,
+                                             &start_x, &start_y, &vx, &vy)) {
+        return;
     }
+
+    Grenade *grenade = grenade_create(start_x, start_y, vx, vy);
+    if (grenade != NULL) game_context_set_grenade(context, grenade);
 }
 
 // Wrapper for the callback that matches WeaponCollisionFunc
@@ -44,7 +34,7 @@ void grenade_controller_tick(GameContext *context, Grenade *grenade) {
     Projectile *p = grenade_get_projectile(grenade);
 
     weapon_physics_bounce_update(p, grenade, context, grenade_collision_wrapper, GRENADE_RESTITUTION, GRENADE_FRICTION);
-    
+
     grenade_advance_ticks(grenade);
 
     if (grenade_get_ticks(grenade) >= GRENADE_EXPLOSION_TICKS) {
@@ -64,9 +54,7 @@ bool grenade_controller_handle_aim(GameContext *context, Worm *active_worm, doub
     bool space_now = input_is_key_pressed(KEY_SPACE);
     if (space_now && *aim_power < 100) (*aim_power)++;
     if (*space_held && !space_now) {
-        int32_t wx = worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2;
-        int32_t wy = worm_get_y(active_worm);
-        grenade_controller_fire_aimed(context, wx, wy, *aim_angle, *aim_power);
+        grenade_controller_fire_aimed_from_worm(context, active_worm, *aim_angle, *aim_power);
         *aim_power = 0;
         *space_held = false;
         return true;

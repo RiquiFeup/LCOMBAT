@@ -8,7 +8,7 @@ void grenade_viewer_draw(const Grenade *grenade) {
 
     Projectile *p = grenade_get_projectile(grenade);
     if (p == NULL) return;
-    
+
     uint8_t count = assets_get_grenade_angles_count();
     Sprite *const *frames = assets_get_grenade_angles();
 

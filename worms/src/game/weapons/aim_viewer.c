@@ -8,7 +8,7 @@ void aim_viewer_draw(const Worm *worm, double aim_angle, int aim_power) {
 
     WormState ws = worm_get_state(worm);
     WeaponType wt = worm_get_weapon(worm);
-    
+
     if (wt != WEAPON_BAZOOKA && wt != WEAPON_GRENADE) return;
     if (ws != WORM_WEAPON_PULL && ws != WORM_WEAPON_HOLD && ws != WORM_WEAPON_RETRACT) return;
 

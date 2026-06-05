@@ -7,24 +7,14 @@
 #include "../../game.h"
 
 /**
- * @brief Fires a grenade with aim parameters.
+ * @brief Fires an aimed grenade shot from the active worm's facing-side muzzle.
+ *
  * @param context Pointer to GameContext.
- * @param start_x Starting X coordinate.
- * @param start_y Starting Y coordinate.
+ * @param active_worm Worm that is firing.
  * @param angle Firing angle in radians.
  * @param power Firing power (0-100).
  */
-void grenade_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power);
-
-/**
- * @brief Fires a grenade directly towards a target.
- * @param context Pointer to GameContext.
- * @param start_x Starting X coordinate.
- * @param start_y Starting Y coordinate.
- * @param target_x Target X coordinate.
- * @param target_y Target Y coordinate.
- */
-void grenade_controller_fire(GameContext *context, int32_t start_x, int32_t start_y, int16_t target_x, int16_t target_y);
+void grenade_controller_fire_aimed_from_worm(GameContext *context, Worm *active_worm, double angle, int power);
 
 /**
  * @brief Updates the grenade state each tick, applying bouncing and explosion logic.

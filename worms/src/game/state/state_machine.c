@@ -7,7 +7,7 @@
 
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
-#include "cursor_viewer.h"
+#include "../cursor/cursor_viewer.h"
 #include "../../menu/menu.h"
 #include "../../menu/pause_menu.h"
 #include "../../menu/controls.h"
@@ -17,7 +17,10 @@
 #include "../worm/worm_controller.h"
 #include "../weapons/bazooka/bazooka_controller.h"
 #include "../weapons/grenade/grenade_controller.h"
+#include "../hud/hud_controller.h"
 #include "../../config.h"
+#include "../../menu/game_over.h"
+#include "../terrain/terrain_controller.h"
 
 static GameViewer *viewer;
 static int menu_cooldown = 0;
@@ -240,31 +243,42 @@ static GameState state_controls(GameContext *context) {
 }
 
 static GameState state_game(GameContext *context) {
-    (void)context;
+    terrain_controller_init();
+    game_context_reset(context);
+    aim_angle = 0.0;
+    aim_power = 0;
+    space_held = false;
     return STATE_AIM;
+}
+
+static void reset_aim(Worm *active_worm) {
+    if (active_worm == NULL) return;
+    aim_angle = (worm_get_direction(active_worm) == WORM_DIR_RIGHT) ? 0.0 : M_PI;
+    aim_power = 0;
+    space_held = false;
 }
 
 static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **active_worm, WormState *wormState) {
     if (context == NULL || cursor == NULL || active_worm == NULL || wormState == NULL) return STATE_AIM;
     if (!cursor_consume_left_click(cursor)) return STATE_AIM;
 
-    if (*wormState == WORM_WEAPON_PULL) {
-        if (worm_get_weapon(*active_worm) == WEAPON_GRENADE) {
-            grenade_controller_fire(context,
-                worm_get_x(*active_worm), worm_get_y(*active_worm),
-                cursor_get_x(cursor), cursor_get_y(cursor));
-        } else {
-            bazooka_controller_fire(context,
-                worm_get_x(*active_worm), worm_get_y(*active_worm),
-                cursor_get_x(cursor), cursor_get_y(cursor));
+    WeaponType prev_weapon = (*active_worm != NULL) ? worm_get_weapon(*active_worm) : WEAPON_NONE;
+    if (hud_controller_handle_click(context, cursor_get_x(cursor), cursor_get_y(cursor))) {
+        if (*active_worm != NULL && worm_get_weapon(*active_worm) != prev_weapon) {
+            reset_aim(*active_worm);
+            *wormState = worm_get_state(*active_worm);
         }
-        worm_set_state(*active_worm, WORM_IDLE);
-        return STATE_FLIGHT;
+        return STATE_AIM;
+    }
+
+    if (*wormState == WORM_WEAPON_PULL) {
+        return STATE_AIM;
     }
 
     if (game_context_select_worm_at_position(context, cursor_get_x(cursor), cursor_get_y(cursor)) == 0) {
+        if (*active_worm != NULL) worm_set_vx(*active_worm, 0);
         *active_worm = game_context_get_active_worm(context);
-        if (*active_worm == NULL || !worm_is_alive(*active_worm)) return STATE_GAME_OVER;
+        if (*active_worm == NULL || !worm_is_alive(*active_worm)) return STATE_AIM;
         *wormState = worm_get_state(*active_worm);
     }
 
@@ -281,9 +295,7 @@ static void handle_weapon_keys(Worm *active_worm, WormState *wormState) {
     if (key1 && !prev_key1) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_BAZOOKA);
     if (key2 && !prev_key2) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_GRENADE);
     if ((key1 && !prev_key1) || (key2 && !prev_key2)) {
-        aim_angle = (worm_get_direction(active_worm) == WORM_DIR_RIGHT) ? 0.0 : M_PI;
-        aim_power = 0;
-        space_held = false;
+        reset_aim(active_worm);
     }
     prev_key1 = key1;
     prev_key2 = key2;
@@ -296,18 +308,6 @@ static void handle_active_worm_movement(Worm *active_worm, WormState wormState) 
     if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) return;
 
     worm_controller_apply_keys(active_worm);
-
-    if (input_is_key_pressed(KEY_LEFT)) {
-        worm_set_state(active_worm, WORM_WALK);
-        worm_set_direction(active_worm, WORM_DIR_LEFT);
-    } else if (input_is_key_pressed(KEY_RIGHT)) {
-        worm_set_state(active_worm, WORM_WALK);
-        worm_set_direction(active_worm, WORM_DIR_RIGHT);
-    } else if (input_is_key_pressed(KEY_UP)) {
-        worm_set_state(active_worm, WORM_JUMP);
-    } else {
-        worm_set_state(active_worm, WORM_IDLE);
-    }
 }
 
 static GameState state_aim(GameContext *context) {
@@ -322,7 +322,7 @@ static GameState state_aim(GameContext *context) {
     }
 
     if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
-    if (active_worm == NULL || !worm_is_alive(active_worm)) return STATE_GAME_OVER;
+    if (active_worm == NULL || !worm_is_alive(active_worm)) return STATE_TURN_END;
 
     WormState wormState = worm_get_state(active_worm);
     GameState click_result = handle_aim_click(context, cursor, &active_worm, &wormState);
@@ -342,7 +342,10 @@ static GameState state_aim(GameContext *context) {
 
     handle_active_worm_movement(active_worm, wormState);
 
-    if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
+    if (game_context_ticks_left(context) == 0) {
+        if (active_worm != NULL) worm_set_vx(active_worm, 0);
+        return STATE_TURN_END;
+    }
 
     if (cursor != NULL) {
         cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
@@ -365,7 +368,7 @@ static GameState state_flight(GameContext *context) {
     bool any_active = false;
     if (bazooka != NULL && bazooka_is_active(bazooka)) any_active = true;
     if (grenade != NULL && grenade_is_active(grenade)) any_active = true;
-    
+
     if (!any_active) return STATE_EXPLOSION;
 
     Cursor *cursor = game_context_get_cursor(context);
@@ -453,8 +456,17 @@ static GameState state_game_over(GameContext *context) {
         event_queue_pop(queue, &event);
     }
 
-    game_viewer_draw(viewer, context);
+    bool t0 = game_context_is_team_alive(context, 0);
+    bool t1 = game_context_is_team_alive(context, 1);
+    int winner = (t0 && !t1) ? 0 : (t1 && !t0) ? 1 : -1;
 
-    if (input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_ESC)) return STATE_QUIT;
+    bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_ESC);
+    GameOverAction action = game_over_update(confirm);
+
+    renderer_clear();
+    game_over_draw(winner);
+    renderer_flip();
+
+    if (action == GAME_OVER_ACTION_QUIT) return STATE_MENU;
     return STATE_GAME_OVER;
 }

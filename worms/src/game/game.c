@@ -296,6 +296,36 @@ void game_context_reset_turn(GameContext *context) {
   context->turn_ticks = TURN_DURATION_TICKS;
 }
 
+void game_context_reset(GameContext *context) {
+  if (context == NULL) return;
+
+  GameEvent e;
+  while (!event_queue_empty(context->queue))
+    event_queue_pop(context->queue, &e);
+
+  for (int i = 0; i < MAX_WORMS; i++) {
+    worm_destroy(context->worms[i]);
+    context->worms[i] = create_worm_at_index(i);
+  }
+
+  bazooka_destroy(context->bazooka);
+  context->bazooka = NULL;
+  grenade_destroy(context->grenade);
+  context->grenade = NULL;
+  projectile_destroy(context->projectile);
+  context->projectile = NULL;
+
+  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+    explosion_destroy(context->explosions[i]);
+    context->explosions[i] = NULL;
+  }
+
+  context->current_team = 0;
+  for (int i = 0; i < MAX_TEAMS; i++)
+    context->selected_worm[i] = i * WORMS_PER_TEAM;
+  context->turn_ticks = TURN_DURATION_TICKS;
+}
+
 void game_context_next_team_turn(GameContext *context) {
   if (context == NULL) return;
 
