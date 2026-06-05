@@ -65,6 +65,11 @@
 #define WORM_HITBOX_WIDTH   32
 #define WORM_HITBOX_HEIGHT  32
 
+#define WORM_DAMAGE_HITBOX_WIDTH    18
+#define WORM_DAMAGE_HITBOX_HEIGHT   24
+#define WORM_DAMAGE_HITBOX_OFFSET_X  7   /* (32-18)/2 — keeps it centered */
+#define WORM_DAMAGE_HITBOX_OFFSET_Y  8   /*  32-24    — keeps it bottom-aligned */
+
 #define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
 #define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
 #define TERRAIN_BASE_HEIGHT      360

@@ -64,6 +64,21 @@ Hitbox worm_get_hitbox(const Worm *worm) {
                        WORM_HITBOX_HEIGHT);
 }
 
+Hitbox worm_get_damage_hitbox(const Worm *worm) {
+  if (worm == NULL || !worm_is_alive(worm) ||
+      worm->x < 0 || worm->y < 0 ||
+      worm->x > UINT16_MAX || worm->y > UINT16_MAX) {
+    return hitbox_create(0, 0, 0, 0);
+  }
+
+  return hitbox_create(
+    (uint16_t)(worm_get_x(worm) + WORM_DAMAGE_HITBOX_OFFSET_X),
+    (uint16_t)(worm_get_y(worm) + WORM_DAMAGE_HITBOX_OFFSET_Y),
+    WORM_DAMAGE_HITBOX_WIDTH,
+    WORM_DAMAGE_HITBOX_HEIGHT
+  );
+}
+
 int32_t worm_get_x(const Worm *worm) {
   if (worm == NULL) return 0;
   return (int32_t) worm->x;
