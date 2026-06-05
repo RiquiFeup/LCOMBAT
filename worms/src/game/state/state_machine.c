@@ -405,6 +405,14 @@ static GameState state_turn_end(GameContext *context) {
         return STATE_GAME_OVER;
     }
 
+    Worm *active = game_context_get_active_worm(context);
+    if (active != NULL) {
+        WormState st = worm_get_state(active);
+        if (st == WORM_WEAPON_HOLD || st == WORM_WEAPON_PULL || st == WORM_WEAPON_RETRACT) {
+            worm_set_state(active, WORM_IDLE);
+        }
+    }
+
     game_context_next_team_turn(context);
     return STATE_AIM;
 }
