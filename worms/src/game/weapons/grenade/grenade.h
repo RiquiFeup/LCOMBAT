@@ -47,10 +47,16 @@ Projectile* grenade_get_projectile(const Grenade *grenade);
 bool grenade_is_active(const Grenade *grenade);
 
 /**
- * @brief Deactivates the grenade projectile.
- * @param grenade Pointer to the Grenade to deactivate.
+ * @brief Deactivates a grenade.
+ * @param grenade Grenade to modify.
  */
 void grenade_deactivate(Grenade *grenade);
+
+/**
+ * @brief Increments the grenade's internal tick counter.
+ * @param grenade Grenade to modify.
+ */
+void grenade_advance_ticks(Grenade *grenade);
 
 /**
  * @brief Gets the number of ticks the grenade has been active.

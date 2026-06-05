@@ -7,7 +7,11 @@
 #include "../../explosion/explosion_controller.h"
 #include "../../worm/worm.h"
 
+#include "../weapon_physics_utils.h"
+
 #define GRENADE_EXPLOSION_TICKS 180
+#define GRENADE_RESTITUTION     0.6
+#define GRENADE_FRICTION        0.95
 
 void grenade_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power) {
     if (context == NULL || power <= 0) return;
@@ -33,26 +37,19 @@ void grenade_controller_fire(GameContext *context, int32_t start_x, int32_t star
     }
 }
 
+// Wrapper for the callback that matches WeaponCollisionFunc
+static bool grenade_collision_wrapper(const void *weapon, struct GameContext *ctx, int *out_cx, int *out_cy) {
+    return grenade_check_collision((const Grenade *)weapon, ctx, out_cx, out_cy);
+}
+
 void grenade_controller_tick(GameContext *context, Grenade *grenade) {
     if (context == NULL || grenade == NULL || !grenade_is_active(grenade)) return;
 
     Projectile *p = grenade_get_projectile(grenade);
-    double prev_x = projectile_get_precise_x(p);
-    double prev_y = projectile_get_precise_y(p);
 
-    grenade_update(grenade);
-
-    int cx, cy;
-    if (grenade_check_collision(grenade, context, &cx, &cy)) {
-        projectile_set_x(p, prev_x);
-        projectile_set_y(p, prev_y);
-
-        double vx = projectile_get_vx(p);
-        double vy = projectile_get_vy(p);
-        
-        projectile_set_vx(p, vx);
-        projectile_set_vy(p, -vy);
-    }
+    weapon_physics_bounce_update(p, grenade, context, grenade_collision_wrapper, GRENADE_RESTITUTION, GRENADE_FRICTION);
+    
+    grenade_advance_ticks(grenade);
 
     if (grenade_get_ticks(grenade) >= GRENADE_EXPLOSION_TICKS) {
         Hitbox hb = projectile_get_hitbox(p);

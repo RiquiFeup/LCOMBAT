@@ -45,6 +45,7 @@ SRCS = main.c \
        grenade_viewer.c \
        grenade_controller.c \
        weapon_viewer_utils.c \
+       weapon_physics_utils.c \
        aim_viewer.c \
        worm.c \
        worm_viewer.c \

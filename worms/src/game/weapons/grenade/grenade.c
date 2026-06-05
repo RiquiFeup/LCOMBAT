@@ -50,6 +50,11 @@ void grenade_deactivate(Grenade *grenade) {
     projectile_deactivate(grenade->projectile);
 }
 
+void grenade_advance_ticks(Grenade *grenade) {
+    if (grenade == NULL) return;
+    grenade->ticks++;
+}
+
 uint32_t grenade_get_ticks(const Grenade *grenade) {
     if (grenade == NULL) return 0;
     return grenade->ticks;
