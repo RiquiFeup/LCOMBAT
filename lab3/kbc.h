@@ -47,8 +47,4 @@ int (kbc_write_command)(uint8_t port, uint8_t command_byte);
  */
 int (kbc_read_data_ih)(uint8_t *data, uint8_t mouse);
 
-/* Pull in the keyboard-level API so callers that only include kbc.h
-   still see kbd_subscribe_int, kbc_ih, kbc_process_scancode, etc. */
-#include "keyboard.h"
-
 #endif /* _LCOM_KBC_H_ */

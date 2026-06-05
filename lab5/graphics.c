@@ -86,7 +86,7 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
   uint8_t *buf = video_get_draw_buffer();
   unsigned int idx = (y * vmi.BytesPerScanLine) + (x * bytes_per_pixel);
 
-  if (memcpy(&buf[idx], &color, bytes_per_pixel) == NULL) return 1;
+  memcpy(&buf[idx], &color, bytes_per_pixel);
   return 0;
 }
 

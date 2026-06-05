@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-extern int timer_counter;
+#include "timer_ext.h"
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -79,7 +79,7 @@ int(timer_test_int)(uint8_t time) {
             
             timer_int_handler(); 
             
-            if (timer_counter % 60 == 0) {
+            if (timer_get_counter() % 60 == 0) {
               timer_print_elapsed_time(); 
               time--;                   
             }
@@ -93,4 +93,3 @@ int(timer_test_int)(uint8_t time) {
   
   return 0; 
 }
-

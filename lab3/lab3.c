@@ -3,11 +3,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "kbc.h"
+#include "keyboard.h"
 #include "i8042.h"
 #include <lcom/timer.h>
 #include "timer_ext.h"
 
-extern uint32_t sys_inb_cnt; 
+uint32_t (util_get_sys_inb_count)(void);
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -75,7 +76,7 @@ int (kbd_test_scan)() {
   if (kbd_unsubscribe_int() != 0) return 1;
   
   //imprime o número de vezes que a função sys_inb foi chamada
-  kbd_print_no_sysinb(sys_inb_cnt);
+  kbd_print_no_sysinb(util_get_sys_inb_count());
 
   return 0;
 }
@@ -105,7 +106,7 @@ int(kbd_test_poll)() {
   if (kbc_restore_keyboard() != 0) return 1;
 
   //imprime o número de vezes que a função sys_inb foi chamada
-  kbd_print_no_sysinb(sys_inb_cnt);
+  kbd_print_no_sysinb(util_get_sys_inb_count());
 
   return 0;
 }
@@ -183,7 +184,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
   if (timer_unsubscribe_int() != 0) return 1;
   
   //imprime o número de vezes que a função sys_inb foi chamada
-  kbd_print_no_sysinb(sys_inb_cnt);
+  kbd_print_no_sysinb(util_get_sys_inb_count());
 
   return 0;
 }
