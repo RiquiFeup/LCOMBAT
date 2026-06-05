@@ -215,6 +215,8 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
 }
 
 static void handle_weapon_keys(Worm *active_worm, WormState *wormState) {
+    if (active_worm == NULL) return;
+
     static bool prev_key1 = false, prev_key2 = false;
 
     bool key1 = input_is_key_pressed(KEY_1);
@@ -228,6 +230,7 @@ static void handle_weapon_keys(Worm *active_worm, WormState *wormState) {
 }
 
 static void handle_active_worm_movement(Worm *active_worm, WormState wormState) {
+    if (active_worm == NULL) return;
     if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) return;
 
     worm_controller_apply_keys(active_worm);

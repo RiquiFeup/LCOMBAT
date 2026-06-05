@@ -5,8 +5,6 @@
 #include "../config.h"
 #include "terrain/terrain.h"
 
-#define WORM_START_Y 400
-
 static const int worm_spawn_x[MAX_WORMS] = {
   TEAM0_WORM0_START_X,
   TEAM0_WORM1_START_X,

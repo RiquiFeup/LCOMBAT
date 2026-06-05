@@ -62,6 +62,11 @@ int game_context_select_worm(GameContext *context, int worm_index);
 
 /**
  * @brief Selects a living current-team worm containing a screen position.
+ *
+ * @param context Game context. NULL is rejected.
+ * @param x Screen X coordinate. Negative values are rejected.
+ * @param y Screen Y coordinate. Negative values are rejected.
+ * @return 0 if a worm was selected, 1 otherwise.
  */
 int game_context_select_worm_at_position(GameContext *context, int16_t x, int16_t y);
 
