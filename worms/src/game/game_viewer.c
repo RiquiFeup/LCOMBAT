@@ -7,6 +7,7 @@
 #include "../engine/graphics/animated_sprite.h"
 #include "../assets/assets.h"
 #include "cursor/cursor_viewer.h"
+#include "hud/hud.h"
 #include "terrain/terrain_viewer.h"
 #include "worm/worm_viewer.h"
 #include "explosion/explosion_viewer.h"
@@ -80,6 +81,7 @@ static void draw_scene(GameViewer *gv, const GameContext *context) {
 void game_viewer_draw(GameViewer *gv, const GameContext *context) {
   if (gv == NULL || context == NULL) return;
   draw_scene(gv, context);
+  hud_draw(context);
   renderer_flip();
 }
 
@@ -87,8 +89,7 @@ void game_viewer_draw_aimed(GameViewer *gv, const GameContext *context, double a
   if (gv == NULL || context == NULL) return;
 
   draw_scene(gv, context);
-
   aim_viewer_draw(game_context_get_active_worm(context), aim_angle, aim_power);
-
+  hud_draw(context);
   renderer_flip();
 }
