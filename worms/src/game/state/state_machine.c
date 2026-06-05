@@ -7,7 +7,7 @@
 
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
-#include "cursor_viewer.h"
+#include "../cursor/cursor_viewer.h"
 #include "../../menu/menu.h"
 #include "../../menu/pause_menu.h"
 #include "../../menu/controls.h"
@@ -244,17 +244,7 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
     if (!cursor_consume_left_click(cursor)) return STATE_AIM;
 
     if (*wormState == WORM_WEAPON_PULL) {
-        if (worm_get_weapon(*active_worm) == WEAPON_GRENADE) {
-            grenade_controller_fire(context,
-                worm_get_x(*active_worm), worm_get_y(*active_worm),
-                cursor_get_x(cursor), cursor_get_y(cursor));
-        } else {
-            bazooka_controller_fire_from_worm(context, *active_worm,
-                                              cursor_get_x(cursor),
-                                              cursor_get_y(cursor));
-        }
-        worm_set_state(*active_worm, WORM_IDLE);
-        return STATE_FLIGHT;
+        return STATE_AIM;
     }
 
     if (game_context_select_worm_at_position(context, cursor_get_x(cursor), cursor_get_y(cursor)) == 0) {

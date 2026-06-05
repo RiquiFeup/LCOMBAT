@@ -1,6 +1,37 @@
 #include "weapon_physics_utils.h"
+#include <math.h>
 #include <stddef.h>
 #include "../../../config.h"
+
+bool weapon_get_muzzle_spawn(const Worm *worm, uint16_t projectile_size, int32_t *spawn_x, int32_t *spawn_y) {
+    if (worm == NULL || spawn_x == NULL || spawn_y == NULL) return false;
+
+    int direction = (worm_get_direction(worm) == WORM_DIR_RIGHT) ? 1 : -1;
+    int32_t muzzle_x = worm_get_x(worm) + WORM_HITBOX_WIDTH / 2 +
+                       direction * WEAPON_MUZZLE_OFFSET_X;
+    int32_t muzzle_y = worm_get_y(worm) + WEAPON_MUZZLE_OFFSET_Y;
+
+    *spawn_x = muzzle_x - projectile_size / 2;
+    *spawn_y = muzzle_y - projectile_size / 2;
+    return true;
+}
+
+bool weapon_velocity_from_angle(double angle, int power, double speed, double *vx, double *vy) {
+    if (vx == NULL || vy == NULL || power <= 0) return false;
+
+    double scaled_speed = speed * power / 100.0;
+    *vx = cos(angle) * scaled_speed;
+    *vy = sin(angle) * scaled_speed;
+    return true;
+}
+
+bool weapon_prepare_aimed_shot_from_worm(const Worm *worm, uint16_t projectile_size,
+                                         double angle, int power, double speed,
+                                         int32_t *start_x, int32_t *start_y,
+                                         double *vx, double *vy) {
+    if (!weapon_get_muzzle_spawn(worm, projectile_size, start_x, start_y)) return false;
+    return weapon_velocity_from_angle(angle, power, speed, vx, vy);
+}
 
 void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx,
                                   WeaponCollisionFunc check_collision, double restitution, double friction) {

@@ -36,8 +36,8 @@ void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power,
     const Sprite *frame = frames[index];
     if (frame == NULL) return;
 
-    int tx = wx + dir * BAZOOKA_MUZZLE_OFFSET_X;
-    int ty = wy + BAZOOKA_MUZZLE_OFFSET_Y;
+    int tx = wx + dir * WEAPON_MUZZLE_OFFSET_X;
+    int ty = wy + WEAPON_MUZZLE_OFFSET_Y;
     renderer_draw_sprite(frame, tx - sprite_get_width(frame) / 2, ty - sprite_get_height(frame) / 2);
 
     if (aim_power <= 0) return;
