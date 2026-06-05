@@ -16,6 +16,7 @@
 #include "../worm/worm_controller.h"
 #include "../weapons/bazooka/bazooka_controller.h"
 #include "../weapons/grenade/grenade_controller.h"
+#include "../hud/hud_controller.h"
 #include "../../config.h"
 
 static GameViewer *viewer;
@@ -233,9 +234,25 @@ static GameState state_game(GameContext *context) {
     return STATE_AIM;
 }
 
+static void reset_aim(Worm *active_worm) {
+    if (active_worm == NULL) return;
+    aim_angle = (worm_get_direction(active_worm) == WORM_DIR_RIGHT) ? 0.0 : M_PI;
+    aim_power = 0;
+    space_held = false;
+}
+
 static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **active_worm, WormState *wormState) {
     if (context == NULL || cursor == NULL || active_worm == NULL || wormState == NULL) return STATE_AIM;
     if (!cursor_consume_left_click(cursor)) return STATE_AIM;
+
+    WeaponType prev_weapon = (*active_worm != NULL) ? worm_get_weapon(*active_worm) : WEAPON_NONE;
+    if (hud_controller_handle_click(context, cursor_get_x(cursor), cursor_get_y(cursor))) {
+        if (*active_worm != NULL && worm_get_weapon(*active_worm) != prev_weapon) {
+            reset_aim(*active_worm);
+            *wormState = worm_get_state(*active_worm);
+        }
+        return STATE_AIM;
+    }
 
     if (*wormState == WORM_WEAPON_PULL) {
         if (worm_get_weapon(*active_worm) == WEAPON_GRENADE) {
@@ -270,9 +287,7 @@ static void handle_weapon_keys(Worm *active_worm, WormState *wormState) {
     if (key1 && !prev_key1) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_BAZOOKA);
     if (key2 && !prev_key2) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_GRENADE);
     if ((key1 && !prev_key1) || (key2 && !prev_key2)) {
-        aim_angle = (worm_get_direction(active_worm) == WORM_DIR_RIGHT) ? 0.0 : M_PI;
-        aim_power = 0;
-        space_held = false;
+        reset_aim(active_worm);
     }
     prev_key1 = key1;
     prev_key2 = key2;

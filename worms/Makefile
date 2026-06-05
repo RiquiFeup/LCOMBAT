@@ -80,7 +80,8 @@ SRCS = main.c \
        ui_panel.c \
        ui_bar.c \
        ui_menu.c \
-       hud.c
+       hud.c \
+       hud_controller.c
 
 CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src \

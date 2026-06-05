@@ -116,12 +116,8 @@ static void draw_hotbar(const GameContext *ctx) {
     assets_get_grenade_icon()
   };
 
-  int total_w = HUD_HOTBAR_SLOT_COUNT * HUD_HOTBAR_SLOT_W
-              + (HUD_HOTBAR_SLOT_COUNT - 1) * HUD_HOTBAR_GAP;
-  int start_x = (SCREEN_W - total_w) / 2;
-
   for (int i = 0; i < HUD_HOTBAR_SLOT_COUNT; i++) {
-    int sx = start_x + i * (HUD_HOTBAR_SLOT_W + HUD_HOTBAR_GAP);
+    int sx = HUD_HOTBAR_X + i * (HUD_HOTBAR_SLOT_W + HUD_HOTBAR_GAP);
     uint32_t fill = (weapon == s_hotbar_weapons[i]) ? COLOR_GREY : COLOR_HUD_BG;
 
     renderer_draw_rect(sx, HUD_HOTBAR_Y, HUD_HOTBAR_SLOT_W, HUD_HOTBAR_SLOT_H,
@@ -146,4 +142,9 @@ void hud_draw(const GameContext *ctx) {
   draw_team_bars(f, ctx);
   draw_worm_overlays(f, ctx);
   draw_hotbar(ctx);
+}
+
+WeaponType hud_get_hotbar_weapon(int slot_index) {
+  if (slot_index < 0 || slot_index >= HUD_HOTBAR_SLOT_COUNT) return WEAPON_NONE;
+  return s_hotbar_weapons[slot_index];
 }

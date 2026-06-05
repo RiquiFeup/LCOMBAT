@@ -81,13 +81,13 @@ void game_viewer_draw_scene(GameViewer *gv, const GameContext *context) {
     grenade_viewer_draw(active_grenade);
   }
 
-  cursor_viewer_draw(game_context_get_cursor(context));
 }
 
 void game_viewer_draw(GameViewer *gv, const GameContext *context) {
   if (gv == NULL || context == NULL) return;
   game_viewer_draw_scene(gv, context);
   hud_draw(context);
+  cursor_viewer_draw(game_context_get_cursor(context));
   renderer_flip();
 }
 
@@ -96,5 +96,6 @@ void game_viewer_draw_aimed(GameViewer *gv, const GameContext *context, double a
   game_viewer_draw_scene(gv, context);
   aim_viewer_draw(game_context_get_active_worm(context), aim_angle, aim_power);
   hud_draw(context);
+  cursor_viewer_draw(game_context_get_cursor(context));
   renderer_flip();
 }
