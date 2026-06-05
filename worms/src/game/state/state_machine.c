@@ -277,20 +277,8 @@ static GameState state_aim(GameContext *context) {
     handle_weapon_keys(active_worm, &wormState);
 
     if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) {
-        if (input_is_key_pressed(KEY_UP))   aim_angle -= 0.04;
-        if (input_is_key_pressed(KEY_DOWN)) aim_angle += 0.04;
-
-        bool space_now = input_is_key_pressed(KEY_SPACE);
-        if (space_now && aim_power < 100) aim_power++;
-        if (space_held && !space_now) {
-            int32_t wx = worm_get_x(active_worm) + WORM_HITBOX_WIDTH / 2;
-            int32_t wy = worm_get_y(active_worm);
-            bazooka_controller_fire_aimed(context, wx, wy, aim_angle, aim_power);
-            aim_power = 0;
-            space_held = false;
+        if (bazooka_controller_handle_aim(context, active_worm, &aim_angle, &aim_power, &space_held))
             return STATE_FLIGHT;
-        }
-        space_held = space_now;
     }
 
     handle_active_worm_movement(active_worm, wormState);

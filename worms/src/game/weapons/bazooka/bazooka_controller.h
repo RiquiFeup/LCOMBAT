@@ -31,4 +31,6 @@ void bazooka_controller_fire(GameContext *context, int32_t start_x, int32_t star
 void bazooka_controller_tick(GameContext *context, Bazooka *bazooka);
 void bazooka_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power);
 
+bool bazooka_controller_handle_aim(GameContext *context, Worm *active_worm, double *aim_angle, int *aim_power, bool *space_held);
+
 #endif /* BAZOOKA_CONTROLLER_H */

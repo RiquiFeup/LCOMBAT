@@ -6,11 +6,11 @@ struct Bazooka {
     Projectile *projectile;
 };
 
-Bazooka* bazooka_create(double x, double y, double vx, double vy) {
-    Bazooka *bazooka = (Bazooka *)malloc(sizeof(Bazooka));
+Bazooka* bazooka_create(int32_t x, int32_t y, double vx, double vy) {
+    Bazooka *bazooka = malloc(sizeof(Bazooka));
     if (bazooka == NULL) return NULL;
 
-    bazooka->projectile = projectile_create(x, y, vx, vy, MISSILE_SPRITE_SIZE, MISSILE_SPRITE_SIZE, BAZOOKA_DAMAGE);
+    bazooka->projectile = projectile_create((double)x, (double)y, vx, vy, MISSILE_SPRITE_SIZE, MISSILE_SPRITE_SIZE, BAZOOKA_DAMAGE);
     if (bazooka->projectile == NULL) {
         free(bazooka);
         return NULL;
