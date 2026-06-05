@@ -10,11 +10,11 @@
 // Available modes (defined in vbe.h):
 //   MODE_105 → 1024×768,  indexed,  8 bpp
 //   MODE_110 → 640×480,   direct,  15 bpp
-//   MODE_115 → 800×600,   direct,  24 bpp (use XPM_8_8_8)
+//   MODE_115 → 800×600,   direct,  24 bpp
 //   MODE_11A → 1280×1024, direct,  16 bpp (use XPM_5_6_5)
 //   MODE_14C → 1152×864,  direct,  32 bpp (use XPM_8_8_8_8)
 #define GAME_VIDEO_MODE   MODE_115
-#define GAME_XPM_TYPE     XPM_8_8_8
+#define GAME_XPM_TYPE     XPM_8_8_8_8 /* Sprite storage uses uint32_t pixels; renderer writes 24bpp. */
 
 #define SCREEN_W  800
 #define SCREEN_H  600
