@@ -46,7 +46,7 @@ static StateFunction dispatch[STATE_COUNT] = {
 
 static void state_enter(GameContext *context, GameState state) {
     (void)context;
-    if (state == STATE_PAUSE) pause_cooldown = 30;
+    if (state == STATE_PAUSE) pause_cooldown = PAUSE_COOLDOWN_TICKS;
 }
 
 static void state_exit(GameContext *context, GameState state) {
@@ -168,8 +168,8 @@ static GameState state_menu(GameContext *context) {
     }
 
     if (nav_cooldown == 0) {
-        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = 15; }
-        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = 15; }
+        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
     }
     confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
 
