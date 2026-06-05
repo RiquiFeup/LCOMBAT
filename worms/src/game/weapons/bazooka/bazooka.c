@@ -11,7 +11,7 @@ Bazooka* bazooka_create(double x, double y, double vx, double vy) {
     Bazooka *bazooka = malloc(sizeof(Bazooka));
     if (bazooka == NULL) return NULL;
 
-    bazooka->projectile = projectile_create(x, y, vx, vy, MISSILE_SPRITE_SIZE, MISSILE_SPRITE_SIZE, BAZOOKA_DAMAGE);
+    bazooka->projectile = projectile_create(x, y, vx, vy, MISSILE_HITBOX_SIZE, MISSILE_HITBOX_SIZE, BAZOOKA_DAMAGE);
     if (bazooka->projectile == NULL) {
         free(bazooka);
         return NULL;

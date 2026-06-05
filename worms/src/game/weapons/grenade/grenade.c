@@ -13,7 +13,7 @@ Grenade* grenade_create(int32_t x, int32_t y, double vx, double vy) {
     Grenade *grenade = malloc(sizeof(Grenade));
     if (grenade == NULL) return NULL;
 
-    grenade->projectile = projectile_create((double)x, (double)y, vx, vy, GRENADE_SPRITE_SIZE, GRENADE_SPRITE_SIZE, GRENADE_DAMAGE);
+    grenade->projectile = projectile_create((double)x, (double)y, vx, vy, GRENADE_HITBOX_SIZE, GRENADE_HITBOX_SIZE, GRENADE_DAMAGE);
     if (grenade->projectile == NULL) {
         free(grenade);
         return NULL;

@@ -40,11 +40,13 @@
 #define BAZOOKA_MUZZLE_OFFSET_Y  WEAPON_MUZZLE_OFFSET_Y
 #define MISSILE_ANGLE_COUNT      32
 #define MISSILE_SPRITE_SIZE      60
+#define MISSILE_HITBOX_SIZE      14
 
 #define GRENADE_DAMAGE                     50
 #define GRENADE_EXPLOSION_RADIUS           40
 #define GRENADE_SPEED                      15.0
 #define GRENADE_SPRITE_SIZE                60
+#define GRENADE_HITBOX_SIZE                14
 #define GRENADE_EXPLOSION_TICKS            180
 #define GRENADE_RESTITUTION                0.6
 #define GRENADE_FRICTION                   0.95

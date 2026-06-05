@@ -11,7 +11,7 @@ void bazooka_controller_fire_aimed_from_worm(GameContext *context, Worm *active_
 
     int32_t start_x, start_y;
     double vx, vy;
-    if (!weapon_prepare_aimed_shot_from_worm(active_worm, MISSILE_SPRITE_SIZE,
+    if (!weapon_prepare_aimed_shot_from_worm(active_worm, MISSILE_HITBOX_SIZE,
                                              angle, power, BAZOOKA_SPEED,
                                              &start_x, &start_y, &vx, &vy)) {
         return;
