@@ -31,6 +31,26 @@ void bazooka_controller_fire(GameContext *context, int32_t start_x, int32_t star
 void bazooka_controller_tick(GameContext *context, Bazooka *bazooka);
 void bazooka_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power);
 
+/**
+ * @brief Fires the bazooka from the active worm's facing-side muzzle.
+ *
+ * @param context Pointer to the game context.
+ * @param active_worm Worm that is firing. NULL is accepted.
+ * @param target_x X coordinate of the crosshair/target.
+ * @param target_y Y coordinate of the crosshair/target.
+ */
+void bazooka_controller_fire_from_worm(GameContext *context, Worm *active_worm, int16_t target_x, int16_t target_y);
+
+/**
+ * @brief Fires an aimed bazooka shot from the active worm's facing-side muzzle.
+ *
+ * @param context Pointer to the game context.
+ * @param active_worm Worm that is firing. NULL is accepted.
+ * @param angle Shot angle in radians.
+ * @param power Shot power percentage.
+ */
+void bazooka_controller_fire_aimed_from_worm(GameContext *context, Worm *active_worm, double angle, int power);
+
 bool bazooka_controller_handle_aim(GameContext *context, Worm *active_worm, double *aim_angle, int *aim_power, bool *space_held);
 
 #endif /* BAZOOKA_CONTROLLER_H */

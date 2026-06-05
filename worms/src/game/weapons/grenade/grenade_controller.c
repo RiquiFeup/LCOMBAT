@@ -44,7 +44,7 @@ void grenade_controller_tick(GameContext *context, Grenade *grenade) {
     Projectile *p = grenade_get_projectile(grenade);
 
     weapon_physics_bounce_update(p, grenade, context, grenade_collision_wrapper, GRENADE_RESTITUTION, GRENADE_FRICTION);
-    
+
     grenade_advance_ticks(grenade);
 
     if (grenade_get_ticks(grenade) >= GRENADE_EXPLOSION_TICKS) {

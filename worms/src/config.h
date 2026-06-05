@@ -30,15 +30,18 @@
 /* Weapons */
 #define BAZOOKA_DAMAGE           50
 #define BAZOOKA_EXPLOSION_RADIUS 40
-#define BAZOOKA_SPEED            15.0       
+#define BAZOOKA_SPEED            15.0
 #define BAZOOKA_PULL_TICKS       2
 #define BAZOOKA_RETRACT_TICKS    2
-#define MISSILE_ANGLE_COUNT      32      
+#define BAZOOKA_TEAM_INVULNERABLE_TICKS 4
+#define BAZOOKA_MUZZLE_OFFSET_X  30
+#define BAZOOKA_MUZZLE_OFFSET_Y  (WORM_HITBOX_HEIGHT / 2)
+#define MISSILE_ANGLE_COUNT      32
 #define MISSILE_SPRITE_SIZE      60
 
 #define GRENADE_DAMAGE                     50
 #define GRENADE_EXPLOSION_RADIUS           40
-#define GRENADE_SPEED                      15.0       
+#define GRENADE_SPEED                      15.0
 #define GRENADE_SPRITE_SIZE                60
 #define GRENADE_EXPLOSION_TICKS            180
 #define GRENADE_RESTITUTION                0.6

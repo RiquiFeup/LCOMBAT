@@ -13,7 +13,7 @@ typedef bool (*WeaponCollisionFunc)(const void *weapon, struct GameContext *ctx,
 
 /**
  * @brief Updates a projectile and applies bouncing physics on collision.
- * 
+ *
  * @param p Pointer to the projectile.
  * @param weapon Pointer to the weapon model (e.g. Grenade).
  * @param ctx Pointer to the GameContext.
@@ -21,7 +21,7 @@ typedef bool (*WeaponCollisionFunc)(const void *weapon, struct GameContext *ctx,
  * @param restitution The bounciness factor (e.g. 0.6).
  * @param friction The horizontal friction factor when sliding (e.g. 0.95).
  */
-void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx, 
+void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx,
                                   WeaponCollisionFunc check_collision, double restitution, double friction);
 
 #endif /* WEAPON_PHYSICS_UTILS_H */

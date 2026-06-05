@@ -19,7 +19,7 @@ void weapon_draw_rotated(const Projectile *p, Sprite *const *frames, uint8_t cou
     }
 
     int index = (int)((angle + M_PI / count) * count / (2 * M_PI)) % count;
-    
+
     const Sprite *frame = frames[index];
     if (frame == NULL) return;
 
@@ -36,14 +36,15 @@ void weapon_draw_aim_trajectory(int wx, int wy, double aim_angle, int aim_power,
     const Sprite *frame = frames[index];
     if (frame == NULL) return;
 
-    int tx = wx + dir * 30;
-    int ty = wy + WORM_HITBOX_HEIGHT / 2;
+    int tx = wx + dir * BAZOOKA_MUZZLE_OFFSET_X;
+    int ty = wy + BAZOOKA_MUZZLE_OFFSET_Y;
     renderer_draw_sprite(frame, tx - sprite_get_width(frame) / 2, ty - sprite_get_height(frame) / 2);
 
     if (aim_power <= 0) return;
 
     double speed = BAZOOKA_SPEED * aim_power / 100.0;
-    double ptx = wx, pty = wy;
+    double ptx = tx - MISSILE_SPRITE_SIZE / 2;
+    double pty = ty - MISSILE_SPRITE_SIZE / 2;
     double tvx = cos(aim_angle) * speed;
     double tvy = sin(aim_angle) * speed;
 

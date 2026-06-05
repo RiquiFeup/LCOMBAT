@@ -243,9 +243,9 @@ static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **a
                 worm_get_x(*active_worm), worm_get_y(*active_worm),
                 cursor_get_x(cursor), cursor_get_y(cursor));
         } else {
-            bazooka_controller_fire(context,
-                worm_get_x(*active_worm), worm_get_y(*active_worm),
-                cursor_get_x(cursor), cursor_get_y(cursor));
+            bazooka_controller_fire_from_worm(context, *active_worm,
+                                              cursor_get_x(cursor),
+                                              cursor_get_y(cursor));
         }
         worm_set_state(*active_worm, WORM_IDLE);
         return STATE_FLIGHT;
@@ -354,7 +354,7 @@ static GameState state_flight(GameContext *context) {
     bool any_active = false;
     if (bazooka != NULL && bazooka_is_active(bazooka)) any_active = true;
     if (grenade != NULL && grenade_is_active(grenade)) any_active = true;
-    
+
     if (!any_active) return STATE_EXPLOSION;
 
     Cursor *cursor = game_context_get_cursor(context);

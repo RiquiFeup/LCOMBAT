@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "../../../config.h"
 
-void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx, 
+void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx,
                                   WeaponCollisionFunc check_collision, double restitution, double friction) {
     if (p == NULL || weapon == NULL || ctx == NULL || check_collision == NULL) return;
 
@@ -15,7 +15,7 @@ void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct Game
 
     int cx, cy;
     if (check_collision(weapon, ctx, &cx, &cy)) {
-        double new_vy = projectile_get_vy(p); 
+        double new_vy = projectile_get_vy(p);
 
         bool hit_x = false;
         bool hit_y = false;
