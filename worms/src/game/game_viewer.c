@@ -1,7 +1,6 @@
 #include "game_viewer.h"
 
 #include <stdlib.h>
-#include <math.h>
 
 #include "../config.h"
 #include "../engine/graphics/renderer.h"
@@ -9,11 +8,11 @@
 #include "../assets/assets.h"
 #include "cursor/cursor_viewer.h"
 #include "terrain/terrain_viewer.h"
-#include "terrain/terrain.h"
 #include "worm/worm_viewer.h"
 #include "explosion/explosion_viewer.h"
 #include "water/water_viewer.h"
 #include "weapons/bazooka/bazooka_viewer.h"
+#include "weapons/bazooka/aim_viewer.h"
 
 struct GameViewer {
   WormViewer *worm_viewers[MAX_WORMS];
@@ -89,41 +88,7 @@ void game_viewer_draw_aimed(GameViewer *gv, const GameContext *context, double a
   draw_scene(gv, context);
 
   int current = game_context_get_current_player(context);
-  Worm *worm = game_context_get_worm(context, current);
-  if (worm != NULL) {
-    int wx = worm_get_x(worm) + WORM_HITBOX_WIDTH / 2;
-    int wy = worm_get_y(worm);
-
-    for (int i = 10; i < 50; i += 4) {
-      int px = wx + (int)(cos(aim_angle) * i);
-      int py = wy + (int)(sin(aim_angle) * i);
-      renderer_draw_rect(px, py, 2, 2, COLOR_WHITE);
-    }
-
-    if (aim_power > 0) {
-      double speed = BAZOOKA_SPEED * aim_power / 100.0;
-      double tx = wx, ty = wy;
-      double tvx = cos(aim_angle) * speed;
-      double tvy = sin(aim_angle) * speed;
-
-      for (int step = 0; step < 240; step++) {
-        tx += tvx;
-        ty += tvy;
-        tvy += PROJECTILE_GRAVITY;
-
-        int ix = (int)tx, iy = (int)ty; // verificar limites da tela
-        if (ix < 0 || ix >= SCREEN_W || iy >= SCREEN_H) break;
-        if (iy >= 0 && terrain_collides(ix, iy)) break;
-
-        if (iy >= 0 && step % 4 == 0) renderer_draw_rect(ix, iy, 3, 3, COLOR_WHITE);
-      }
-
-      int bx = wx - 20;
-      int by = wy - 14;
-      renderer_draw_rect(bx, by, 40, 6, COLOR_GREY);
-      renderer_draw_rect(bx, by, 40 * aim_power / 100, 6, COLOR_LIME);
-    }
-  }
+  aim_viewer_draw(game_context_get_worm(context, current), aim_angle, aim_power);
 
   renderer_flip();
 }
