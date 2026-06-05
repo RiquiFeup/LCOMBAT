@@ -78,6 +78,7 @@ uint8_t        assets_get_fall_count(void);
 
 const Sprite  *assets_get_background(void);
 const Sprite  *assets_get_terrain(void);
+const Sprite  *assets_get_terrain_dirt(void);
 const Sprite  *assets_get_water(void);
 const Sprite  *assets_get_wind_l(void);
 const Sprite  *assets_get_wind_r(void);

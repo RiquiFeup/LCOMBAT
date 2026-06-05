@@ -178,6 +178,7 @@
 #include "xpm/weapons/explosion/explosion7.xpm"
 #include "xpm/weapons/explosion/explosion8.xpm"
 #include "xpm/environment/terrenocomrelva/terrenocomrelva.xpm"
+#include "xpm/environment/terreno.xpm"
 #include "xpm/environment/background/background.xpm"
 #include "xpm/environment/water/water.xpm"
 #include "xpm/environment/windr/windr.xpm"
