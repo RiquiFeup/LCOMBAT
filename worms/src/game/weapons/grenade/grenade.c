@@ -13,7 +13,7 @@ Grenade* grenade_create(int32_t x, int32_t y, double vx, double vy) {
     Grenade *grenade = malloc(sizeof(Grenade));
     if (grenade == NULL) return NULL;
 
-    grenade->projectile = projectile_create((double)x, (double)y, vx, vy, MISSILE_SPRITE_SIZE, MISSILE_SPRITE_SIZE, BAZOOKA_DAMAGE);
+    grenade->projectile = projectile_create((double)x, (double)y, vx, vy, GRENADE_SPRITE_SIZE, GRENADE_SPRITE_SIZE, GRENADE_DAMAGE);
     if (grenade->projectile == NULL) {
         free(grenade);
         return NULL;
@@ -78,7 +78,7 @@ bool grenade_check_collision(const Grenade *grenade, struct GameContext *ctx, in
     for (int i = 0; i < MAX_WORMS; i++) {
         Worm *w = game_context_get_worm(ctx, i);
         if (w != NULL && worm_is_alive(w)) {
-            if (w == game_context_get_active_worm(ctx) && grenade->ticks < 10) continue;
+            if (w == game_context_get_active_worm(ctx) && grenade->ticks < GRENADE_SELF_COLLISION_GRACE_TICKS) continue;
 
             Hitbox whb = worm_get_hitbox(w);
             if (hitbox_intersects(&hb, &whb)) return true;

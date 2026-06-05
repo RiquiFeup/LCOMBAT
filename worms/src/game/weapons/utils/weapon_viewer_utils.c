@@ -1,9 +1,9 @@
 #include "weapon_viewer_utils.h"
 #include <math.h>
 #include <stddef.h>
-#include "../../engine/graphics/renderer.h"
-#include "../../config.h"
-#include "../terrain/terrain.h"
+#include "../../../engine/graphics/renderer.h"
+#include "../../../config.h"
+#include "../../terrain/terrain.h"
 
 void weapon_draw_rotated(const Projectile *p, Sprite *const *frames, uint8_t count) {
     if (p == NULL || frames == NULL || count == 0) return;

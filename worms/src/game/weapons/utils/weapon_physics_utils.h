@@ -2,7 +2,7 @@
 #define WEAPON_PHYSICS_UTILS_H
 
 #include <stdbool.h>
-#include "../projectile/projectile.h"
+#include "../../projectile/projectile.h"
 
 struct GameContext;
 

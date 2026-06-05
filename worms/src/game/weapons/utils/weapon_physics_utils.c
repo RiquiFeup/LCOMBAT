@@ -1,6 +1,6 @@
 #include "weapon_physics_utils.h"
 #include <stddef.h>
-#include "../../config.h"
+#include "../../../config.h"
 
 void weapon_physics_bounce_update(Projectile *p, const void *weapon, struct GameContext *ctx, 
                                   WeaponCollisionFunc check_collision, double restitution, double friction) {

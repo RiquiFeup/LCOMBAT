@@ -1,7 +1,7 @@
+#include <stddef.h>
 #include "grenade_viewer.h"
 #include "../../../assets/assets.h"
 #include "../utils/weapon_viewer_utils.h"
-#include <stddef.h>
 
 void grenade_viewer_draw(const Grenade *grenade) {
     if (grenade == NULL || !grenade_is_active(grenade)) return;

@@ -9,13 +9,9 @@
 
 #include "../utils/weapon_physics_utils.h"
 
-#define GRENADE_EXPLOSION_TICKS 180
-#define GRENADE_RESTITUTION     0.6
-#define GRENADE_FRICTION        0.95
-
 void grenade_controller_fire_aimed(GameContext *context, int32_t start_x, int32_t start_y, double angle, int power) {
     if (context == NULL || power <= 0) return;
-    double speed = BAZOOKA_SPEED * power / 100.0;
+    double speed = GRENADE_SPEED * power / 100.0;
     Grenade *grenade = grenade_create(start_x, start_y, cos(angle) * speed, sin(angle) * speed);
     if (grenade != NULL) game_context_set_grenade(context, grenade);
 }
@@ -28,8 +24,8 @@ void grenade_controller_fire(GameContext *context, int32_t start_x, int32_t star
     double dist = sqrt(dx * dx + dy * dy);
     if (dist == 0) return;
 
-    double vx = (dx / dist) * BAZOOKA_SPEED;
-    double vy = (dy / dist) * BAZOOKA_SPEED;
+    double vx = (dx / dist) * GRENADE_SPEED;
+    double vy = (dy / dist) * GRENADE_SPEED;
 
     Grenade *g = grenade_create(start_x, start_y, vx, vy);
     if (g != NULL) {
@@ -57,7 +53,7 @@ void grenade_controller_tick(GameContext *context, Grenade *grenade) {
         int final_cy = hb.y + hb.height / 2;
 
         grenade_deactivate(grenade);
-        explosion_controller_spawn(context, final_cx, final_cy, BAZOOKA_EXPLOSION_RADIUS, BAZOOKA_DAMAGE);
+        explosion_controller_spawn(context, final_cx, final_cy, GRENADE_EXPLOSION_RADIUS, GRENADE_DAMAGE);
     }
 }
 

@@ -2,8 +2,8 @@
 #define WEAPON_VIEWER_UTILS_H
 
 #include <stdint.h>
-#include "../projectile/projectile.h"
-#include "../../engine/graphics/sprite.h"
+#include "../../projectile/projectile.h"
+#include "../../../engine/graphics/sprite.h"
 
 /**
  * @brief Draws a projectile using a set of rotated sprite frames based on its velocity.
