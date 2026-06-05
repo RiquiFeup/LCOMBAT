@@ -4,8 +4,8 @@
 #include "../assets/assets.h"
 #include "../config.h"
 
-static const char *const labels[] = {"RESUME", "HOW TO PLAY", "EXIT TO MENU"};
-static const PauseAction actions[] = {PAUSE_ACTION_RESUME, PAUSE_ACTION_HOW_TO_PLAY, PAUSE_ACTION_EXIT_MENU};
+static const char *const labels[] = {"RESUME", "CONTROLS", "EXIT TO MENU"};
+static const PauseAction actions[] = {PAUSE_ACTION_RESUME, PAUSE_ACTION_CONTROLS, PAUSE_ACTION_EXIT_MENU};
 
 static UiMenu *menu = NULL;
 

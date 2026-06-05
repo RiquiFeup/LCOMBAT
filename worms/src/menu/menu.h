@@ -10,7 +10,7 @@
 typedef enum {
     MENU_ACTION_NONE = 0,
     MENU_ACTION_PLAY,
-    MENU_ACTION_SETTINGS,
+    MENU_ACTION_CONTROLS,
     MENU_ACTION_EXIT,
 } MenuAction;
 

@@ -9,6 +9,7 @@
 #include "../../engine/graphics/renderer.h"
 #include "../../menu/menu.h"
 #include "../../menu/pause_menu.h"
+#include "../../menu/controls.h"
 #include "../game_viewer.h"
 #include "../game_controller.h"
 #include "../worm/worm_controller.h"
@@ -21,11 +22,11 @@ static double aim_angle = 0.0;
 static int aim_power = 0;
 static bool space_held = false;
 
-static GameState settings_origin = STATE_MENU;
+static GameState controls_origin = STATE_MENU;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
-static GameState state_settings(GameContext *context);
+static GameState state_controls(GameContext *context);
 static GameState state_game(GameContext *context);
 static GameState state_aim(GameContext *context);
 static GameState state_flight(GameContext *context);
@@ -39,7 +40,7 @@ typedef GameState (*StateFunction)(GameContext *);
 static StateFunction dispatch[STATE_COUNT] = {
     [STATE_SPLASH] = state_splash,
     [STATE_MENU] = state_menu,
-    [STATE_SETTINGS] = state_settings,
+    [STATE_CONTROLS] = state_controls,
     [STATE_GAME] = state_game,
     [STATE_AIM] = state_aim,
     [STATE_FLIGHT] = state_flight,
@@ -190,21 +191,37 @@ static GameState state_menu(GameContext *context) {
     renderer_flip();
 
     if (action == MENU_ACTION_PLAY) return STATE_GAME;
-    if (action == MENU_ACTION_SETTINGS) { settings_origin = STATE_MENU; return STATE_SETTINGS; }
+    if (action == MENU_ACTION_CONTROLS) { controls_origin = STATE_MENU; return STATE_CONTROLS; }
     if (action == MENU_ACTION_EXIT) return STATE_QUIT;
     return STATE_MENU;
 }
 
-static GameState state_settings(GameContext *context) {
+static GameState state_controls(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
+
+    bool lb_click = false;
+    bool mouse_moved = false;
 
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
+        if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
+        if (event.type == EVENT_MOUSE_MOVE) mouse_moved = true;
     }
 
-    if (input_is_key_pressed(KEY_ESC)) return settings_origin;
-    return STATE_SETTINGS;
+    if (input_is_key_pressed(KEY_ESC)) return controls_origin;
+
+    bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
+    int16_t mx = mouse_moved ? input_get_mouse_x() : -1;
+    int16_t my = mouse_moved ? input_get_mouse_y() : -1;
+    ControlsAction action = controls_update(mx, my, lb_click, confirm);
+
+    renderer_clear();
+    controls_draw();
+    renderer_flip();
+
+    if (action == CONTROLS_ACTION_BACK) return controls_origin;
+    return STATE_CONTROLS;
 }
 
 static GameState state_game(GameContext *context) {
@@ -394,7 +411,7 @@ static GameState state_pause(GameContext *context) {
     renderer_flip();
 
     if (action == PAUSE_ACTION_RESUME) return STATE_AIM;
-    if (action == PAUSE_ACTION_HOW_TO_PLAY) { settings_origin = STATE_PAUSE; return STATE_SETTINGS; }
+    if (action == PAUSE_ACTION_CONTROLS) { controls_origin = STATE_PAUSE; return STATE_CONTROLS; }
     if (action == PAUSE_ACTION_EXIT_MENU) return STATE_MENU;
     return STATE_PAUSE;
 }
