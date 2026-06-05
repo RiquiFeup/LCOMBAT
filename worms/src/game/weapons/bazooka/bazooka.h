@@ -18,7 +18,7 @@ typedef struct Bazooka Bazooka;
  * @param vy Initial Y velocity.
  * @return Pointer to the newly created Bazooka, or NULL on failure.
  */
-Bazooka* bazooka_create(double x, double y, double vx, double vy);
+Bazooka* bazooka_create(int32_t x, int32_t y, double vx, double vy);
 
 /**
  * @brief Destroys a bazooka projectile and frees its resources.
