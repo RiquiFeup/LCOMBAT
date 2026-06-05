@@ -2,6 +2,7 @@
 
 #include "../engine/ui/ui_menu.h"
 #include "../engine/graphics/renderer.h"
+#include "../engine/graphics/sprite.h"
 #include "../assets/assets.h"
 #include "../config.h"
 
@@ -10,11 +11,24 @@ static const MenuAction actions[] = {MENU_ACTION_PLAY, MENU_ACTION_CONTROLS, MEN
 
 static UiMenu *menu = NULL;
 
+// Returns the Y of the button block (first button when logo present, title when not).
+static int btn_y(void) {
+    const Sprite *logo = assets_get_logo_menu();
+    if (logo != NULL) {
+        int logo_h      = (int)sprite_get_height(logo);
+        int btn_block_h = 3 * MENU_BTN_H + 2 * MENU_BTN_GAP;
+        int top         = (SCREEN_H - logo_h - MENU_LOGO_GAP - btn_block_h) / 2;
+        return top + logo_h + MENU_LOGO_GAP;
+    }
+    return (SCREEN_H - MENU_TITLE_H - 3 * (MENU_BTN_H + MENU_BTN_GAP) - MENU_BTN_GAP) / 2;
+}
+
 static UiMenu *get_menu(void) {
     if (menu != NULL) return menu;
-    int y = (SCREEN_H - MENU_TITLE_H - 3 * (MENU_BTN_H + MENU_BTN_GAP) - MENU_BTN_GAP) / 2;
-    menu = ui_menu_create(SCREEN_W / 2, y, MENU_BTN_W, MENU_BTN_H, MENU_BTN_GAP,
-                          GAME_TITLE_TEXT, labels, 3);
+    const Sprite *logo = assets_get_logo_menu();
+    const char   *title = (logo != NULL) ? NULL : GAME_TITLE_TEXT;
+    menu = ui_menu_create(SCREEN_W / 2, btn_y(), MENU_BTN_W, MENU_BTN_H, MENU_BTN_GAP,
+                          title, labels, 3);
     return menu;
 }
 
@@ -28,8 +42,19 @@ void menu_draw(void) {
 
     menu_draw_bg();
 
-    int menu_h = MENU_TITLE_H + MENU_BTN_GAP + 3 * MENU_BTN_H + 2 * MENU_BTN_GAP;
-    int y = (SCREEN_H - MENU_TITLE_H - 3 * (MENU_BTN_H + MENU_BTN_GAP) - MENU_BTN_GAP) / 2;
+    const Sprite *logo = assets_get_logo_menu();
+    int y      = btn_y();
+    int menu_h;
+
+    if (logo != NULL) {
+        int logo_w = (int)sprite_get_width(logo);
+        int logo_h = (int)sprite_get_height(logo);
+        renderer_draw_sprite(logo, (SCREEN_W - logo_w) / 2, y - MENU_LOGO_GAP - logo_h);
+        menu_h = 3 * MENU_BTN_H + 2 * MENU_BTN_GAP;
+    } else {
+        menu_h = MENU_TITLE_H + MENU_BTN_GAP + 3 * MENU_BTN_H + 2 * MENU_BTN_GAP;
+    }
+
     int bx = SCREEN_W / 2 - MENU_BTN_W / 2 - MENU_BACKDROP_PAD;
     int by = y - MENU_BACKDROP_PAD;
     int bw = MENU_BTN_W + 2 * MENU_BACKDROP_PAD;

@@ -123,6 +123,7 @@
 #define GAME_TITLE_TEXT        "LCOMBAT"
 
 /* ── Generic menu layout ─────────────────────────────────────────────── */
+#define MENU_LOGO_GAP     20   /* gap between logo and button block in main menu */
 #define MENU_TITLE_H      48
 #define MENU_BTN_W       220
 #define MENU_BTN_H        56
