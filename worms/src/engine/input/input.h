@@ -18,6 +18,7 @@ typedef enum {
     KEY_ESC,
     KEY_1,
     KEY_2,
+    KEY_Q,
     KEY_COUNT   /* sentinel — not a real key; sizes the key_states array */
 } InputKey;
 
