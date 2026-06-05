@@ -8,6 +8,7 @@
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
 #include "../../menu/menu.h"
+#include "../../menu/pause_menu.h"
 #include "../game_viewer.h"
 #include "../game_controller.h"
 #include "../worm/worm_controller.h"
@@ -19,6 +20,8 @@ static int pause_cooldown = 0;
 static double aim_angle = 0.0;
 static int aim_power = 0;
 static bool space_held = false;
+
+static GameState settings_origin = STATE_MENU;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -161,6 +164,7 @@ static GameState state_menu(GameContext *context) {
     if (nav_cooldown > 0) nav_cooldown--;
 
     bool lb_click = false;
+    bool mouse_moved = false;
     int nav_delta = 0;
     bool confirm = false;
 
@@ -168,6 +172,7 @@ static GameState state_menu(GameContext *context) {
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
         if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
+        if (event.type == EVENT_MOUSE_MOVE) mouse_moved = true;
     }
 
     if (nav_cooldown == 0) {
@@ -176,14 +181,16 @@ static GameState state_menu(GameContext *context) {
     }
     confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
 
-    MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
+    int16_t mx = mouse_moved ? input_get_mouse_x() : -1;
+    int16_t my = mouse_moved ? input_get_mouse_y() : -1;
+    MenuAction action = menu_update(mx, my, lb_click, nav_delta, confirm);
 
     renderer_clear();
     menu_draw();
     renderer_flip();
 
     if (action == MENU_ACTION_PLAY) return STATE_GAME;
-    if (action == MENU_ACTION_SETTINGS) return STATE_SETTINGS;
+    if (action == MENU_ACTION_SETTINGS) { settings_origin = STATE_MENU; return STATE_SETTINGS; }
     if (action == MENU_ACTION_EXIT) return STATE_QUIT;
     return STATE_MENU;
 }
@@ -196,7 +203,7 @@ static GameState state_settings(GameContext *context) {
         event_queue_pop(queue, &event);
     }
 
-    if (input_is_key_pressed(KEY_ESC)) return STATE_MENU;
+    if (input_is_key_pressed(KEY_ESC)) return settings_origin;
     return STATE_SETTINGS;
 }
 
@@ -352,20 +359,43 @@ static GameState state_turn_end(GameContext *context) {
 
 static GameState state_pause(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
+    static int nav_cooldown = 0;
 
     if (pause_cooldown > 0) pause_cooldown--;
+    if (nav_cooldown > 0) nav_cooldown--;
+
+    bool lb_click = false;
+    bool mouse_moved = false;
+    int nav_delta = 0;
+    bool confirm = false;
 
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
+        if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
+        if (event.type == EVENT_MOUSE_MOVE) mouse_moved = true;
     }
 
-    if (pause_cooldown == 0 &&
-        (input_is_key_pressed(KEY_ESC) || input_is_key_pressed(KEY_ENTER))) {
-        return STATE_AIM;
+    if (pause_cooldown == 0) {
+        if (input_is_key_pressed(KEY_ESC)) return STATE_AIM;
+        if (nav_cooldown == 0) {
+            if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+            else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+        }
+        confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
     }
 
-    game_viewer_draw(viewer, context);
+    int16_t mx = mouse_moved ? input_get_mouse_x() : -1;
+    int16_t my = mouse_moved ? input_get_mouse_y() : -1;
+    PauseAction action = pause_menu_update(mx, my, lb_click, nav_delta, confirm);
+
+    game_viewer_draw_scene(viewer, context);
+    pause_menu_draw();
+    renderer_flip();
+
+    if (action == PAUSE_ACTION_RESUME) return STATE_AIM;
+    if (action == PAUSE_ACTION_HOW_TO_PLAY) { settings_origin = STATE_PAUSE; return STATE_SETTINGS; }
+    if (action == PAUSE_ACTION_EXIT_MENU) return STATE_MENU;
     return STATE_PAUSE;
 }
 

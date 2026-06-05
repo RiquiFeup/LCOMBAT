@@ -44,7 +44,7 @@ void game_viewer_destroy(GameViewer *gv) {
   free(gv);
 }
 
-static void draw_scene(GameViewer *gv, const GameContext *context) {
+void game_viewer_draw_scene(GameViewer *gv, const GameContext *context) {
   renderer_clear();
 
   renderer_draw_sprite(assets_get_background(), 0, 0);
@@ -79,14 +79,14 @@ static void draw_scene(GameViewer *gv, const GameContext *context) {
 
 void game_viewer_draw(GameViewer *gv, const GameContext *context) {
   if (gv == NULL || context == NULL) return;
-  draw_scene(gv, context);
+  game_viewer_draw_scene(gv, context);
   renderer_flip();
 }
 
 void game_viewer_draw_aimed(GameViewer *gv, const GameContext *context, double aim_angle, int aim_power) {
   if (gv == NULL || context == NULL) return;
 
-  draw_scene(gv, context);
+  game_viewer_draw_scene(gv, context);
 
   aim_viewer_draw(game_context_get_active_worm(context), aim_angle, aim_power);
 
