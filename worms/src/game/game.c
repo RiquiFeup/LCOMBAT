@@ -21,20 +21,28 @@ struct GameContext {
   uint32_t    turn_ticks;
 };
 
+static void init_worms(GameContext *context) {
+  context->worms[0] = worm_create(WORM0_START_X, WORM0_START_Y);
+  context->worms[1] = worm_create(WORM1_START_X, WORM1_START_Y);
+  context->current_player = 0;
+}
+
+static void init_objects(GameContext *context) {
+  context->projectile     = NULL;
+  context->bazooka        = NULL;
+  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
+    context->explosions[i] = NULL;
+  }
+}
+
 GameContext *game_context_create(void) {
   GameContext *context = malloc(sizeof(GameContext));
   if (context == NULL) return NULL;
 
   context->queue = event_queue_create(EVENT_QUEUE_CAPACITY);
   context->cursor = cursor_create();
-  context->worms[0] = worm_create(WORM0_START_X, WORM0_START_Y);
-  context->worms[1] = worm_create(WORM1_START_X, WORM1_START_Y);
-  context->current_player = 0;
-  context->projectile     = NULL;
-  context->bazooka        = NULL;
-  for (int i = 0; i < MAX_EXPLOSIONS; i++) {
-    context->explosions[i] = NULL;
-  }
+  init_worms(context);
+  init_objects(context);
   context->water = water_create(WATER_LEVEL_Y);
   context->turn_ticks = TURN_DURATION_TICKS;
 

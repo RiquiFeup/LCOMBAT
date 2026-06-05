@@ -19,15 +19,15 @@
     }
   }
 
-  void worm_controller_apply_command(Worm *worm, WormCommand command) {
-    switch (command) {
-      case WORM_COMMAND_MOVE_LEFT:
-        worm_set_vx(worm, -WORM_MOVE_SPEED);
-        break;
+void worm_controller_apply_command(Worm *worm, WormCommand command) {
+  switch (command) {
+    case WORM_COMMAND_MOVE_LEFT:
+      worm_set_vx(worm, -WORM_MOVE_SPEED);
+      break;
 
-      case WORM_COMMAND_MOVE_RIGHT:
-        worm_set_vx(worm, WORM_MOVE_SPEED);
-        break;
+    case WORM_COMMAND_MOVE_RIGHT:
+      worm_set_vx(worm, WORM_MOVE_SPEED);
+      break;
 
     case WORM_COMMAND_JUMP:
       worm_jump(worm);
@@ -36,6 +36,7 @@
       if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
         worm_set_weapon(worm, WEAPON_BAZOOKA);
         worm_set_state(worm, WORM_WEAPON_PULL);
+        worm_set_vx(worm, 0);
       } else if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_BAZOOKA) {
         worm_set_state(worm, WORM_IDLE);
       }
@@ -44,6 +45,7 @@
       if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
         worm_set_weapon(worm, WEAPON_GRENADE);
         worm_set_state(worm, WORM_WEAPON_PULL);
+        worm_set_vx(worm, 0);
       } else if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_GRENADE) {
         worm_set_state(worm, WORM_IDLE);
       }
@@ -54,19 +56,19 @@
   }
 }
 
-  void worm_controller_apply_keys(Worm *worm) {
-    if (input_is_key_pressed(KEY_LEFT)) {
-      worm_controller_apply_command(worm, WORM_COMMAND_MOVE_LEFT);
-    }
-    else if (input_is_key_pressed(KEY_RIGHT)) {
-      worm_controller_apply_command(worm, WORM_COMMAND_MOVE_RIGHT);
-    }
-    else {
-      worm_controller_apply_command(worm, WORM_COMMAND_NONE);
-    }
-
-    if (input_is_key_pressed(KEY_SPACE)) {
-      worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
-    }
+void worm_controller_apply_keys(Worm *worm) {
+  if (input_is_key_pressed(KEY_LEFT)) {
+    worm_controller_apply_command(worm, WORM_COMMAND_MOVE_LEFT);
   }
+  else if (input_is_key_pressed(KEY_RIGHT)) {
+    worm_controller_apply_command(worm, WORM_COMMAND_MOVE_RIGHT);
+  }
+  else {
+    worm_controller_apply_command(worm, WORM_COMMAND_NONE);
+  }
+
+  if (input_is_key_pressed(KEY_SPACE)) {
+    worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
+  }
+}
   
