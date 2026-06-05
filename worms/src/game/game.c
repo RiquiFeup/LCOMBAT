@@ -1,16 +1,11 @@
 #include "game.h"
 
 #include <stdlib.h>
-#include <stdbool.h>
 
 #include "../config.h"
 #include "terrain/terrain.h"
 
 #define WORM_START_Y 400
-#define TEAM0_WORM0_START_X 120
-#define TEAM0_WORM1_START_X 220
-#define TEAM1_WORM0_START_X 580
-#define TEAM1_WORM1_START_X 680
 
 static const int worm_spawn_x[MAX_WORMS] = {
   TEAM0_WORM0_START_X,
@@ -112,7 +107,7 @@ GameContext *game_context_create(void) {
   context->water = water_create(WATER_LEVEL_Y);
   context->turn_ticks = TURN_DURATION_TICKS;
 
-  if (context->queue == NULL || context->cursor == NULL) {
+  if (context->queue == NULL || context->cursor == NULL || context->water == NULL) {
     game_context_destroy(context);
     return NULL;
   }
@@ -159,10 +154,6 @@ Worm *game_context_get_worm(const GameContext *context, int index){
   return context->worms[index];
 }
 
-int game_context_get_current_player(const GameContext *context){
-  return game_context_get_active_worm_index(context);
-}
-
 int game_context_get_current_team(const GameContext *context) {
   if (context == NULL) return 0;
   return context->current_team;
@@ -202,6 +193,22 @@ int game_context_select_worm(GameContext *context, int worm_index) {
 
   context->selected_worm[context->current_team] = worm_index;
   return 0;
+}
+
+int game_context_select_worm_at_position(GameContext *context, int16_t x, int16_t y) {
+  if (context == NULL || x < 0 || y < 0) return 1;
+
+  for (int i = 0; i < MAX_WORMS; i++) {
+    Worm *worm = game_context_get_worm(context, i);
+    if (game_context_get_worm_team(i) != context->current_team || !worm_is_alive(worm)) continue;
+
+    Hitbox hitbox = worm_get_hitbox(worm);
+    if (hitbox_contains_point(&hitbox, (uint16_t) x, (uint16_t) y)) {
+      return game_context_select_worm(context, i);
+    }
+  }
+
+  return 1;
 }
 
 Projectile *game_context_get_projectile(const GameContext *context){
@@ -272,10 +279,6 @@ void game_context_tick(GameContext *context) {
 void game_context_reset_turn(GameContext *context) {
   if (context == NULL) return;
   context->turn_ticks = TURN_DURATION_TICKS;
-}
-
-void game_context_next_player(GameContext *context) {
-  game_context_next_team_turn(context);
 }
 
 void game_context_next_team_turn(GameContext *context) {

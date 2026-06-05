@@ -61,12 +61,14 @@ bool game_context_is_team_alive(const GameContext *context, int team);
 int game_context_select_worm(GameContext *context, int worm_index);
 
 /**
+ * @brief Selects a living current-team worm containing a screen position.
+ */
+int game_context_select_worm_at_position(GameContext *context, int16_t x, int16_t y);
+
+/**
  * @brief Advances to the next living team's turn and resets the timer.
  */
 void game_context_next_team_turn(GameContext *context);
-
-int game_context_get_current_player(const GameContext *context);
-void game_context_next_player(GameContext *context);
 
 Projectile *game_context_get_projectile(const GameContext *context);
 void game_context_set_projectile(GameContext *context, Projectile *projectile);
