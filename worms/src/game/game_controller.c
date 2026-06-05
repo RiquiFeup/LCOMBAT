@@ -8,6 +8,7 @@
 #include "explosion/explosion_controller.h"
 #include "water/water_controller.h"
 #include "weapons/bazooka/bazooka_controller.h"
+#include "weapons/grenade/grenade_controller.h"
 
 void game_controller_handle_event(GameContext *context, const GameEvent *event) {
   if (context == NULL || event == NULL) return;
@@ -24,5 +25,6 @@ void game_controller_handle_event(GameContext *context, const GameEvent *event) 
     explosion_controller_tick_all(context);
     water_controller_tick(game_context_get_water(context), context);
     bazooka_controller_tick(context, game_context_get_bazooka(context));
+    grenade_controller_tick(context, game_context_get_grenade(context));
   }
 }

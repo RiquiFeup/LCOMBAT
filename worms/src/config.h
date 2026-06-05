@@ -36,6 +36,15 @@
 #define MISSILE_ANGLE_COUNT      32      
 #define MISSILE_SPRITE_SIZE      60
 
+#define GRENADE_DAMAGE                     50
+#define GRENADE_EXPLOSION_RADIUS           40
+#define GRENADE_SPEED                      15.0       
+#define GRENADE_SPRITE_SIZE                60
+#define GRENADE_EXPLOSION_TICKS            180
+#define GRENADE_RESTITUTION                0.6
+#define GRENADE_FRICTION                   0.95
+#define GRENADE_SELF_COLLISION_GRACE_TICKS 10
+
 #define WORM_MOVE_SPEED 0.2
 #define WORM_JUMP_SPEED 7.0
 #define WORM_GRAVITY 0.6
