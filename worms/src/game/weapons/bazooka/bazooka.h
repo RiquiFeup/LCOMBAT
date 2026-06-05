@@ -52,4 +52,16 @@ bool bazooka_is_active(const Bazooka *bazooka);
  */
 void bazooka_deactivate(Bazooka *bazooka);
 
+struct GameContext;
+
+/**
+ * @brief Checks collision for the bazooka projectile against terrain, water and worms.
+ * @param bazooka Pointer to the Bazooka.
+ * @param ctx Pointer to the GameContext.
+ * @param out_cx Pointer to store the collision X coordinate.
+ * @param out_cy Pointer to store the collision Y coordinate.
+ * @return true if collision detected, false otherwise.
+ */
+bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, int *out_cx, int *out_cy);
+
 #endif /* BAZOOKA_H */

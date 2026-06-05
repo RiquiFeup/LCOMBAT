@@ -4,6 +4,7 @@
 
 struct Bazooka {
     Projectile *projectile;
+    uint32_t ticks;
 };
 
 Bazooka* bazooka_create(double x, double y, double vx, double vy) {
@@ -16,6 +17,7 @@ Bazooka* bazooka_create(double x, double y, double vx, double vy) {
         return NULL;
     }
 
+    bazooka->ticks = 0;
     return bazooka;
 }
 
@@ -28,6 +30,7 @@ void bazooka_destroy(Bazooka *bazooka) {
 void bazooka_update(Bazooka *bazooka) {
     if (bazooka == NULL || !bazooka_is_active(bazooka)) return;
     projectile_update(bazooka->projectile, SCREEN_W, SCREEN_H);
+    bazooka->ticks++;
 }
 
 Projectile* bazooka_get_projectile(const Bazooka *bazooka) {
@@ -43,4 +46,35 @@ bool bazooka_is_active(const Bazooka *bazooka) {
 void bazooka_deactivate(Bazooka *bazooka) {
     if (bazooka == NULL) return;
     projectile_deactivate(bazooka->projectile);
+}
+
+#include "../../game.h"
+#include "../../terrain/terrain.h"
+
+bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, int *out_cx, int *out_cy) {
+    if (bazooka == NULL || ctx == NULL) return false;
+    Projectile *p = bazooka->projectile;
+    if (p == NULL) return false;
+
+    Hitbox hb = projectile_get_hitbox(p);
+    int cx = hb.x + hb.width / 2;
+    int cy = hb.y + hb.height / 2;
+
+    if (out_cx) *out_cx = cx;
+    if (out_cy) *out_cy = cy;
+
+    if (cy >= WATER_LEVEL_Y) return true;
+    if (terrain_collides(cx, cy)) return true;
+
+    for (int i = 0; i < MAX_WORMS; i++) {
+        Worm *w = game_context_get_worm(ctx, i);
+        if (w != NULL && worm_is_alive(w)) {
+            if (w == game_context_get_active_worm(ctx) && bazooka->ticks < 10) continue;
+
+            Hitbox whb = worm_get_hitbox(w);
+            if (hitbox_intersects(&hb, &whb)) return true;
+        }
+    }
+
+    return false;
 }
