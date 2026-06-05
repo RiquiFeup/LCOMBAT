@@ -17,6 +17,7 @@ PROG=proj
 .PATH: ${.CURDIR}/src/game/water
 .PATH: ${.CURDIR}/src/game/weapons/bazooka
 .PATH: ${.CURDIR}/src/game/weapons/grenade
+.PATH: ${.CURDIR}/src/game/weapons/utils
 .PATH: ${.CURDIR}/src/game/weapons
 .PATH: ${.CURDIR}/src/engine/event
 .PATH: ${.CURDIR}/src/engine/graphics
@@ -92,6 +93,7 @@ CFLAGS += -pedantic -D_LCOM_OPTIMIZED_ -O2 -Wall -Wextra \
           -I${.CURDIR}/src/game/weapons \
           -I${.CURDIR}/src/game/weapons/bazooka \
           -I${.CURDIR}/src/game/weapons/grenade \
+          -I${.CURDIR}/src/game/weapons/utils \
           -I${.CURDIR}/src/engine/event \
           -I${.CURDIR}/src/engine/graphics \
           -I${.CURDIR}/src/engine/input \

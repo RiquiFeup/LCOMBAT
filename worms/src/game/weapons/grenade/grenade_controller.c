@@ -7,7 +7,7 @@
 #include "../../explosion/explosion_controller.h"
 #include "../../worm/worm.h"
 
-#include "../weapon_physics_utils.h"
+#include "../utils/weapon_physics_utils.h"
 
 #define GRENADE_EXPLOSION_TICKS 180
 #define GRENADE_RESTITUTION     0.6

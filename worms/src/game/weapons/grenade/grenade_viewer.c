@@ -1,6 +1,6 @@
 #include "grenade_viewer.h"
 #include "../../../assets/assets.h"
-#include "../weapon_viewer_utils.h"
+#include "../utils/weapon_viewer_utils.h"
 #include <stddef.h>
 
 void grenade_viewer_draw(const Grenade *grenade) {

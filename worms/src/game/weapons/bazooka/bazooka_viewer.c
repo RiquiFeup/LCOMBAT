@@ -1,6 +1,6 @@
 #include "bazooka_viewer.h"
 #include "../../../assets/assets.h"
-#include "../weapon_viewer_utils.h"
+#include "../utils/weapon_viewer_utils.h"
 #include <stddef.h>
 
 void bazooka_viewer_draw(const Bazooka *bazooka) {
