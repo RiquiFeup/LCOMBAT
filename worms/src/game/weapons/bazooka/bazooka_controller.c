@@ -46,7 +46,7 @@ void bazooka_controller_tick(GameContext *context, Bazooka *bazooka) {
     if (collided) {
         bazooka_deactivate(bazooka);
         terrain_explode(cx, cy, BAZOOKA_EXPLOSION_RADIUS);
-        Explosion *e = explosion_create(cx, cy, 30); /* 30 ticks duration */
+        Explosion *e = explosion_create(cx, cy, EXPLOSION_DURATION_TICKS);
         if (e != NULL) {
             game_context_add_explosion(context, e);
         }
