@@ -10,11 +10,11 @@
 // Available modes (defined in vbe.h):
 //   MODE_105 → 1024×768,  indexed,  8 bpp
 //   MODE_110 → 640×480,   direct,  15 bpp
-//   MODE_115 → 800×600,   direct,  24 bpp (use XPM_8_8_8)
+//   MODE_115 → 800×600,   direct,  24 bpp
 //   MODE_11A → 1280×1024, direct,  16 bpp (use XPM_5_6_5)
 //   MODE_14C → 1152×864,  direct,  32 bpp (use XPM_8_8_8_8)
 #define GAME_VIDEO_MODE   MODE_115
-#define GAME_XPM_TYPE     XPM_8_8_8_8
+#define GAME_XPM_TYPE     XPM_8_8_8_8 /* Sprite storage uses uint32_t pixels; renderer writes 24bpp. */
 
 #define SCREEN_W  800
 #define SCREEN_H  600
@@ -36,15 +36,25 @@
 #define BAZOOKA_TEAM_INVULNERABLE_TICKS 4
 #define WEAPON_MUZZLE_OFFSET_X   30
 #define WEAPON_MUZZLE_OFFSET_Y   (WORM_HITBOX_HEIGHT / 2)
+#define WEAPON_AIM_MAX_POWER     100
+#define WEAPON_AIM_PREVIEW_STEPS 20
+#define WEAPON_AIM_DOT_INTERVAL  4
+#define WEAPON_AIM_DOT_SIZE      3
+#define WEAPON_AIM_BAR_W         40
+#define WEAPON_AIM_BAR_H         6
+#define WEAPON_AIM_BAR_OFFSET_X  20
+#define WEAPON_AIM_BAR_OFFSET_Y  14
 #define BAZOOKA_MUZZLE_OFFSET_X  WEAPON_MUZZLE_OFFSET_X
 #define BAZOOKA_MUZZLE_OFFSET_Y  WEAPON_MUZZLE_OFFSET_Y
 #define MISSILE_ANGLE_COUNT      32
 #define MISSILE_SPRITE_SIZE      60
+#define MISSILE_HITBOX_SIZE      14
 
 #define GRENADE_DAMAGE                     50
 #define GRENADE_EXPLOSION_RADIUS           40
 #define GRENADE_SPEED                      15.0
 #define GRENADE_SPRITE_SIZE                60
+#define GRENADE_HITBOX_SIZE                14
 #define GRENADE_EXPLOSION_TICKS            180
 #define GRENADE_RESTITUTION                0.6
 #define GRENADE_FRICTION                   0.95
@@ -58,7 +68,7 @@
 #define WORM_INITIAL_HEALTH 100
 
 #define MAX_TEAMS 2
-#define WORMS_PER_TEAM 2
+#define WORMS_PER_TEAM 5
 #define MAX_WORMS (MAX_TEAMS * WORMS_PER_TEAM)
 
 #define TEAM0_WORM0_START_X 120

@@ -186,13 +186,6 @@ void worm_jump(Worm *worm) {
   worm->state = WORM_JUMP;
 }
 
-void worm_update(Worm *worm) {
-  if (worm == NULL || !worm_is_alive(worm)) return;
-
-  worm->y += worm->vy;
-  worm->vy += WORM_GRAVITY;
-}
-
 WeaponType worm_get_weapon(const Worm *worm) {
   if (worm == NULL) return WEAPON_NONE;
   return worm->current_weapon;

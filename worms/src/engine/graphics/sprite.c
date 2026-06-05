@@ -3,7 +3,7 @@
 struct Sprite {
     uint16_t width;
     uint16_t height;
-    uint32_t *colors;  // ARGB pixel array (XPM sprites); NULL for solid sprites
+    uint32_t *colors;  // NULL for solid sprites
 };
 
 uint16_t sprite_get_width(const Sprite *sprite) {

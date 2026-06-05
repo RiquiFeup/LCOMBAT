@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BITWISE_H
+#define BITWISE_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,3 +36,5 @@ uint8_t msb(uint16_t wide_msk);
  * ends at the sentinel `MSK_END` value, by convention.
  */
 uint8_t mask(int pos, ...);
+
+#endif /* BITWISE_H */

@@ -1,7 +1,7 @@
 #include "event_queue.h"
 #include <stdlib.h>
 
-struct EventQueue { //ring buffer queue, muito basicamente um array circular
+struct EventQueue {
     GameEvent *events;
     uint16_t capacity;
     uint16_t head;
@@ -10,6 +10,8 @@ struct EventQueue { //ring buffer queue, muito basicamente um array circular
 };
 
 EventQueue *event_queue_create(uint16_t capacity) {
+    if (capacity == 0) return NULL;
+
     EventQueue *q = malloc(sizeof(EventQueue));
     if (q == NULL) return NULL;
 
@@ -43,8 +45,8 @@ bool event_queue_full(const EventQueue *q) {
 }
 
 int event_queue_push(EventQueue *q, GameEvent *event) {
-    if (q == NULL || event == NULL) return -1;
-    if (event_queue_full(q)) return -1;
+    if (q == NULL || event == NULL) return 1;
+    if (event_queue_full(q)) return 1;
     q->count++;
     q->events[q->tail] = *event;
     q->tail = (q->tail + 1) % q->capacity;
@@ -52,8 +54,8 @@ int event_queue_push(EventQueue *q, GameEvent *event) {
 }
 
 int event_queue_pop(EventQueue *q, GameEvent *event) {
-    if (q == NULL || event == NULL) return -1;
-    if (event_queue_empty(q)) return -1;
+    if (q == NULL || event == NULL) return 1;
+    if (event_queue_empty(q)) return 1;
     *event = q->events[q->head];
     q->head = (q->head + 1) % q->capacity;
     q->count--;

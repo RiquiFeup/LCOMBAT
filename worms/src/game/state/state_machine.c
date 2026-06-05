@@ -56,9 +56,14 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_TURN_END] = state_turn_end,
     [STATE_PAUSE] = state_pause,
     [STATE_GAME_OVER] = state_game_over,
-    [STATE_QUIT] = state_game_over,
 };
 
+static void sync_cursor_from_input(GameContext *context) {
+    Cursor *cursor = game_context_get_cursor(context);
+    if (cursor == NULL) return;
+
+    cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
+}
 
 static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_bit, uint32_t mouse_bit) {
     GameEvent event;
@@ -96,6 +101,8 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
 }
 
 void state_machine_run(GameContext *context) {
+    if (context == NULL) return;
+
     viewer = game_viewer_create();
     if (viewer == NULL) return;
 
@@ -110,7 +117,7 @@ void state_machine_run(GameContext *context) {
         return;
     }
 
-    uint32_t irq_kbd   = BIT(kbd_bit);
+    uint32_t irq_kbd = BIT(kbd_bit);
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
 
@@ -138,8 +145,8 @@ void state_machine_run(GameContext *context) {
 
                 GameState next = dispatch[cur](context);
                 if (next != cur) {
-                    if (next == STATE_MENU)     menu_cooldown     = PAUSE_COOLDOWN_TICKS;
-                    if (next == STATE_PAUSE)    pause_cooldown    = PAUSE_COOLDOWN_TICKS;
+                    if (next == STATE_MENU) menu_cooldown = PAUSE_COOLDOWN_TICKS;
+                    if (next == STATE_PAUSE) pause_cooldown = PAUSE_COOLDOWN_TICKS;
                     if (next == STATE_CONTROLS) controls_cooldown = PAUSE_COOLDOWN_TICKS;
                 }
                 cur = next;
@@ -196,6 +203,7 @@ static GameState state_menu(GameContext *context) {
 
     MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
+    sync_cursor_from_input(context);
     renderer_clear();
     menu_draw();
     cursor_viewer_draw(game_context_get_cursor(context));
@@ -221,6 +229,7 @@ static GameState state_controls(GameContext *context) {
     }
 
     if (controls_cooldown > 0) {
+        sync_cursor_from_input(context);
         renderer_clear();
         controls_draw();
         cursor_viewer_draw(game_context_get_cursor(context));
@@ -233,6 +242,7 @@ static GameState state_controls(GameContext *context) {
     bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
     ControlsAction action = controls_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, confirm);
 
+    sync_cursor_from_input(context);
     renderer_clear();
     controls_draw();
     cursor_viewer_draw(game_context_get_cursor(context));
@@ -371,10 +381,7 @@ static GameState state_flight(GameContext *context) {
 
     if (!any_active) return STATE_EXPLOSION;
 
-    Cursor *cursor = game_context_get_cursor(context);
-    if (cursor != NULL) {
-        cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
-    }
+    sync_cursor_from_input(context);
     game_viewer_draw(viewer, context);
     return STATE_FLIGHT;
 }
@@ -400,10 +407,11 @@ static GameState state_explosion(GameContext *context) {
 }
 
 static GameState state_turn_end(GameContext *context) {
-    if (!game_context_is_team_alive(context, 0) ||
-        !game_context_is_team_alive(context, 1)) {
-        return STATE_GAME_OVER;
+    int living_teams = 0;
+    for (int team = 0; team < MAX_TEAMS; team++) {
+        if (game_context_is_team_alive(context, team)) living_teams++;
     }
+    if (living_teams <= 1) return STATE_GAME_OVER;
 
     Worm *active = game_context_get_active_worm(context);
     if (active != NULL) {
@@ -445,6 +453,7 @@ static GameState state_pause(GameContext *context) {
 
     PauseAction action = pause_menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
+    sync_cursor_from_input(context);
     game_viewer_draw_scene(viewer, context);
     pause_menu_draw();
     cursor_viewer_draw(game_context_get_cursor(context));

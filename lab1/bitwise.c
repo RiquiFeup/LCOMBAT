@@ -4,7 +4,7 @@
 #define TODO return 255
 
 uint8_t clear(uint8_t msk, int pos) {
-  uint8_t res = 0b00000001;
+  uint8_t res = 1U;
   res <<= pos;
   res = ~res;
   res &= msk;
@@ -12,14 +12,14 @@ uint8_t clear(uint8_t msk, int pos) {
 }
 
 uint8_t set(uint8_t msk, int pos) {
-  uint8_t res = 0b00000001;
+  uint8_t res = 1U;
   res <<= pos;
   res |= msk;
   return res;
 }
 
 bool is_set(uint8_t msk, int pos) {
-  uint8_t res = 0b00000001;
+  uint8_t res = 1U;
   res <<= pos;
   res &= msk;
   res >>=pos;
@@ -28,7 +28,7 @@ bool is_set(uint8_t msk, int pos) {
 }
 
 uint8_t lsb(uint16_t wide_msk) {
-  uint8_t res = 0b0000;
+  uint8_t res = 0;
   res |= wide_msk;
   return res;
 }

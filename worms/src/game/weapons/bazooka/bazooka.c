@@ -1,7 +1,8 @@
 #include "bazooka.h"
 #include <stdlib.h>
 #include "../../../config.h"
-
+#include "../../game.h"
+#include "../../terrain/terrain.h"
 struct Bazooka {
     Projectile *projectile;
     uint32_t ticks;
@@ -11,7 +12,7 @@ Bazooka* bazooka_create(double x, double y, double vx, double vy) {
     Bazooka *bazooka = malloc(sizeof(Bazooka));
     if (bazooka == NULL) return NULL;
 
-    bazooka->projectile = projectile_create(x, y, vx, vy, MISSILE_SPRITE_SIZE, MISSILE_SPRITE_SIZE, BAZOOKA_DAMAGE);
+    bazooka->projectile = projectile_create(x, y, vx, vy, MISSILE_HITBOX_SIZE, MISSILE_HITBOX_SIZE, BAZOOKA_DAMAGE);
     if (bazooka->projectile == NULL) {
         free(bazooka);
         return NULL;
@@ -48,9 +49,6 @@ void bazooka_deactivate(Bazooka *bazooka) {
     projectile_deactivate(bazooka->projectile);
 }
 
-#include "../../game.h"
-#include "../../terrain/terrain.h"
-
 bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, int *out_cx, int *out_cy) {
     if (bazooka == NULL || ctx == NULL) return false;
     Projectile *p = bazooka->projectile;
@@ -64,7 +62,7 @@ bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, in
     if (out_cy) *out_cy = cy;
 
     if (cy >= WATER_LEVEL_Y) return true;
-    if (terrain_collides(cx, cy)) return true;
+    if (terrain_collides_hitbox(hb)) return true;
 
     int firing_team = game_context_get_current_team(ctx);
     for (int i = 0; i < MAX_WORMS; i++) {
@@ -76,7 +74,7 @@ bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, in
             }
 
             Hitbox whb = worm_get_damage_hitbox(w);
-            if (hitbox_contains_point(&whb, (uint16_t)cx, (uint16_t)cy)) return true;
+            if (hitbox_intersects(&hb, &whb)) return true;
         }
     }
 

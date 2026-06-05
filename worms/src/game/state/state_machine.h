@@ -15,9 +15,13 @@ typedef enum {
     STATE_PAUSE,
     STATE_GAME_OVER,
     STATE_QUIT,
-    STATE_COUNT //para n ficar hardcoded o numero de estados
+    STATE_COUNT /* Keeps the number of states centralized. */
 } GameState;
 
+/**
+ * @brief Runs the main game state machine.
+ * @param context Game context used by all states. NULL is rejected.
+ */
 void state_machine_run(GameContext *context);
 
 #endif

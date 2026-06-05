@@ -18,14 +18,21 @@ void aim_viewer_draw(const Worm *worm, double aim_angle, int aim_power) {
 
     Sprite *const *frames;
     uint8_t count;
+    double speed;
+    uint16_t projectile_size;
 
     if (wt == WEAPON_BAZOOKA) {
         frames = assets_get_missile_angles();
         count = assets_get_missile_angles_count();
+        speed = BAZOOKA_SPEED;
+        projectile_size = MISSILE_HITBOX_SIZE;
     } else {
         frames = assets_get_grenade_angles();
         count = assets_get_grenade_angles_count();
+        speed = GRENADE_SPEED;
+        projectile_size = GRENADE_HITBOX_SIZE;
     }
 
-    weapon_draw_aim_trajectory(wx, wy, aim_angle, aim_power, dir, frames, count);
+    weapon_draw_aim_trajectory(wx, wy, aim_angle, aim_power, dir, frames, count,
+                               speed, projectile_size);
 }

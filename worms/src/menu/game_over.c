@@ -1,13 +1,14 @@
 #include "game_over.h"
 
 #include "menu.h"
-#include "renderer.h"
-#include "font.h"
-#include "assets.h"
-#include "config.h"
 
-static const uint32_t team_colors[2] = { COLOR_TEAM_RED, COLOR_TEAM_BLUE };
-static const char *const team_names[2] = { "RED", "BLU" };
+#include "../engine/graphics/renderer.h"
+#include "../engine/graphics/font.h"
+#include "../assets/assets.h"
+#include "../config.h"
+
+static const uint32_t team_colors[MAX_TEAMS] = { COLOR_TEAM_RED, COLOR_TEAM_BLUE };
+static const char *const team_names[MAX_TEAMS] = { "RED", "BLU" };
 
 static void draw_panel(const Font *f, int px, int py, int team, int winner_team) {
     renderer_draw_rect(px - 2, py - 2,
@@ -55,10 +56,10 @@ void game_over_draw(int winner_team) {
     int total_h = GAME_OVER_PANEL_H + GAME_OVER_PROMPT_OFFSET_Y + hint_h;
     int py = (SCREEN_H - total_h) / 2;
 
-    int total_w = 2 * GAME_OVER_PANEL_W + GAME_OVER_PANEL_GAP;
+    int total_w = MAX_TEAMS * GAME_OVER_PANEL_W + (MAX_TEAMS - 1) * GAME_OVER_PANEL_GAP;
     int start_x = (SCREEN_W - total_w) / 2;
 
-    for (int team = 0; team < 2; team++) {
+    for (int team = 0; team < MAX_TEAMS; team++) {
         int px = start_x + team * (GAME_OVER_PANEL_W + GAME_OVER_PANEL_GAP);
         draw_panel(f, px, py, team, winner_team);
     }

@@ -70,6 +70,14 @@ static int load_one(Sprite **slot, xpm_map_t xpm) {
     return (*slot == NULL) ? 1 : 0;
 }
 
+static int load_logo_menu(void) {
+#ifdef HAVE_LOGO_XPM
+    return load_one(&s_logo_menu, (xpm_map_t)Logo_200x200);
+#else
+    return 0;
+#endif
+}
+
 int assets_init(void) {
 
 
@@ -319,9 +327,7 @@ int assets_init(void) {
     s_font = font_create(s_font_glyphs, FONT_CHAR_SPACING);
     if (s_font == NULL) return 1;
 
-#ifdef HAVE_LOGO_XPM
-    s_logo_menu = create_sprite_xpm((xpm_map_t)Logo_200x200);
-#endif
+    if (load_logo_menu() != 0) return 1;
 
     return 0;
 }

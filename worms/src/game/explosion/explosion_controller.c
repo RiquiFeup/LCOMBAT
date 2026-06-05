@@ -3,6 +3,7 @@
 #include "../terrain/terrain.h"
 #include <stddef.h>
 
+// Returns squared distance between two points.
 static int32_t dist_sq(int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
   int32_t dx = x2 - x1;
   int32_t dy = y2 - y1;
@@ -40,7 +41,7 @@ Explosion* explosion_controller_spawn(GameContext *ctx, int32_t x, int32_t y, in
     }
   }
 
-  Explosion *e = explosion_create(x, y, 30);
+  Explosion *e = explosion_create(x, y, EXPLOSION_DURATION_TICKS);
   if (e != NULL) {
     game_context_add_explosion(ctx, e);
   }
