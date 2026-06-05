@@ -1,14 +1,16 @@
 #include "state_machine.h"
 #include <lcom/lcf.h>
 #include <math.h>
-#include "input.h"
-#include "renderer.h"
-#include "menu.h"
-#include "game_viewer.h"
-#include "game_controller.h"
-#include "worm_controller.h"
+#include <stddef.h>
+#include "../../engine/input/input.h"
+#include "../../engine/graphics/renderer.h"
+#include "../../menu/menu.h"
+#include "../game_viewer.h"
+#include "../game_controller.h"
+#include "../worm/worm_controller.h"
 #include "../weapons/bazooka/bazooka_controller.h"
-#include "config.h"
+#include "../../config.h"
+#include "../../engine/physics/hitbox.h"
 
 static GameViewer *viewer;
 static int pause_cooldown = 0;
@@ -75,6 +77,27 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
             event_queue_push(eventQueue, &event);
         }
     }
+}
+
+static bool select_current_team_worm_at_cursor(GameContext *context, const Cursor *cursor) {
+    if (context == NULL || cursor == NULL) return false;
+
+    int16_t cursor_x = cursor_get_x(cursor);
+    int16_t cursor_y = cursor_get_y(cursor);
+    if (cursor_x < 0 || cursor_y < 0) return false;
+
+    int current_team = game_context_get_current_team(context);
+    for (int i = 0; i < MAX_WORMS; i++) {
+        Worm *worm = game_context_get_worm(context, i);
+        if (game_context_get_worm_team(i) != current_team || !worm_is_alive(worm)) continue;
+
+        Hitbox hitbox = worm_get_hitbox(worm);
+        if (hitbox_contains_point(&hitbox, (uint16_t) cursor_x, (uint16_t) cursor_y)) {
+            return game_context_select_worm(context, i) == 0;
+        }
+    }
+
+    return false;
 }
 
 void state_machine_run(GameContext *context) {
@@ -193,8 +216,7 @@ static GameState state_game(GameContext *context) {
 static GameState state_aim(GameContext *context) {
     EventQueue *queue = game_context_get_queue(context);
     Cursor *cursor = game_context_get_cursor(context);
-    int current = game_context_get_current_player(context);
-    Worm *active_worm = game_context_get_worm(context, current);
+    Worm *active_worm = game_context_get_active_worm(context);
 
     static bool prev_key1 = false, prev_key2 = false;
 
@@ -205,6 +227,23 @@ static GameState state_aim(GameContext *context) {
     }
 
     if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
+    if (active_worm == NULL || !worm_is_alive(active_worm)) return STATE_GAME_OVER;
+
+    bool left_click = cursor_consume_left_click(cursor);
+    WormState wormState = worm_get_state(active_worm);
+
+    if (left_click && wormState == WORM_WEAPON_PULL) {
+        bazooka_controller_fire(context,
+            worm_get_x(active_worm), worm_get_y(active_worm),
+            cursor_get_x(cursor), cursor_get_y(cursor));
+        return STATE_FLIGHT;
+    }
+
+    if (left_click && select_current_team_worm_at_cursor(context, cursor)) {
+        active_worm = game_context_get_active_worm(context);
+        if (active_worm == NULL || !worm_is_alive(active_worm)) return STATE_GAME_OVER;
+        wormState = worm_get_state(active_worm);
+    }
 
     bool key1 = input_is_key_pressed(KEY_1);
     bool key2 = input_is_key_pressed(KEY_2);
@@ -212,8 +251,8 @@ static GameState state_aim(GameContext *context) {
     if (key2 && !prev_key2) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_GRENADE);
     prev_key1 = key1;
     prev_key2 = key2;
+    wormState = worm_get_state(active_worm);
 
-    WormState wormState = worm_get_state(active_worm);
     if (wormState != WORM_WEAPON_PULL && wormState != WORM_WEAPON_HOLD && wormState != WORM_WEAPON_RETRACT) {
         worm_controller_apply_keys(active_worm);
 
@@ -228,13 +267,6 @@ static GameState state_aim(GameContext *context) {
         } else {
             worm_set_state(active_worm, WORM_IDLE);
         }
-    }
-
-    if (cursor_consume_left_click(cursor) && wormState == WORM_WEAPON_PULL) {
-        bazooka_controller_fire(context,
-            worm_get_x(active_worm), worm_get_y(active_worm),
-            cursor_get_x(cursor), cursor_get_y(cursor));
-        return STATE_FLIGHT;
     }
 
     if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
@@ -280,12 +312,12 @@ static GameState state_explosion(GameContext *context) {
 }
 
 static GameState state_turn_end(GameContext *context) {
-    if (!worm_is_alive(game_context_get_worm(context, 0)) ||
-        !worm_is_alive(game_context_get_worm(context, 1))) {
+    if (!game_context_is_team_alive(context, 0) ||
+        !game_context_is_team_alive(context, 1)) {
         return STATE_GAME_OVER;
     }
 
-    game_context_next_player(context);
+    game_context_next_team_turn(context);
     return STATE_AIM;
 }
 

@@ -61,10 +61,6 @@
       return 1;
     }
 
-    worm_set_state(game_context_get_worm(context, 0), WORM_IDLE);
-    worm_set_state(game_context_get_worm(context, 1), WORM_WALK);
-    worm_set_direction(game_context_get_worm(context, 1), WORM_DIR_RIGHT);
-
     state_machine_run(context);
 
     game_viewer_destroy(game_viewer);
