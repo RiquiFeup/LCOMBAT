@@ -59,6 +59,18 @@ void worm_take_damage(Worm *worm, uint16_t damage);
 Hitbox worm_get_hitbox(const Worm *worm);
 
 /**
+ * @brief Returns the body-tight hitbox used exclusively for weapon damage checks.
+ *
+ * Smaller than the physics hitbox returned by worm_get_hitbox(). The physics
+ * hitbox must not change because physics_controller.c relies on its exact
+ * dimensions for terrain collision and step-up logic.
+ *
+ * @param worm Worm to inspect. NULL returns an empty hitbox.
+ * @return Damage hitbox, or an empty hitbox for NULL / dead / off-screen worms.
+ */
+Hitbox worm_get_damage_hitbox(const Worm *worm);
+
+/**
  * @brief Gets the horizontal position.
  * @param worm Worm to inspect. Must not be NULL.
  * @return Position.

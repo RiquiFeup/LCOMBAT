@@ -65,6 +65,8 @@ bool grenade_check_collision(const Grenade *grenade, struct GameContext *ctx, in
     Projectile *p = grenade->projectile;
     if (p == NULL) return false;
 
+    (void)ctx;   /* worm collision disabled; ctx kept for WeaponCollisionFunc signature */
+
     Hitbox hb = projectile_get_hitbox(p);
     int cx = hb.x + hb.width / 2;
     int cy = hb.y + hb.height / 2;
@@ -74,16 +76,6 @@ bool grenade_check_collision(const Grenade *grenade, struct GameContext *ctx, in
 
     if (cy >= WATER_LEVEL_Y) return true;
     if (terrain_collides(cx, cy)) return true;
-
-    for (int i = 0; i < MAX_WORMS; i++) {
-        Worm *w = game_context_get_worm(ctx, i);
-        if (w != NULL && worm_is_alive(w)) {
-            if (w == game_context_get_active_worm(ctx) && grenade->ticks < GRENADE_SELF_COLLISION_GRACE_TICKS) continue;
-
-            Hitbox whb = worm_get_hitbox(w);
-            if (hitbox_intersects(&hb, &whb)) return true;
-        }
-    }
 
     return false;
 }
