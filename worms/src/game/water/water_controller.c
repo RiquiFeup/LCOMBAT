@@ -5,6 +5,17 @@
 #include "../../config.h"
 #include "../worm/worm.h"
 #include "../projectile/projectile.h"
+#include "../weapons/bazooka/bazooka.h"
+#include "../weapons/grenade/grenade.h"
+
+// Deactivates a projectile when its bottom edge reaches the water level.
+static void deactivate_projectile_in_water(Projectile *projectile, int32_t level) {
+    if (projectile == NULL || !projectile_is_active(projectile)) return;
+
+    Hitbox hb = projectile_get_hitbox(projectile);
+    int32_t bottom_y = hb.y + hb.height;
+    if (bottom_y >= level) projectile_deactivate(projectile);
+}
 
 void water_controller_tick(const Water *w, GameContext *ctx) {
     if (w == NULL || ctx == NULL) return;
@@ -24,12 +35,8 @@ void water_controller_tick(const Water *w, GameContext *ctx) {
         }
     }
 
-    Projectile *proj = game_context_get_projectile(ctx);
-    if (proj != NULL && projectile_is_active(proj)) {
-        Hitbox hb = projectile_get_hitbox(proj);
-        int32_t bottom_y = hb.y + hb.height;
-        if (bottom_y >= level) {
-            projectile_deactivate(proj);
-        }
-    }
+    Bazooka *bazooka = game_context_get_bazooka(ctx);
+    Grenade *grenade = game_context_get_grenade(ctx);
+    if (bazooka != NULL) deactivate_projectile_in_water(bazooka_get_projectile(bazooka), level);
+    if (grenade != NULL) deactivate_projectile_in_water(grenade_get_projectile(grenade), level);
 }

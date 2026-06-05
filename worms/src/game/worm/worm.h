@@ -203,12 +203,6 @@ void worm_move(Worm *worm, double dx);
 void worm_jump(Worm *worm);
 
 /**
- * @brief Advances vertical motion by one tick and applies gravity.
- * @param worm Worm to update. NULL is accepted.
- */
-void worm_update(Worm *worm);
-
-/**
  * @brief Gets the worm's currently equipped weapon type.
  */
 WeaponType worm_get_weapon(const Worm *worm);
