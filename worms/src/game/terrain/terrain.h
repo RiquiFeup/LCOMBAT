@@ -12,6 +12,17 @@
 int terrain_init(void);
 
 /**
+ * @brief Generates procedural terrain using the given RNG seed.
+ *
+ * Replaces the current terrain map in-place. Using the same seed produces the
+ * same terrain.
+ *
+ * @param seed Seed for srand(). Must be non-zero.
+ * @return 0 on success, 1 if seed is zero.
+ */
+int terrain_generate_procedural(uint32_t seed);
+
+/**
  * @brief Cleans up terrain resources.
  */
 void terrain_cleanup(void);

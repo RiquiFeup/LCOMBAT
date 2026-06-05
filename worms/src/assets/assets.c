@@ -1,8 +1,9 @@
 #include "assets.h"
 
+#include <stdlib.h>
+
 #include "xpm_includes.h"
 #include "../engine/graphics/font.h"
-#include <stdlib.h>
 
 #define WALK_FRAME_COUNT    15
 #define JUMP_FRAME_COUNT    15
@@ -19,6 +20,8 @@
 #define FALL_FRAME_COUNT 2
 #define MISSILE_ANGLE_COUNT 32
 #define GRENADE_ANGLE_COUNT 32
+#define FONT_LETTER_COUNT 26
+#define FONT_DIGIT_COUNT 10
 
 
 static Sprite *s_walk_l[WALK_FRAME_COUNT];
@@ -51,6 +54,7 @@ static Sprite *s_grenade_angles[GRENADE_ANGLE_COUNT];
 static Sprite *s_grenade_icon;
 static Sprite *s_background;
 static Sprite *s_terrain;
+static Sprite *s_terrain_dirt;
 static Sprite *s_water;
 static Sprite *s_wind_l;
 static Sprite *s_wind_r;
@@ -280,6 +284,7 @@ int assets_init(void) {
 
     if (load_one(&s_background, (xpm_map_t)background_xpm)) return 1;
     if (load_one(&s_terrain,  (xpm_map_t)terrenocomrelva)) return 1;
+    if (load_one(&s_terrain_dirt, (xpm_map_t)terreno)) return 1;
     if (load_one(&s_water,    (xpm_map_t)water))           return 1;
     if (load_one(&s_wind_r,   (xpm_map_t)windr))           return 1;
     s_wind_l = create_sprite_flipped_horizontal(s_wind_r);
@@ -290,7 +295,7 @@ int assets_init(void) {
     if (load_one(&s_cursor, (xpm_map_t)cursor)) return 1;
 
     s_font_glyphs[FONT_IDX_SPACE] = NULL;
-    static xpm_map_t letter_maps[26] = {
+    static xpm_map_t letter_maps[FONT_LETTER_COUNT] = {
         (xpm_map_t)font_a, (xpm_map_t)font_b, (xpm_map_t)font_c, (xpm_map_t)font_d,
         (xpm_map_t)font_e, (xpm_map_t)font_f, (xpm_map_t)font_g, (xpm_map_t)font_h,
         (xpm_map_t)font_i, (xpm_map_t)font_j, (xpm_map_t)font_k, (xpm_map_t)font_l,
@@ -299,15 +304,15 @@ int assets_init(void) {
         (xpm_map_t)font_u, (xpm_map_t)font_v, (xpm_map_t)font_w, (xpm_map_t)font_x,
         (xpm_map_t)font_y, (xpm_map_t)font_z,
     };
-    for (int i = 0; i < 26; i++)
+    for (int i = 0; i < FONT_LETTER_COUNT; i++)
         if (load_one(&s_font_glyphs[FONT_IDX_A + i], letter_maps[i])) return 1;
 
-    static xpm_map_t digit_maps[10] = {
+    static xpm_map_t digit_maps[FONT_DIGIT_COUNT] = {
         (xpm_map_t)font_0, (xpm_map_t)font_1, (xpm_map_t)font_2, (xpm_map_t)font_3,
         (xpm_map_t)font_4, (xpm_map_t)font_5, (xpm_map_t)font_6, (xpm_map_t)font_7,
         (xpm_map_t)font_8, (xpm_map_t)font_9,
     };
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < FONT_DIGIT_COUNT; i++)
         if (load_one(&s_font_glyphs[FONT_IDX_0 + i], digit_maps[i])) return 1;
 
     s_font = font_create(s_font_glyphs, FONT_CHAR_SPACING);
@@ -379,6 +384,7 @@ void assets_cleanup(void) {
     destroy_sprite(s_grenade_icon); s_grenade_icon = NULL;
     destroy_sprite(s_background); s_background = NULL;
     destroy_sprite(s_terrain);   s_terrain  = NULL;
+    destroy_sprite(s_terrain_dirt); s_terrain_dirt = NULL;
     destroy_sprite(s_water);     s_water    = NULL;
     destroy_sprite(s_wind_l);    s_wind_l   = NULL;
     destroy_sprite(s_wind_r);    s_wind_r   = NULL;
@@ -451,6 +457,7 @@ uint8_t        assets_get_fall_count(void)  { return FALL_FRAME_COUNT; }
 
 const Sprite  *assets_get_background(void) { return s_background; }
 const Sprite  *assets_get_terrain(void)    { return s_terrain; }
+const Sprite  *assets_get_terrain_dirt(void) { return s_terrain_dirt; }
 const Sprite  *assets_get_water(void)      { return s_water; }
 const Sprite  *assets_get_wind_l(void)     { return s_wind_l; }
 const Sprite  *assets_get_wind_r(void)     { return s_wind_r; }
