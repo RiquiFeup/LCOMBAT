@@ -33,7 +33,7 @@ static UiMenu *get_menu(void) {
 }
 
 void menu_draw_bg(void) {
-    renderer_draw_rect(0, 0, SCREEN_W, SCREEN_H, 0xFF0A1428);
+    renderer_draw_rect(0, 0, SCREEN_W, SCREEN_H, COLOR_MENU_BACKDROP);
 }
 
 void menu_draw(void) {
