@@ -3,7 +3,8 @@
 
 /**
  * @brief Draws the terrain from the terrain model's collision map.
+ * @return 0 on success, 1 on error.
  */
-void terrain_viewer_draw(void);
+int terrain_viewer_draw(void);
 
 #endif /* TERRAIN_VIEWER_H */

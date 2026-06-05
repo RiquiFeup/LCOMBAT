@@ -49,7 +49,7 @@ void game_viewer_draw(GameViewer *gv, const GameContext *context) {
   renderer_clear();
 
   renderer_draw_sprite(assets_get_background(), 0, 0);
-  terrain_viewer_draw();
+  if (terrain_viewer_draw() != 0) return;
   water_viewer_draw(game_context_get_water(context));
 
   for (int i = 0; i < MAX_WORMS; i++) {

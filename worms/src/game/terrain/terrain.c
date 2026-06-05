@@ -9,16 +9,19 @@
 
 static uint8_t s_terrain_map[TERRAIN_WIDTH][TERRAIN_HEIGHT];
 
+// Checks whether a map coordinate is inside the terrain mask.
 static inline bool is_in_bounds(int x, int y) {
     return (x >= 0 && x < TERRAIN_WIDTH && y >= 0 && y < TERRAIN_HEIGHT);
 }
 
+// Keeps generated surface heights inside playable terrain bounds.
 static int clamp_height(int height) {
     if (height < TERRAIN_MIN_HEIGHT) return TERRAIN_MIN_HEIGHT;
     if (height > TERRAIN_MAX_HEIGHT) return TERRAIN_MAX_HEIGHT;
     return height;
 }
 
+// Returns a random integer in the inclusive [min, max] range.
 static int random_between(int min, int max) {
     if (max <= min) return min;
     return min + (rand() % (max - min + 1));
@@ -48,6 +51,7 @@ int terrain_init(void) {
     return 0;
 }
 
+// Builds rolling terrain by interpolating between random target heights.
 static void generate_heightmap(int *heights) {
     if (heights == NULL) return;
 
@@ -70,7 +74,8 @@ static void generate_heightmap(int *heights) {
         for (int i = 0; i < segment_width; i++) {
             int t = (segment_width <= 1) ? 0 : i;
             int interpolated = current + ((target - current) * t) / segment_width;
-            int noise = random_between(-4, 4);
+            int noise = random_between(-TERRAIN_NOISE_AMPLITUDE,
+                                       TERRAIN_NOISE_AMPLITUDE);
             heights[x + i] = clamp_height(interpolated + noise);
         }
 
@@ -79,6 +84,7 @@ static void generate_heightmap(int *heights) {
     }
 }
 
+// Applies local averaging to remove noisy one-column spikes.
 static void smooth_heightmap(int *heights, int passes) {
     if (heights == NULL || passes <= 0) return;
 
@@ -98,6 +104,7 @@ static void smooth_heightmap(int *heights, int passes) {
     }
 }
 
+// Adds a small number of flat playable areas at random positions.
 static void apply_platforms(int *heights) {
     if (heights == NULL) return;
 
@@ -115,6 +122,7 @@ static void apply_platforms(int *heights) {
     }
 }
 
+// Adds abrupt height offsets to create occasional vertical terrain edges.
 static void apply_cliffs(int *heights) {
     if (heights == NULL) return;
 
@@ -131,6 +139,7 @@ static void apply_cliffs(int *heights) {
     }
 }
 
+// Carves random pre-spawn craters into the generated terrain mask.
 static void apply_craters(const int *heights) {
     if (heights == NULL) return;
 

@@ -31,6 +31,11 @@ static uint8_t sc_size = 0;
 #define SC_DOWN 0x50
 #define SC_LEFT 0x4B
 #define SC_RIGHT 0x4D
+#define RTC_SEED_YEAR_SHIFT 24
+#define RTC_SEED_MONTH_SHIFT 20
+#define RTC_SEED_DAY_SHIFT 16
+#define RTC_SEED_HOURS_SHIFT 12
+#define RTC_SEED_MINUTES_SHIFT 6
 
 // Maps a scancode to an InputKey. Arrow keys share byte values 0x48/0x50/0x4B/0x4D with numpad,two_bytes is the only distinction
 static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
@@ -129,11 +134,11 @@ uint32_t input_get_rtc_seed(void){
     const real_time_info *time = rtc_get_time();
     if (time == NULL) return 1;
 
-    uint32_t seed = ((uint32_t) time->year << 24) |
-                    ((uint32_t) time->month << 20) |
-                    ((uint32_t) time->day << 16) |
-                    ((uint32_t) time->hours << 12) |
-                    ((uint32_t) time->minutes << 6) |
+    uint32_t seed = ((uint32_t) time->year << RTC_SEED_YEAR_SHIFT) |
+                    ((uint32_t) time->month << RTC_SEED_MONTH_SHIFT) |
+                    ((uint32_t) time->day << RTC_SEED_DAY_SHIFT) |
+                    ((uint32_t) time->hours << RTC_SEED_HOURS_SHIFT) |
+                    ((uint32_t) time->minutes << RTC_SEED_MINUTES_SHIFT) |
                     (uint32_t) time->seconds;
 
     return (seed == 0) ? 1 : seed;
