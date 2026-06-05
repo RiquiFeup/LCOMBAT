@@ -5,21 +5,16 @@
 #include "../assets/assets.h"
 #include "../config.h"
 
-#define MENU_BTN_W        220
-#define MENU_BTN_H         56
 #define MENU_BTN_X        ((SCREEN_W - MENU_BTN_W) / 2)
-#define MENU_BTN_BORDER     2
 
 #define MENU_BTN_PLAY_Y   240
 #define MENU_BTN_SET_Y    316
 #define MENU_BTN_EXIT_Y   392
 
-#define MENU_TITLE_X      250
-#define MENU_TITLE_Y       80
-#define MENU_TITLE_W      300
-#define MENU_TITLE_H       80
-#define MENU_TITLE_BORDER   4
-#define MENU_TITLE_TEXT   "WORMS LCOM EDITION"
+#define MENU_TITLE_X        250
+#define MENU_TITLE_Y        80
+#define MENU_TITLE_W       300
+#define MENU_TITLE_BORDER    4
 
 typedef enum {
     BTN_PLAY = 0,
@@ -87,10 +82,10 @@ void menu_draw(void) {
         COLOR_BLACK);
     const Font *f = assets_get_font();
     if (f != NULL) {
-        int text_w = font_measure_string(f, MENU_TITLE_TEXT);
+        int text_w = font_measure_string(f, GAME_TITLE_TEXT);
         int text_x = MENU_TITLE_X + (MENU_TITLE_W - text_w) / 2;
         int text_y = MENU_TITLE_Y + (MENU_TITLE_H - FONT_GLYPH_HEIGHT) / 2;
-        font_draw_string(f, MENU_TITLE_TEXT, text_x, text_y);
+        font_draw_string(f, GAME_TITLE_TEXT, text_x, text_y);
     }
 
     for (int i = 0; i < BTN_COUNT; i++) {
