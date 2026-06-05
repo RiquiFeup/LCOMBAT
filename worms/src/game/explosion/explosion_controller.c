@@ -19,7 +19,7 @@ Explosion* explosion_controller_spawn(GameContext *ctx, int32_t x, int32_t y, in
   for (int i = 0; i < MAX_WORMS; i++) {
     Worm *worm = game_context_get_worm(ctx, i);
     if (worm != NULL && worm_is_alive(worm)) {
-      Hitbox hb = worm_get_hitbox(worm);
+      Hitbox hb = worm_get_damage_hitbox(worm);
       int32_t cx = hb.x + hb.width / 2;
       int32_t cy = hb.y + hb.height / 2;
       
