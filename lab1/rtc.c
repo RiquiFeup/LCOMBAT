@@ -1,60 +1,91 @@
 #include "rtc.h"
-#include <minix/syslib.h>
-#include <stdint.h> 
 
-#define TODO return -1
+#include <lcom/lcf.h>
+#include <stdint.h>
 
-#define RTC_ADDR_REG 0x70
-#define RTC_DATA_REG 0x71
-#define RTC_REG_A 0x0A
-#define RTC_REG_B 0x0B
-#define RTC_REG_DAY 0x07
-#define RTC_REG_MONTH 0x08
-#define RTC_REG_YEAR 0x09
-#define RTC_UIP_MSK (1 << 7)
-#define RTC_DM_MSK (1 << 2)
+static int rtc_hook_id = RTC_MASK;
+static real_time_info time_info;
+static uint8_t binary_mode;
 
-static int bcd_to_bin(uint8_t bcd) {
-  //return ((bcd >> 4) * 10) + (bcd & 0x0F);
-  uint8_t unidades = bcd & 0xF;
-  uint8_t dezenas = bcd >> 4;
-  dezenas = dezenas & 0xF;
+void rtc_setup(void) {
+    binary_mode = rtc_is_binary();
+    rtc_update_time();
+}
 
-  dezenas = dezenas * 10;
-  return dezenas + unidades;
+int rtc_subscribe_interrupts(void) {
+    return sys_irqsetpolicy(IRQ_RTC, IRQ_REENABLE, &rtc_hook_id);
+}
+
+int rtc_unsubscribe_interrupts(void) {
+    return sys_irqrmpolicy(&rtc_hook_id);
+}
+
+void rtc_ih(void) {
+    uint8_t reg_c;
+    rtc_output(REGISTER_C, &reg_c);
+}
+
+int rtc_output(uint8_t command, uint8_t *output) {
+    if (sys_outb(REGISTER_INPUT, command) != 0) return 1;
+    if (util_sys_inb(REGISTER_OUTPUT, output) != 0) return 1;
+    return 0;
+}
+
+int rtc_is_updating(void) {
+    uint8_t result;
+    if (rtc_output(REGISTER_UPDATING, &result) != 0) return 1;
+    return result & UPDATING;
+}
+
+int rtc_is_binary(void) {
+    uint8_t result;
+    if (rtc_output(REGISTER_COUNTING, &result) != 0) return 1;
+    return result & BINARY;
+}
+
+int rtc_is_bcd(void) {
+    return !rtc_is_binary();
+}
+
+uint8_t to_binary(uint8_t bcd_number) {
+    return ((bcd_number >> 4) * 10) + (bcd_number & 0x0F);
+}
+
+int rtc_update_time(void) {
+    if (rtc_is_updating() != 0) return 1;
+
+    uint8_t output;
+
+    if (rtc_output(SECONDS, &output) != 0) return 1;
+    time_info.seconds = binary_mode ? output : to_binary(output);
+
+    if (rtc_output(MINUTES, &output) != 0) return 1;
+    time_info.minutes = binary_mode ? output : to_binary(output);
+
+    if (rtc_output(HOURS, &output) != 0) return 1;
+    time_info.hours = binary_mode ? output : to_binary(output);
+
+    if (rtc_output(DAY, &output) != 0) return 1;
+    time_info.day = binary_mode ? output : to_binary(output);
+
+    if (rtc_output(MONTH, &output) != 0) return 1;
+    time_info.month = binary_mode ? output : to_binary(output);
+
+    if (rtc_output(YEAR, &output) != 0) return 1;
+    time_info.year = binary_mode ? output : to_binary(output);
+
+    return 0;
+}
+
+const real_time_info *rtc_get_time(void) {
+    return &time_info;
 }
 
 int rtc_read_date(rtc_date *date) {
-  uint32_t reg_b, val;
-
-  sys_outb(RTC_ADDR_REG, RTC_REG_A);
-  sys_inb(RTC_DATA_REG, &val);
-
-  while (val & RTC_UIP_MSK) {
-    sys_outb(RTC_ADDR_REG, RTC_REG_A);
-    sys_inb(RTC_DATA_REG, &val);
-  }
-
-  sys_outb(RTC_ADDR_REG, RTC_REG_DAY);
-  sys_inb(RTC_DATA_REG, &val);
-  date->day = (uint8_t)val;
-
-  sys_outb(RTC_ADDR_REG, RTC_REG_MONTH);
-  sys_inb(RTC_DATA_REG, &val);
-  date->month = (uint8_t)val;
-
-  sys_outb(RTC_ADDR_REG, RTC_REG_YEAR);
-  sys_inb(RTC_DATA_REG, &val);
-  date->year = (uint8_t)val;
-
-  sys_outb(RTC_ADDR_REG, RTC_REG_B);
-  sys_inb(RTC_DATA_REG, &reg_b);
-
-  if (!(reg_b & RTC_DM_MSK)) {
-    date->day   = bcd_to_bin(date->day);
-    date->month = bcd_to_bin(date->month);
-    date->year  = bcd_to_bin(date->year);
-  }
-
-  return 0;
+    if (date == NULL) return 1;
+    rtc_setup();
+    date->day   = time_info.day;
+    date->month = time_info.month;
+    date->year  = time_info.year;
+    return 0;
 }

@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['sample_5ftexture_0',['sample_texture',['../terrain__viewer_8c.html#aabc85adcc4bf42f27d8d0705e4a65b78',1,'terrain_viewer.c']]],
+  ['scancode_5fto_5fkey_1',['scancode_to_key',['../input_8c.html#ab26eecc8dff893759162c805ec68ee93',1,'input.c']]],
+  ['set_5fpixel_5fbuffer_2',['set_pixel_buffer',['../renderer_8c.html#a426eb3bc6991ac75eae715d954abeff0',1,'renderer.c']]],
+  ['smooth_5fheightmap_3',['smooth_heightmap',['../terrain_8c.html#a46442858cb55f14409253f853c02e0c8',1,'terrain.c']]],
+  ['spawn_5fx_5ffor_5fworm_5findex_4',['spawn_x_for_worm_index',['../game_8c.html#a9de54d0af1d02eee109be87cb5117f12',1,'game.c']]],
+  ['splash_5fmenu_5fdraw_5',['splash_menu_draw',['../splash__menu_8c.html#adab91ee088ef522044fc9b5798ab8355',1,'splash_menu_draw(void):&#160;splash_menu.c'],['../splash__menu_8h.html#adab91ee088ef522044fc9b5798ab8355',1,'splash_menu_draw(void):&#160;splash_menu.c']]],
+  ['splash_5fmenu_5freset_6',['splash_menu_reset',['../splash__menu_8c.html#ad040e0e9795f63d9e7b31677c48100b8',1,'splash_menu_reset(void):&#160;splash_menu.c'],['../splash__menu_8h.html#ad040e0e9795f63d9e7b31677c48100b8',1,'splash_menu_reset(void):&#160;splash_menu.c']]],
+  ['splash_5fmenu_5fupdate_7',['splash_menu_update',['../splash__menu_8c.html#ad025a9a33e31d325a8d76d9a56546c6b',1,'splash_menu_update(void):&#160;splash_menu.c'],['../splash__menu_8h.html#ad025a9a33e31d325a8d76d9a56546c6b',1,'splash_menu_update(void):&#160;splash_menu.c']]],
+  ['sprite_5fget_5fcolors_8',['sprite_get_colors',['../sprite_8c.html#ae960202ab18fd6e3511f1a8a4316eb5f',1,'sprite_get_colors(const Sprite *sprite):&#160;sprite.c'],['../sprite_8h.html#ae960202ab18fd6e3511f1a8a4316eb5f',1,'sprite_get_colors(const Sprite *sprite):&#160;sprite.c']]],
+  ['sprite_5fget_5fheight_9',['sprite_get_height',['../sprite_8c.html#aecdf091c6503455a5ae79af62eb9edd0',1,'sprite_get_height(const Sprite *sprite):&#160;sprite.c'],['../sprite_8h.html#aecdf091c6503455a5ae79af62eb9edd0',1,'sprite_get_height(const Sprite *sprite):&#160;sprite.c']]],
+  ['sprite_5fget_5fwidth_10',['sprite_get_width',['../sprite_8c.html#a7cfc26df5c5a27c99aec14c7d63d18cc',1,'sprite_get_width(const Sprite *sprite):&#160;sprite.c'],['../sprite_8h.html#a7cfc26df5c5a27c99aec14c7d63d18cc',1,'sprite_get_width(const Sprite *sprite):&#160;sprite.c']]],
+  ['state_5faim_11',['state_aim',['../state__machine_8c.html#aa5b2c849d65448b77024d2a63d26c949',1,'state_machine.c']]],
+  ['state_5fcontrols_12',['state_controls',['../state__machine_8c.html#a5fc2eaaeac818e73f5197031cb375af8',1,'state_machine.c']]],
+  ['state_5fexplosion_13',['state_explosion',['../state__machine_8c.html#a5f3bc2ac0d0924e1a6fd5c0c4686459c',1,'state_machine.c']]],
+  ['state_5fflight_14',['state_flight',['../state__machine_8c.html#af75f872783deb841544af78668425feb',1,'state_machine.c']]],
+  ['state_5fgame_15',['state_game',['../state__machine_8c.html#ac1ff79ece19632ade91321ffed327613',1,'state_machine.c']]],
+  ['state_5fgame_5fover_16',['state_game_over',['../state__machine_8c.html#a9f62d12bc20be6ac4e56385a7fc80470',1,'state_machine.c']]],
+  ['state_5fmachine_5frun_17',['state_machine_run',['../state__machine_8c.html#a11db05b0336ab8bd40cd4d1d1be8fb44',1,'state_machine_run(GameContext *context):&#160;state_machine.c'],['../state__machine_8h.html#a11db05b0336ab8bd40cd4d1d1be8fb44',1,'state_machine_run(GameContext *context):&#160;state_machine.c']]],
+  ['state_5fmenu_18',['state_menu',['../state__machine_8c.html#ab6ab2eaab7d2036cefcdf393d20515d2',1,'state_machine.c']]],
+  ['state_5fpause_19',['state_pause',['../state__machine_8c.html#a33e41642ce16bfa0f41a07b92b0bb997',1,'state_machine.c']]],
+  ['state_5fsplash_20',['state_splash',['../state__machine_8c.html#ad1f288ee6e27e210e9bef94e061e6e13',1,'state_machine.c']]],
+  ['state_5fturn_5fend_21',['state_turn_end',['../state__machine_8c.html#adc3c0933bcec7c04c4534a3879f202b4',1,'state_machine.c']]],
+  ['sync_5fcursor_5ffrom_5finput_22',['sync_cursor_from_input',['../state__machine_8c.html#a562d93477750d8c91fe7791e151b1865',1,'state_machine.c']]]
+];

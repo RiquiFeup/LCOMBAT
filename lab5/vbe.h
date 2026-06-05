@@ -4,23 +4,27 @@
 #include <lcom/lcf.h>
 
 /* --- BIOS & VBE INTERRUPTS --- */
-#define BIOS_VIDEO_SERV 0x10    // Vector de interrupção para serviços de vídeo da BIOS
+#define BIOS_VIDEO_SERV 0x10    // BIOS video services interrupt vector
 
 /* --- AH REGISTERS (FUNCTIONS) --- */
-#define VBE_CALL        0x4F    // Identificador para invocar uma função VBE
-#define BIOS_SET_MODE   0x00    // Função standard da BIOS para mudar modo
+#define VBE_CALL        0x4F    // VBE function call identifier
+#define BIOS_SET_MODE   0x00    // Standard BIOS set-mode function
 
 /* --- AL REGISTERS (SUB-FUNCTIONS) --- */
-#define VBE_CTRL_INFO   0x00    // Devolve informações sobre o controlador
-#define VBE_MODE_INFO   0x01    // Devolve informações sobre um modo VBE específico
-#define VBE_SET_MODE    0x02    // Configura o modo de vídeo VBE
-#define TEXT_MODE       0x03    // Modo de texto standard (80x25) do Minix
+#define VBE_CTRL_INFO   0x00    // Returns controller information
+#define VBE_MODE_INFO   0x01    // Returns information for a specific VBE mode
+#define VBE_SET_MODE    0x02    // Sets the VBE video mode
+#define TEXT_MODE       0x03    // Standard Minix text mode (80x25)
+#define VBE_SET_START   0x07    // Set/Get Display Start (page flipping)
+
+/* --- VBE 07h (SET DISPLAY START) FLAGS --- */
+#define VBE_START_VSYNC BIT(7)  // BL=0x80: wait for vertical retrace before switching
 
 /* --- CONFIGURATION BITS --- */
-#define VBE_LINEAR_FB   BIT(14) // Bit 14 do BX: Ativa o Linear/Flat Frame Buffer
+#define VBE_LINEAR_FB   BIT(14) // BX bit 14: enables the linear/flat frame buffer
 
 /* --- VBE RETURN VALUES (IN AX) --- */
-#define VBE_SUCCESS     0x004F  // Sucesso: Função suportada (AL=4F) e chamada bem sucedida (AH=00)
+#define VBE_SUCCESS     0x004F  // Success: supported function and successful call
 
 /* --- COMMON VBE MODES (LAB 5) --- */
 #define MODE_105        0x105   // 1024x768, Indexed Color, 8 bits

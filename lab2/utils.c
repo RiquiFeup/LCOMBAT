@@ -4,6 +4,10 @@
 
 uint32_t sys_inb_cnt = 0;
 
+uint32_t (util_get_sys_inb_count)(void) {
+  return sys_inb_cnt;
+}
+
 int(util_get_LSB)(uint16_t val, uint8_t *lsb) {
   if (lsb == NULL) return 1;
   

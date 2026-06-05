@@ -5,8 +5,10 @@
 
 #include "i8254.h"
 
+#define TIMER_STATUS_MASK 0x0F
+
 static int hook_id = 0;
-static int timer_counter = 0;
+int timer_counter = 0;
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
     if (timer > 2 || freq > TIMER_FREQ || freq < 19) {
@@ -16,7 +18,7 @@ int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
     uint8_t st;
     if (timer_get_conf(timer, &st) != 0) return 1;
 
-    st = st & 0x0F;
+    st = st & TIMER_STATUS_MASK;
 
     uint8_t control_word = st | TIMER_LSB_MSB | (timer << 6);
 
@@ -73,9 +75,9 @@ int (timer_get_conf)(uint8_t timer, uint8_t *st) {
 
     uint8_t read_back_cmd = TIMER_RB_CMD | TIMER_RB_COUNT_ | BIT(timer + 1);
 
-    if (sys_outb(0x43, read_back_cmd) != 0) return 1; 
+    if (sys_outb(TIMER_CTRL, read_back_cmd) != 0) return 1;
 
-    int timer_port = 0x40 + timer;
+    int timer_port = TIMER_0 + timer;
 
     if (util_sys_inb(timer_port, st) != 0) return 1;
 

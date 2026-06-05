@@ -12,34 +12,34 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 
-//dá print de quantos pacotes quisermos no terminal
+// Prints the requested number of mouse packets.
 int (mouse_test_packet)(uint32_t cnt) {
     uint8_t mouse_bit_no;
     uint32_t pacotes_lidos = 0;
     int r, ipc_status;
     message msg;
 
-    // Usar a função da framework para o teste 1 
+    // Use the framework function for test 1.
     mouse_enable_data_reporting(); 
     
-    //subscrever interrupção do rato
+    // Subscribe mouse interrupts.
     if (mouse_subscribe_int(&mouse_bit_no) != 0) return 1;
     uint32_t irq_mouse = BIT(mouse_bit_no);
 
-    //loop para ler os pacotes
+    // Loop until the requested packets are read.
     while (pacotes_lidos < cnt) {
-        //receber mensagem
+        // Receive a message.
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
-        //verificar se é notificação de interrupção
+        // Check whether it is an interrupt notification.
         if (is_ipc_notify(ipc_status)) {
             switch (_ENDPOINT_P(msg.m_source)) {
                 case HARDWARE:
-                    //verificar se é interrupção do rato
+                    // Check whether it is a mouse interrupt.
                     if (msg.m_notify.interrupts & irq_mouse) {
                         
                         mouse_ih(); 
                         
-                        //verificar se o pacote foi construído corretamente
+                        // Check whether the packet was built correctly.
                         if (mouse_sync_and_build_packet() == true) {
                             mouse_print_packet(mouse_get_packet());
                             pacotes_lidos++;
@@ -53,25 +53,25 @@ int (mouse_test_packet)(uint32_t cnt) {
     }
 
     mouse_unsubscribe_int();
-    mouse_write_cmd(MOUSE_DIS_DATA); // A nossa função de disable
+    mouse_write_cmd(MOUSE_DIS_DATA); // Disable with our command helper.
 
     return 0;
 }
 
-//dá print de quantos pacotes quisermos no terminal durante um certo tempo
+// Prints mouse packets until the idle timeout expires.
 int (mouse_test_async)(uint8_t idle_time) {
-    //variáveis
+    // Local variables.
     uint8_t mouse_bit, timer_bit;
     int r, ipc_status;
     message msg;
 
-    //Usar a nossa função de enable
+    // Enable with our command helper.
     mouse_write_cmd(MOUSE_EN_DATA); 
     
     if (mouse_subscribe_int(&mouse_bit) != 0) return 1;
     if (timer_subscribe_int(&timer_bit) != 0) return 1;
     
-    //bitmasks
+    // Interrupt bitmasks.
     uint32_t irq_mouse = BIT(mouse_bit);
     uint32_t irq_timer = BIT(timer_bit);
         
@@ -85,17 +85,17 @@ int (mouse_test_async)(uint8_t idle_time) {
             switch (_ENDPOINT_P(msg.m_source)) {
                 case HARDWARE:
                     if (msg.m_notify.interrupts & irq_timer) {
-                        //adiciona 1 tick
+                        // Add one timer tick.
                         timer_int_handler();
                     }
 
                     if (msg.m_notify.interrupts & irq_mouse) {
                         mouse_ih();
                         
-                        //Dar reset ao Timeout
+                        // Reset the timeout.
                         timer_reset_counter();
 
-                        //verificar se o pacote foi construído corretamente
+                        // Check whether the packet was built correctly.
                         if (mouse_sync_and_build_packet() == true) {
                             mouse_print_packet(mouse_get_packet());
                         }
@@ -110,14 +110,8 @@ int (mouse_test_async)(uint8_t idle_time) {
     timer_unsubscribe_int();
     mouse_unsubscribe_int();
 
-    //desabilitar o rato
+    // Disable the mouse.
     mouse_write_cmd(MOUSE_DIS_DATA); 
 
     return 0;
-}
-
-int (mouse_test_gesture)(uint8_t x_len, uint8_t tolerance) {
-    // Fica a Máquina de Estados "Application Dependent" para as próximas aulas
-    printf("%s: to be implemented...\n", __func__);
-    return 1;
 }

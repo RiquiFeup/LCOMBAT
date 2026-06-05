@@ -15,6 +15,10 @@
 # IDE files
 .vscode/
 .idea/
+**/.clangd
+compile_commands.json
+compile_flags.txt
+.cache/clangd/
 
 # OS files
 .DS_Store
@@ -22,6 +26,7 @@ Thumbs.db
 
 # Logs
 *.log
+Session.vim
 
 # Backup files
 *.bak
@@ -29,16 +34,10 @@ Thumbs.db
 
 # MINIX source
 .minix-src/
+.agent/
 
+# Lab compiled binaries
+lab[0-9]/lab[0-9]
 
-*.txt
-
-# Executáveis compilados (sem extensão)
-lab1/lab1
-lab2/lab2
-lab3/lab3
-lab4/lab4
-lab5/lab5
+# Experiment compiled binary
 experiment/io_experiment
-*/service/*
-proj/proj

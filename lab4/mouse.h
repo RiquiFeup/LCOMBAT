@@ -4,43 +4,51 @@
 #include <lcom/lcf.h>
 #include <stdint.h>
 #include <stdbool.h>
-/*
-  Subscreve as interrupções do rato
-  @param bit_no: ponteiro para armazenar a bitmask do rato
-  @return 0 se for bem-sucedido, 1 caso contrário
-*/
+
+/**
+ * @brief Subscribes mouse IRQ notifications with IRQ_EXCLUSIVE policy.
+ * @param bit_no Pointer to store the hook bitmask.
+ * @return 0 on success, 1 on failure.
+ */
 int (mouse_subscribe_int)(uint8_t *bit_no);
 
-/*
-  Interrupt Handler do Rato. Lê o byte do porto de entrada (0x60)
-  e avalia potenciais erros de paridade e timeout.
-  Não possui retorno.
-*/
-void (mouse_ih)();
+/**
+ * @brief Unsubscribes mouse IRQ notifications.
+ * @return 0 on success, 1 on failure.
+ */
+int (mouse_unsubscribe_int)(void);
 
-/*
-  Desubscreve as interrupções do rato
-  @return 0 se for bem-sucedido, 1 caso contrário
-*/
-int (mouse_unsubscribe_int)();
+/**
+ * @brief Mouse interrupt handler. Reads one byte from the KBC output buffer.
+ * Sets an internal error flag if the read fails.
+ */
+void (mouse_ih)(void);
 
-/*
-  Sincroniza os bytes lidos pelo IH e constrói o pacote de 3 bytes
-  @return true se o pacote estiver completo, false caso contrário
-*/
-bool (mouse_sync_and_build_packet)();
+/**
+ * @brief Accumulates bytes from mouse_ih() and builds a complete 3-byte packet.
+ *
+ * Synchronises on the first byte (BIT(3) must be set). Returns true once the
+ * third byte is received and the internal packet struct is ready.
+ *
+ * @return true when a complete, validated packet is available; false otherwise.
+ */
+bool (mouse_sync_and_build_packet)(void);
 
-/*
-  Fornece o último pacote validado
-  @return struct packet* ponteiro para o pacote do rato encapsulado
-*/
-struct packet* (mouse_get_packet)();
+/**
+ * @brief Returns a pointer to the last complete mouse packet.
+ * Valid only after mouse_sync_and_build_packet() returns true.
+ */
+struct packet *(mouse_get_packet)(void);
 
-/*
-  Escreve um comando diretamente para o rato e avalia o acknowledgment
-  @param cmd: o comando hexadecimal a ser escrito (ex: 0xF4)
-  @return 0 se o comando for aceite (ACK), 1 se falhar (NACK/ERROR)
-*/
+/**
+ * @brief Sends a command byte to the mouse and checks the acknowledgment.
+ *
+ * Retries up to 3 times on NACK (0xFE). Returns immediately on ACK (0xFA)
+ * or fatal error (0xFC).
+ *
+ * @param cmd Command byte to send (e.g. MOUSE_EN_DATA = 0xF4).
+ * @return 0 on ACK, 1 on error.
+ */
 int (mouse_write_cmd)(uint8_t cmd);
 
 #endif /* _LCOM_MOUSE_H_ */

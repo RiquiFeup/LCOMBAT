@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-extern int timer_counter;
+#include "timer_ext.h"
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -34,7 +34,7 @@ int (timer_test_read_config)(uint8_t timer, enum timer_status_field field) {
     
   uint8_t status_byte;
 
-  //testa se as funções criadas antes funcionam
+  // Check whether the helper functions created earlier work.
   if (timer_get_conf(timer, &status_byte) != 0) {
     return 1;
   }
@@ -48,7 +48,7 @@ int (timer_test_read_config)(uint8_t timer, enum timer_status_field field) {
 
 int(timer_test_time_base)(uint8_t timer, uint32_t freq) {
   
-  //testa se a função criada antes funciona
+  // Check whether the helper function created earlier works.
   if (timer_set_frequency(timer, freq) != 0) {
     return 1;
   }
@@ -68,7 +68,7 @@ int(timer_test_int)(uint8_t time) {
   
   while (time > 0) {
     if (driver_receive(ANY, &msg, &ipc_status) != 0) {
-      printf("Erro a receber mensagem!\n");
+      printf("Error receiving message!\n");
       continue;
     }
     
@@ -79,7 +79,7 @@ int(timer_test_int)(uint8_t time) {
             
             timer_int_handler(); 
             
-            if (timer_counter % 60 == 0) {
+            if (timer_get_counter() % 60 == 0) {
               timer_print_elapsed_time(); 
               time--;                   
             }
@@ -93,4 +93,3 @@ int(timer_test_int)(uint8_t time) {
   
   return 0; 
 }
-
