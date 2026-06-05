@@ -58,6 +58,12 @@ static StateFunction dispatch[STATE_COUNT] = {
     [STATE_GAME_OVER] = state_game_over,
 };
 
+static void sync_cursor_from_input(GameContext *context) {
+    Cursor *cursor = game_context_get_cursor(context);
+    if (cursor == NULL) return;
+
+    cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
+}
 
 static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_bit, uint32_t mouse_bit) {
     GameEvent event;
@@ -197,6 +203,7 @@ static GameState state_menu(GameContext *context) {
 
     MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
+    sync_cursor_from_input(context);
     renderer_clear();
     menu_draw();
     cursor_viewer_draw(game_context_get_cursor(context));
@@ -222,6 +229,7 @@ static GameState state_controls(GameContext *context) {
     }
 
     if (controls_cooldown > 0) {
+        sync_cursor_from_input(context);
         renderer_clear();
         controls_draw();
         cursor_viewer_draw(game_context_get_cursor(context));
@@ -234,6 +242,7 @@ static GameState state_controls(GameContext *context) {
     bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
     ControlsAction action = controls_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, confirm);
 
+    sync_cursor_from_input(context);
     renderer_clear();
     controls_draw();
     cursor_viewer_draw(game_context_get_cursor(context));
@@ -372,10 +381,7 @@ static GameState state_flight(GameContext *context) {
 
     if (!any_active) return STATE_EXPLOSION;
 
-    Cursor *cursor = game_context_get_cursor(context);
-    if (cursor != NULL) {
-        cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
-    }
+    sync_cursor_from_input(context);
     game_viewer_draw(viewer, context);
     return STATE_FLIGHT;
 }
@@ -447,6 +453,7 @@ static GameState state_pause(GameContext *context) {
 
     PauseAction action = pause_menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
+    sync_cursor_from_input(context);
     game_viewer_draw_scene(viewer, context);
     pause_menu_draw();
     cursor_viewer_draw(game_context_get_cursor(context));
