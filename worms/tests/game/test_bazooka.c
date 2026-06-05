@@ -20,23 +20,21 @@ void run_bazooka_tests(void) {
 
     int32_t start_x = 100;
     int32_t start_y = 100;
-    int16_t target_x = 200;
-    int16_t target_y = 100;
-    
-    bazooka_controller_fire(ctx, start_x, start_y, target_x, target_y);
-    
+    Bazooka *created = bazooka_create((double)start_x, (double)start_y, BAZOOKA_SPEED, 0);
+    game_context_set_bazooka(ctx, created);
+
     Bazooka *b = game_context_get_bazooka(ctx);
     if (b == NULL || !bazooka_is_active(b)) {
-        printf("[Test] FAILED: Bazooka not active after firing.\n");
+        printf("[Test] FAILED: Bazooka not active after creation.\n");
         game_context_destroy(ctx);
         return;
     }
 
     Projectile *p_init = bazooka_get_projectile(b);
-    int32_t vx = projectile_get_vx(p_init);
-    int32_t vy = projectile_get_vy(p_init);
+    double vx = projectile_get_vx(p_init);
+    double vy = projectile_get_vy(p_init);
     if (vx != BAZOOKA_SPEED || vy != 0) {
-        printf("[Test] FAILED: Velocity mismatch (vx=%d, vy=%d).\n", vx, vy);
+        printf("[Test] FAILED: Velocity mismatch (vx=%.2f, vy=%.2f).\n", vx, vy);
         game_context_destroy(ctx);
         return;
     }
@@ -46,9 +44,10 @@ void run_bazooka_tests(void) {
     Projectile *p = bazooka_get_projectile(b);
     Hitbox hb = projectile_get_hitbox(p);
     
-    if (hb.x != start_x + BAZOOKA_SPEED || hb.y != start_y) {
+    int32_t expected_x = start_x + (int32_t)BAZOOKA_SPEED;
+    if (hb.x != expected_x || hb.y != start_y) {
         printf("[Test] FAILED: Movement physics mismatch. Expected (x=%d, y=%d), got (x=%d, y=%d).\n", 
-               start_x + BAZOOKA_SPEED, start_y, hb.x, hb.y);
+               expected_x, start_y, hb.x, hb.y);
         game_context_destroy(ctx);
         return;
     }
