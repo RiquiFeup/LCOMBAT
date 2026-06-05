@@ -81,4 +81,76 @@
 #define FONT_SPACE_WIDTH   8    /* px advance for a space character */
 #define FONT_GLYPH_HEIGHT  16   /* expected height of all glyph sprites */
 
+/* ── Splash ──────────────────────────────────────────────────────────── */
+#define SPLASH_DURATION_TICKS  180   /* 3 s at 60 Hz */
+#define GAME_TITLE_TEXT        "WORMS LCOM EDITION"
+
+/* ── Generic menu layout ─────────────────────────────────────────────── */
+#define MENU_TITLE_H      48
+#define MENU_BTN_W       220
+#define MENU_BTN_H        56
+#define MENU_BTN_GAP      16
+#define MENU_BTN_BORDER    2
+
+/* ── Win screen ──────────────────────────────────────────────────────── */
+#define WIN_TITLE_X      200
+#define WIN_TITLE_Y      180
+#define WIN_TITLE_W      400
+#define WIN_TITLE_H       60
+#define WIN_BTN_Y        290
+
+/* ── Controls screen ─────────────────────────────────────────────────── */
+#define CONTROLS_TITLE_X   160
+#define CONTROLS_TITLE_Y    30
+#define CONTROLS_TITLE_W   480
+#define CONTROLS_TITLE_H    50
+#define CONTROLS_COL1_X    150
+#define CONTROLS_COL2_X    450
+#define CONTROLS_ROWS_Y    120
+#define CONTROLS_ROW_H      32
+#define CONTROLS_BTN_Y     490
+
+/* ── HUD — timer (bottom-left square) ───────────────────────────────── */
+#define HUD_TIMER_W   60
+#define HUD_TIMER_H   60
+#define HUD_TIMER_X    8
+#define HUD_TIMER_Y   (SCREEN_H - HUD_TIMER_H - 8)
+
+/* ── HUD — team health bars (top corners, fixed) ─────────────────────── */
+#define HUD_TEAM_BAR_W       150
+#define HUD_TEAM_BAR_H        14
+#define HUD_TEAM_BAR_BORDER    2
+#define HUD_TEAM_BAR0_X        8
+#define HUD_TEAM_BAR1_X       (SCREEN_W - HUD_TEAM_BAR_W - 8)
+#define HUD_TEAM_BAR_Y        26
+#define HUD_TEAM_NAME_Y        8
+#define HUD_TEAM_BAR_LOW_PCT  30
+
+/* ── HUD — per-worm health bar (floating, above sprite) ──────────────── */
+#define HUD_WORM_BAR_W        60
+#define HUD_WORM_BAR_H         8
+#define HUD_WORM_BAR_BORDER    1
+#define HUD_WORM_BAR_OFFSET_Y 20
+
+/* ── HUD — worm name (floating, above worm bar) ──────────────────────── */
+#define HUD_NAME_OFFSET_Y     36
+
+/* ── HUD — hotbar (bottom-center) ───────────────────────────────────── */
+#define HUD_HOTBAR_SLOT_COUNT   2
+#define HUD_HOTBAR_SLOT_W      48
+#define HUD_HOTBAR_SLOT_H      48
+#define HUD_HOTBAR_GAP          6
+#define HUD_HOTBAR_Y           (SCREEN_H - HUD_HOTBAR_SLOT_H - 8)
+#define HUD_HOTBAR_X           ((SCREEN_W \
+    - HUD_HOTBAR_SLOT_COUNT * HUD_HOTBAR_SLOT_W \
+    - (HUD_HOTBAR_SLOT_COUNT - 1) * HUD_HOTBAR_GAP) / 2)
+
+/* ── Colors (additions) ──────────────────────────────────────────────── */
+#define COLOR_HEALTH_OK   0xFF00CC44
+#define COLOR_HEALTH_LOW  0xFFFF3333
+#define COLOR_TEAM_RED    0xFFCC2200
+#define COLOR_TEAM_BLUE   0xFF0055CC
+#define COLOR_HUD_BG      0xFF222222
+#define COLOR_HUD_BORDER  0xFF888888
+
 #endif /* CONFIG_H */
