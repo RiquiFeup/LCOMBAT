@@ -300,18 +300,6 @@ static void handle_active_worm_movement(Worm *active_worm, WormState wormState) 
     if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) return;
 
     worm_controller_apply_keys(active_worm);
-
-    if (input_is_key_pressed(KEY_LEFT)) {
-        worm_set_state(active_worm, WORM_WALK);
-        worm_set_direction(active_worm, WORM_DIR_LEFT);
-    } else if (input_is_key_pressed(KEY_RIGHT)) {
-        worm_set_state(active_worm, WORM_WALK);
-        worm_set_direction(active_worm, WORM_DIR_RIGHT);
-    } else if (input_is_key_pressed(KEY_UP)) {
-        worm_set_state(active_worm, WORM_JUMP);
-    } else {
-        worm_set_state(active_worm, WORM_IDLE);
-    }
 }
 
 static GameState state_aim(GameContext *context) {
