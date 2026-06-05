@@ -20,7 +20,7 @@ int (mouse_unsubscribe_int)(void) {
 }
 
 void (mouse_ih)(void) {
-  if (kbc_read_data(KBC_OUT_BUF, &current_byte, KBC_SOURCE_MOUSE) != 0) {
+  if (kbc_read_data_ih(&current_byte, KBC_SOURCE_MOUSE) != 0) {
     has_error = true;
     return;
   }

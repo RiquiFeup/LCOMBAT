@@ -34,6 +34,19 @@ int (kbc_read_data)(uint8_t port, uint8_t *data, uint8_t mouse);
  */
 int (kbc_write_command)(uint8_t port, uint8_t command_byte);
 
+/**
+ * @brief Non-blocking read from the KBC output buffer for use in interrupt handlers.
+ *
+ * Unlike kbc_read_data(), this function never calls tickdelay(). It reads the
+ * status register once: if OBF is set and the source matches, it reads the byte
+ * and returns 0. Otherwise it returns 1 immediately.
+ *
+ * @param data   Pointer to store the byte read.
+ * @param mouse  KBC_SOURCE_MOUSE or KBC_SOURCE_KEYBOARD.
+ * @return 0 on success, 1 if OBF not set / error / wrong source.
+ */
+int (kbc_read_data_ih)(uint8_t *data, uint8_t mouse);
+
 /* Pull in the keyboard-level API so callers that only include kbc.h
    still see kbd_subscribe_int, kbc_ih, kbc_process_scancode, etc. */
 #include "keyboard.h"

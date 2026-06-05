@@ -40,6 +40,7 @@ SRCS = main.c \
        bazooka.c \
        bazooka_viewer.c \
        bazooka_controller.c \
+       aim_viewer.c \
        worm.c \
        worm_viewer.c \
        worm_controller.c \

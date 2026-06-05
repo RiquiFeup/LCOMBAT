@@ -16,6 +16,9 @@
 
 static GameViewer *viewer;
 static int pause_cooldown = 0;
+static double aim_angle = 0.0;
+static int aim_power = 0;
+static bool space_held = false;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -46,7 +49,7 @@ static StateFunction dispatch[STATE_COUNT] = {
 
 static void state_enter(GameContext *context, GameState state) {
     (void)context;
-    if (state == STATE_PAUSE) pause_cooldown = 30;
+    if (state == STATE_PAUSE) pause_cooldown = PAUSE_COOLDOWN_TICKS;
 }
 
 static void state_exit(GameContext *context, GameState state) {
@@ -70,8 +73,16 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
         int16_t nx = input_get_mouse_x(), ny = input_get_mouse_y();
         bool nlb = input_is_mouse_lb(), nrb = input_is_mouse_rb();
 
-        if (nx != px || ny != py || nlb != plb || nrb != prb) {
+        if (nx != px || ny != py) {
             event.type = EVENT_MOUSE_MOVE;
+            event.data.mouse.x = nx;
+            event.data.mouse.y = ny;
+            event.data.mouse.lb = nlb;
+            event.data.mouse.rb = nrb;
+            event_queue_push(eventQueue, &event);
+        }
+        if (nlb != plb || nrb != prb) {
+            event.type = EVENT_MOUSE_BTN;
             event.data.mouse.x = nx;
             event.data.mouse.y = ny;
             event.data.mouse.lb = nlb;
@@ -156,12 +167,12 @@ static GameState state_menu(GameContext *context) {
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
-        if (event.type == EVENT_MOUSE_MOVE && event.data.mouse.lb) lb_click = true;
+        if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
     }
 
     if (nav_cooldown == 0) {
-        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = 15; }
-        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = 15; }
+        if (input_is_key_pressed(KEY_UP))        { nav_delta = -1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
+        else if (input_is_key_pressed(KEY_DOWN)) { nav_delta =  1; nav_cooldown = MENU_NAV_COOLDOWN_TICKS; }
     }
     confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
 
@@ -223,6 +234,11 @@ static void handle_weapon_keys(Worm *active_worm, WormState *wormState) {
     bool key2 = input_is_key_pressed(KEY_2);
     if (key1 && !prev_key1) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_BAZOOKA);
     if (key2 && !prev_key2) worm_controller_apply_command(active_worm, WORM_COMMAND_EQUIP_GRENADE);
+    if ((key1 && !prev_key1) || (key2 && !prev_key2)) {
+        aim_angle = (worm_get_direction(active_worm) == WORM_DIR_RIGHT) ? 0.0 : M_PI;
+        aim_power = 0;
+        space_held = false;
+    }
     prev_key1 = key1;
     prev_key2 = key2;
 
@@ -241,7 +257,7 @@ static void handle_active_worm_movement(Worm *active_worm, WormState wormState) 
     } else if (input_is_key_pressed(KEY_RIGHT)) {
         worm_set_state(active_worm, WORM_WALK);
         worm_set_direction(active_worm, WORM_DIR_RIGHT);
-    } else if (input_is_key_pressed(KEY_SPACE)) {
+    } else if (input_is_key_pressed(KEY_UP)) {
         worm_set_state(active_worm, WORM_JUMP);
     } else {
         worm_set_state(active_worm, WORM_IDLE);
@@ -267,11 +283,20 @@ static GameState state_aim(GameContext *context) {
     if (click_result != STATE_AIM) return click_result;
 
     handle_weapon_keys(active_worm, &wormState);
+
+    if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) {
+        if (bazooka_controller_handle_aim(context, active_worm, &aim_angle, &aim_power, &space_held))
+            return STATE_FLIGHT;
+    }
+
     handle_active_worm_movement(active_worm, wormState);
 
     if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
 
-    game_viewer_draw(viewer, context);
+    if (cursor != NULL) {
+        cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
+    }
+    game_viewer_draw_aimed(viewer, context, aim_angle, aim_power);
     return STATE_AIM;
 }
 
@@ -287,6 +312,10 @@ static GameState state_flight(GameContext *context) {
     Bazooka *bazooka = game_context_get_bazooka(context);
     if (bazooka == NULL || !bazooka_is_active(bazooka)) return STATE_EXPLOSION;
 
+    Cursor *cursor = game_context_get_cursor(context);
+    if (cursor != NULL) {
+        cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
+    }
     game_viewer_draw(viewer, context);
     return STATE_FLIGHT;
 }

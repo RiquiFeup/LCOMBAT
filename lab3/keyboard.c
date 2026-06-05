@@ -24,7 +24,7 @@ int (kbd_unsubscribe_int)(void) {
 
 void (kbc_ih)(void) {
   uint8_t temp_scancode;
-  if (kbc_read_data(KBC_OUT_BUF, &temp_scancode, KBC_SOURCE_KEYBOARD) != 0) {
+  if (kbc_read_data_ih(&temp_scancode, KBC_SOURCE_KEYBOARD) != 0) {
     has_error = true;
     return;
   }

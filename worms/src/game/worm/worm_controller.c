@@ -36,6 +36,7 @@ void worm_controller_apply_command(Worm *worm, WormCommand command) {
       if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
         worm_set_weapon(worm, WEAPON_BAZOOKA);
         worm_set_state(worm, WORM_WEAPON_PULL);
+        worm_set_vx(worm, 0);
       } else if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_BAZOOKA) {
         worm_set_state(worm, WORM_IDLE);
       }
@@ -44,6 +45,7 @@ void worm_controller_apply_command(Worm *worm, WormCommand command) {
       if (worm_get_state(worm) == WORM_IDLE || worm_get_state(worm) == WORM_WALK) {
         worm_set_weapon(worm, WEAPON_GRENADE);
         worm_set_state(worm, WORM_WEAPON_PULL);
+        worm_set_vx(worm, 0);
       } else if ((worm_get_state(worm) == WORM_WEAPON_PULL || worm_get_state(worm) == WORM_WEAPON_HOLD) && worm_get_weapon(worm) == WEAPON_GRENADE) {
         worm_set_state(worm, WORM_IDLE);
       }
@@ -65,7 +67,7 @@ void worm_controller_apply_keys(Worm *worm) {
     worm_controller_apply_command(worm, WORM_COMMAND_NONE);
   }
 
-  if (input_is_key_pressed(KEY_SPACE)) {
+  if (input_is_key_pressed(KEY_UP)) {
     worm_controller_apply_command(worm, WORM_COMMAND_JUMP);
   }
 }
