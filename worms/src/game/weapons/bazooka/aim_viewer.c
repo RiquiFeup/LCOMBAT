@@ -11,6 +11,10 @@
 void aim_viewer_draw(const Worm *worm, double aim_angle, int aim_power) {
   if (worm == NULL) return;
 
+  WormState ws = worm_get_state(worm);
+  if (worm_get_weapon(worm) != WEAPON_BAZOOKA) return;
+  if (ws != WORM_WEAPON_PULL && ws != WORM_WEAPON_HOLD && ws != WORM_WEAPON_RETRACT) return;
+
   int wx = worm_get_x(worm) + WORM_HITBOX_WIDTH / 2;
   int wy = worm_get_y(worm);
 
