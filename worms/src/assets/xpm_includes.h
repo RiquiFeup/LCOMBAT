@@ -328,4 +328,8 @@
 #include "xpm/weapons/grenade/angles/grenade_30.xpm"
 #include "xpm/weapons/grenade/angles/grenade_31.xpm"
 
+#ifdef HAVE_LOGO_XPM
+#include "xpm/ui/logo/Logo_200x200.xpm"
+#endif
+
 #endif /* XPM_INCLUDES_H */

@@ -63,6 +63,7 @@ static Sprite *s_arrow = NULL;
 static Sprite *s_cursor = NULL;
 static Sprite *s_font_glyphs[FONT_GLYPH_COUNT];
 static Font   *s_font = NULL;
+static Sprite *s_logo_menu = NULL;
 
 static int load_one(Sprite **slot, xpm_map_t xpm) {
     *slot = create_sprite_xpm(xpm);
@@ -318,6 +319,10 @@ int assets_init(void) {
     s_font = font_create(s_font_glyphs, FONT_CHAR_SPACING);
     if (s_font == NULL) return 1;
 
+#ifdef HAVE_LOGO_XPM
+    s_logo_menu = create_sprite_xpm((xpm_map_t)Logo_200x200);
+#endif
+
     return 0;
 }
 
@@ -396,6 +401,7 @@ void assets_cleanup(void) {
     for (i = 1; i < FONT_GLYPH_COUNT; i++) {
         destroy_sprite(s_font_glyphs[i]); s_font_glyphs[i] = NULL;
     }
+    if (s_logo_menu != NULL) { destroy_sprite(s_logo_menu); s_logo_menu = NULL; }
 }
 
 Sprite *const *assets_get_walk_l(void)      { return s_walk_l; }
@@ -467,3 +473,5 @@ const Sprite  *assets_get_arrow(void)      { return s_arrow; }
 const Sprite  *assets_get_cursor(void)     { return s_cursor; }
 
 const Font    *assets_get_font(void)       { return s_font; }
+const Sprite  *assets_get_logo(void)       { return s_logo_menu; }
+const Sprite  *assets_get_logo_menu(void)  { return s_logo_menu; }
