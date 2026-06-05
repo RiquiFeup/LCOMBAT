@@ -19,6 +19,8 @@
 #include "../weapons/grenade/grenade_controller.h"
 #include "../hud/hud_controller.h"
 #include "../../config.h"
+#include "../../menu/game_over.h"
+#include "../terrain/terrain_controller.h"
 
 static GameViewer *viewer;
 static int menu_cooldown = 0;
@@ -241,7 +243,11 @@ static GameState state_controls(GameContext *context) {
 }
 
 static GameState state_game(GameContext *context) {
-    (void)context;
+    terrain_controller_init();
+    game_context_reset(context);
+    aim_angle = 0.0;
+    aim_power = 0;
+    space_held = false;
     return STATE_AIM;
 }
 
@@ -450,8 +456,17 @@ static GameState state_game_over(GameContext *context) {
         event_queue_pop(queue, &event);
     }
 
-    game_viewer_draw(viewer, context);
+    bool t0 = game_context_is_team_alive(context, 0);
+    bool t1 = game_context_is_team_alive(context, 1);
+    int winner = (t0 && !t1) ? 0 : (t1 && !t0) ? 1 : -1;
 
-    if (input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_ESC)) return STATE_QUIT;
+    bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_ESC);
+    GameOverAction action = game_over_update(confirm);
+
+    renderer_clear();
+    game_over_draw(winner);
+    renderer_flip();
+
+    if (action == GAME_OVER_ACTION_QUIT) return STATE_MENU;
     return STATE_GAME_OVER;
 }

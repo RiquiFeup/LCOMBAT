@@ -77,6 +77,7 @@ SRCS = main.c \
        menu.c \
        pause_menu.c \
        controls.c \
+       game_over.c \
        splash_menu.c \
        ui_panel.c \
        ui_bar.c \

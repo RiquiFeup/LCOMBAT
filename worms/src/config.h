@@ -135,12 +135,17 @@
 #define MENU_BTN_GAP      16
 #define MENU_BTN_BORDER    2
 
-/* ── Win screen ──────────────────────────────────────────────────────── */
-#define WIN_TITLE_X      200
-#define WIN_TITLE_Y      180
-#define WIN_TITLE_W      400
-#define WIN_TITLE_H       60
-#define WIN_BTN_Y        290
+/* ── Game Over / Win screen ──────────────────────────────────────────── */
+#define GAME_OVER_PANEL_W             350
+#define GAME_OVER_PANEL_H             240
+#define GAME_OVER_PANEL_GAP            20
+#define GAME_OVER_HEADER_H             50
+#define GAME_OVER_WIN_LINE1_OFFSET_Y  126
+#define GAME_OVER_WIN_LINE2_OFFSET_Y  150
+#define GAME_OVER_LOSE_MSG_OFFSET_Y   138
+#define GAME_OVER_PROMPT_OFFSET_Y      20
+#define GAME_OVER_PROMPT_PAD_X         20
+#define GAME_OVER_PROMPT_PAD_Y          6
 
 /* ── Controls screen ─────────────────────────────────────────────────── */
 #define CONTROLS_TITLE_X   160
@@ -198,11 +203,11 @@
 #define COLOR_HUD_BG      0xFF222222
 #define COLOR_HUD_BORDER  0xFF888888
 
-#define COLOR_MENU_BTN       0xFF0A1428
-#define COLOR_MENU_BTN_SEL   0xFF1A50A8
-#define COLOR_MENU_BTN_BDR   0xFF89C8E8
-#define COLOR_MENU_TITLE_BG  0xFF0A1428
-#define COLOR_MENU_BACKDROP  0xFF0A1428
+#define COLOR_MENU_BTN       0xFF320D18
+#define COLOR_MENU_BTN_SEL   0xFFBB0422
+#define COLOR_MENU_BTN_BDR   0xFFD68D45
+#define COLOR_MENU_TITLE_BG  0xFF200A12
+#define COLOR_MENU_BACKDROP  0xFF0D0208
 #define MENU_BACKDROP_PAD    14
 
 #endif /* CONFIG_H */
