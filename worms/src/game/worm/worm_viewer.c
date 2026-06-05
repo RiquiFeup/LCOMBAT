@@ -26,6 +26,8 @@ struct WormViewer {
   AnimatedSprite* grenade_pull_r;
   AnimatedSprite* grenade_retract_l;
   AnimatedSprite* grenade_retract_r;
+
+  AnimatedSprite* prev_anim;
 };
 
 static void draw_worm_frame(const Sprite *frame, int x, int y) {
@@ -143,6 +145,7 @@ WormViewer *worm_viewer_create(void) {
   wv->grenade_retract_r = animated_sprite_create(assets_get_grenade_retract_r(), assets_get_grenade_retract_count(), BAZOOKA_RETRACT_TICKS, false);
 
   wv->current_idle = rand() % WORM_IDLE_ANIM_COUNT;
+  wv->prev_anim = NULL;
 
   return wv;
 }
@@ -228,6 +231,11 @@ void worm_viewer_draw(WormViewer *wv, const Worm *worm) {
         current_anim = (direction == WORM_DIR_RIGHT) ? wv->grenade_pull_r : wv->grenade_pull_l;
       }
     }
+  }
+
+  if (current_anim != wv->prev_anim) {
+    if (current_anim != NULL) animated_sprite_reset(current_anim);
+    wv->prev_anim = current_anim;
   }
 
   if (current_anim != NULL) {
