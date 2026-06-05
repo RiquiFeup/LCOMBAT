@@ -7,6 +7,7 @@
 
 #include "../../engine/input/input.h"
 #include "../../engine/graphics/renderer.h"
+#include "cursor_viewer.h"
 #include "../../menu/menu.h"
 #include "../../menu/pause_menu.h"
 #include "../../menu/controls.h"
@@ -159,7 +160,6 @@ static GameState state_menu(GameContext *context) {
     if (nav_cooldown > 0) nav_cooldown--;
 
     bool lb_click = false;
-    bool mouse_moved = false;
     int nav_delta = 0;
     bool confirm = false;
 
@@ -167,7 +167,6 @@ static GameState state_menu(GameContext *context) {
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
         if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
-        if (event.type == EVENT_MOUSE_MOVE) mouse_moved = true;
     }
 
     if (menu_cooldown == 0) {
@@ -180,12 +179,11 @@ static GameState state_menu(GameContext *context) {
         lb_click = false;
     }
 
-    int16_t mx = mouse_moved ? input_get_mouse_x() : -1;
-    int16_t my = mouse_moved ? input_get_mouse_y() : -1;
-    MenuAction action = menu_update(mx, my, lb_click, nav_delta, confirm);
+    MenuAction action = menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
     renderer_clear();
     menu_draw();
+    cursor_viewer_draw(game_context_get_cursor(context));
     renderer_flip();
 
     if (action == MENU_ACTION_PLAY) return STATE_GAME;
@@ -200,18 +198,17 @@ static GameState state_controls(GameContext *context) {
     if (controls_cooldown > 0) controls_cooldown--;
 
     bool lb_click = false;
-    bool mouse_moved = false;
 
     GameEvent event;
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
         if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
-        if (event.type == EVENT_MOUSE_MOVE) mouse_moved = true;
     }
 
     if (controls_cooldown > 0) {
         renderer_clear();
         controls_draw();
+        cursor_viewer_draw(game_context_get_cursor(context));
         renderer_flip();
         return STATE_CONTROLS;
     }
@@ -219,12 +216,11 @@ static GameState state_controls(GameContext *context) {
     if (input_is_key_pressed(KEY_ESC)) return controls_origin;
 
     bool confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
-    int16_t mx = mouse_moved ? input_get_mouse_x() : -1;
-    int16_t my = mouse_moved ? input_get_mouse_y() : -1;
-    ControlsAction action = controls_update(mx, my, lb_click, confirm);
+    ControlsAction action = controls_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, confirm);
 
     renderer_clear();
     controls_draw();
+    cursor_viewer_draw(game_context_get_cursor(context));
     renderer_flip();
 
     if (action == CONTROLS_ACTION_BACK) return controls_origin;
@@ -389,7 +385,6 @@ static GameState state_pause(GameContext *context) {
     if (nav_cooldown > 0) nav_cooldown--;
 
     bool lb_click = false;
-    bool mouse_moved = false;
     int nav_delta = 0;
     bool confirm = false;
 
@@ -397,7 +392,6 @@ static GameState state_pause(GameContext *context) {
     while (!event_queue_empty(queue)) {
         event_queue_pop(queue, &event);
         if (event.type == EVENT_MOUSE_BTN && event.data.mouse.lb) lb_click = true;
-        if (event.type == EVENT_MOUSE_MOVE) mouse_moved = true;
     }
 
     if (pause_cooldown == 0) {
@@ -409,12 +403,11 @@ static GameState state_pause(GameContext *context) {
         confirm = input_is_key_pressed(KEY_ENTER) || input_is_key_pressed(KEY_SPACE);
     }
 
-    int16_t mx = mouse_moved ? input_get_mouse_x() : -1;
-    int16_t my = mouse_moved ? input_get_mouse_y() : -1;
-    PauseAction action = pause_menu_update(mx, my, lb_click, nav_delta, confirm);
+    PauseAction action = pause_menu_update(input_get_mouse_x(), input_get_mouse_y(), lb_click, nav_delta, confirm);
 
     game_viewer_draw_scene(viewer, context);
     pause_menu_draw();
+    cursor_viewer_draw(game_context_get_cursor(context));
     renderer_flip();
 
     if (action == PAUSE_ACTION_RESUME) return STATE_AIM;
