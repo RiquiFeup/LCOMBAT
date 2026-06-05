@@ -48,14 +48,14 @@ void animated_sprite_tick(AnimatedSprite *as) {
 
   as->ticks_left--;
   
-  // Se ainda há tempo de espera neste frame, não avança a imagem
+  // Keep the current frame while it still has ticks left.
   if (as->ticks_left > 0) return;
 
-  // se ticks_left == 0, faz reset ao relógio e avança para a próxima imagem
+  // Reset the frame timer and advance to the next frame.
   as->ticks_left = as->ticks_per_frame;
   as->current_frame++;
 
-  // Verifica se a animação chegou ao limite de frames
+  // Clamp or loop when the animation reaches the frame limit.
   if (as->current_frame >= as->frame_count) {
     handle_animation_end(as);
   }

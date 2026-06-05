@@ -15,7 +15,7 @@ static int char_to_index(char c) {
     if (c >= 'a' && c <= 'z') return FONT_IDX_A + (c - 'a');
     if (c >= 'A' && c <= 'Z') return FONT_IDX_A + (c - 'A');
     if (c >= '0' && c <= '9') return FONT_IDX_0 + (c - '0');
-    if (c == ' ')              return FONT_IDX_SPACE;
+    if (c == ' ')             return FONT_IDX_SPACE;
     return -1;
 }
 

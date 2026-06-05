@@ -1,7 +1,7 @@
 #include "event_queue.h"
 #include <stdlib.h>
 
-struct EventQueue { //ring buffer queue, muito basicamente um array circular
+struct EventQueue {
     GameEvent *events;
     uint16_t capacity;
     uint16_t head;

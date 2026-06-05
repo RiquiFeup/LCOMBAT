@@ -46,8 +46,7 @@ int (map_vram)(uint16_t mode) {
   video_mem = vm_map_phys(SELF, (void *) mr.mr_base, vram_size);
   if (video_mem == MAP_FAILED) return 1;
 
-  // Start drawing into page 0 (displayed by default), so lab5 tests see
-  // output immediately without needing to call flip_page().
+  // Start drawing into page 0 (displayed by default)
   draw_page = 0;
   return 0;
 }
@@ -104,7 +103,7 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
   return 0;
 }
 
-// Kept for lab5 compatibility — load XPMs once at startup, not inside the game loop
+// load XPMs once at startup, not inside the game loop
 int (vg_draw_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
   xpm_image_t img;
   uint8_t *map = xpm_load(xpm, XPM_INDEXED, &img);

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-// Os teus includes locais
+// Local includes
 #include "graphics.h"
 #include "kbc.h"
 #include "i8042.h"
@@ -31,29 +31,29 @@ int main(int argc, char *argv[]) {
 }
 
 int (video_test_init)(uint16_t mode, uint8_t delay) {
-  // 1. Muda para o modo gráfico escolhido
+  // 1. Switch to the selected graphics mode.
   if (set_graphic_mode(mode) != 0) return 1;
 
-  // 2. Espera os segundos indicados
+  // 2. Wait for the requested number of seconds.
   sleep(delay);
 
-  // 3. Devolve o controlo ao Minix (Volta ao Text Mode)
+  // 3. Return control to Minix and restore text mode.
   if (vg_exit() != 0) return 1;
 
   return 0;
 }
 
 int (video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
-  // 1. Mapear VRAM primeiro
+  // 1. Map VRAM first.
   if (map_vram(mode) != 0) return 1;
 
-  // 2. Mudar para modo Gráfico
+  // 2. Switch to graphics mode.
   if (set_graphic_mode(mode) != 0) return 1;
 
-  // 3. Desenhar o Retângulo
+  // 3. Draw the rectangle.
   vg_draw_rectangle(x, y, width, height, color);
 
-  // 4. Subscrever o Teclado e Esperar pelo ESC
+  // 4. Subscribe keyboard interrupts and wait for ESC.
   uint8_t kbd_bit_no;
   if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
   uint32_t irq_kbd = BIT(kbd_bit_no);
@@ -72,21 +72,21 @@ int (video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width
   }
 
   kbd_unsubscribe_int();
-  vg_exit(); // Volta ao Text Mode
+  vg_exit(); // Return to text mode.
 
   return 0;
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-  // 1. Mapear VRAM primeiro
+  // 1. Map VRAM first.
   if (map_vram(MODE_105) != 0) return 1;
 
-  // 2. Mudar para modo Gráfico
+  // 2. Switch to graphics mode.
   if (set_graphic_mode(MODE_105) != 0) return 1;
 
   if (vg_draw_xpm(xpm, x, y) != 0) return 1;
 
-  // 4. Subscrever o Teclado e Esperar pelo ESC
+  // 4. Subscribe keyboard interrupts and wait for ESC.
   uint8_t kbd_bit_no;
   if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
   uint32_t irq_kbd = BIT(kbd_bit_no);
@@ -105,7 +105,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
   }
 
   kbd_unsubscribe_int();
-  vg_exit(); // Volta ao Text Mode
+  vg_exit(); // Return to text mode.
 
   return 0;
 }

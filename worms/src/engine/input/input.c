@@ -38,7 +38,7 @@ static uint8_t sc_size = 0;
 #define RTC_SEED_HOURS_SHIFT 12
 #define RTC_SEED_MINUTES_SHIFT 6
 
-// Maps a scancode to an InputKey. Arrow keys share byte values 0x48/0x50/0x4B/0x4D with numpad,two_bytes is the only distinction
+// Maps a scancode to an InputKey
 static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
     if (two_bytes){
         switch (sc){
