@@ -31,6 +31,7 @@ int (kbc_read_data)(uint8_t port, uint8_t *data, uint8_t mouse) {
 }
 
 int (kbc_read_data_ih)(uint8_t *data, uint8_t mouse) {
+  if (data == NULL) return 1;
   uint8_t status;
   if (kbc_read_status(&status) != 0) return 1;
 

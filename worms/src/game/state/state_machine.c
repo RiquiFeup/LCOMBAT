@@ -78,6 +78,14 @@ static void collect_events(EventQueue *eventQueue, uint32_t irqs, uint32_t kbd_b
             event.data.mouse.rb = nrb;
             event_queue_push(eventQueue, &event);
         }
+        if (nlb != plb || nrb != prb) {
+            event.type = EVENT_MOUSE_BTN;
+            event.data.mouse.x = nx;
+            event.data.mouse.y = ny;
+            event.data.mouse.lb = nlb;
+            event.data.mouse.rb = nrb;
+            event_queue_push(eventQueue, &event);
+        }
     }
 }
 
@@ -271,7 +279,9 @@ static GameState state_aim(GameContext *context) {
 
     if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
 
-    cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
+    if (cursor != NULL) {
+        cursor_set_position(cursor, input_get_mouse_x(), input_get_mouse_y());
+    }
     game_viewer_draw(viewer, context);
     return STATE_AIM;
 }
