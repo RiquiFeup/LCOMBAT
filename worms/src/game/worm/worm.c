@@ -5,10 +5,10 @@
 #include "../../config.h"
 
 struct Worm {
-  int32_t x;
-  int32_t y;
-  int32_t vx;
-  int32_t vy;
+  double x;
+  double y;
+  double vx;
+  double vy;
   bool is_grounded;
   uint16_t health;
   WormState state;
@@ -58,30 +58,40 @@ Hitbox worm_get_hitbox(const Worm *worm) {
     return hitbox_create(0, 0, 0, 0);
   }
 
-  return hitbox_create((uint16_t) worm->x,
-                       (uint16_t) worm->y,
+  return hitbox_create((uint16_t) worm_get_x(worm),
+                       (uint16_t) worm_get_y(worm),
                        WORM_HITBOX_WIDTH,
                        WORM_HITBOX_HEIGHT);
 }
 
 int32_t worm_get_x(const Worm *worm) {
   if (worm == NULL) return 0;
-  return worm->x;
+  return (int32_t) worm->x;
 }
 
 int32_t worm_get_y(const Worm *worm) {
   if (worm == NULL) return 0;
-  return worm->y;
+  return (int32_t) worm->y;
 }
 
-int32_t worm_get_vx(const Worm *worm) {
+double worm_get_vx(const Worm *worm) {
   if (worm == NULL) return 0;
   return worm->vx;
 }
 
-int32_t worm_get_vy(const Worm *worm) {
+double worm_get_vy(const Worm *worm) {
   if (worm == NULL) return 0;
   return worm->vy;
+}
+
+double worm_get_precise_x(const Worm *worm) {
+  if (worm == NULL) return 0;
+  return worm->x;
+}
+
+double worm_get_precise_y(const Worm *worm) {
+  if (worm == NULL) return 0;
+  return worm->y;
 }
 
 uint16_t worm_get_health(const Worm *worm) {
@@ -91,7 +101,7 @@ uint16_t worm_get_health(const Worm *worm) {
 
 bool worm_is_alive(const Worm *worm) {
   if (worm == NULL) return false;
-  return worm->state != WORM_DEAD && worm->health > 0;
+  return worm->state != WORM_DEAD && worm->state != WORM_DROWNED && worm->health > 0;
 }
 
 bool worm_is_grounded(const Worm *worm) {
@@ -119,20 +129,20 @@ void worm_set_direction(Worm *worm, WormDirection dir) {
   worm->direction = dir;
 }
 
-void worm_set_position(Worm *worm, int32_t x, int32_t y) {
+void worm_set_position(Worm *worm, double x, double y) {
   if (worm == NULL || !worm_is_alive(worm)) return;
   worm->x = x;
   worm->y = y;
 }
 
-void worm_set_vx(Worm *worm, int32_t vx) {
+void worm_set_vx(Worm *worm, double vx) {
   if (worm == NULL || !worm_is_alive(worm)) return;
   worm->vx = vx;
   if (vx > 0) worm->direction = WORM_DIR_RIGHT;
   else if (vx < 0) worm->direction = WORM_DIR_LEFT;
 }
 
-void worm_set_vy(Worm *worm, int32_t vy) {
+void worm_set_vy(Worm *worm, double vy) {
   if (worm == NULL || !worm_is_alive(worm)) return;
   worm->vy = vy;
 }
@@ -142,7 +152,7 @@ void worm_set_grounded(Worm *worm, bool grounded) {
   worm->is_grounded = grounded;
 }
 
-void worm_move(Worm *worm, int32_t dx) {
+void worm_move(Worm *worm, double dx) {
   if (worm == NULL || !worm_is_alive(worm)) return;
   if (worm->state != WORM_IDLE && worm->state != WORM_WALK && worm->state != WORM_WEAPON_HOLD) return;
 

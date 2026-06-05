@@ -25,25 +25,32 @@ static void update_grounded_state(Worm *worm) {
 }
 
 static void apply_horizontal_motion(Worm *worm) {
-  int32_t vx = worm_get_vx(worm);
-  int32_t step = (vx > 0) ? 1 : -1;
-  int32_t moved = 0;
+  double vx = worm_get_vx(worm);
+  double start_x = worm_get_precise_x(worm);
+  double target_x = start_x + vx;
+  int32_t current_x = worm_get_x(worm);
+  int32_t target_pixel_x = (int32_t) target_x;
+  int32_t step;
 
-  while (moved != vx) {
-    int32_t next_x = worm_get_x(worm) + step;
+  if (vx == 0) return;
+
+  step = (vx > 0) ? 1 : -1;
+
+  while (current_x != target_pixel_x) {
+    int32_t next_x = current_x + step;
     int32_t y = worm_get_y(worm);
 
     if (!hitbox_at_collides(next_x, y)) {
-      worm_set_position(worm, next_x, y);
-      moved += step;
+      worm_set_position(worm, next_x, worm_get_precise_y(worm));
+      current_x = next_x;
       continue;
     }
 
     bool stepped = false;
     for (int32_t up = 1; up <= WORM_MAX_STEP_HEIGHT; up++) {
       if (!hitbox_at_collides(next_x, y - up)) {
-        worm_set_position(worm, next_x, y - up);
-        moved += step;
+        worm_set_position(worm, next_x, worm_get_precise_y(worm) - up);
+        current_x = next_x;
         stepped = true;
         break;
       }
@@ -54,12 +61,19 @@ static void apply_horizontal_motion(Worm *worm) {
       return;
     }
   }
+
+  if (!hitbox_at_collides(target_pixel_x, worm_get_y(worm))) {
+    worm_set_position(worm, target_x, worm_get_precise_y(worm));
+  }
 }
 
 static void apply_vertical_motion(Worm *worm) {
-  int32_t vy = worm_get_vy(worm);
+  double vy = worm_get_vy(worm);
+  double start_y = worm_get_precise_y(worm);
+  double target_y = start_y + vy;
+  int32_t current_y = worm_get_y(worm);
+  int32_t target_pixel_y = (int32_t) target_y;
   int32_t step;
-  int32_t moved = 0;
 
   if (vy == 0) {
     update_grounded_state(worm);
@@ -69,9 +83,9 @@ static void apply_vertical_motion(Worm *worm) {
   step = (vy > 0) ? 1 : -1;
   worm_set_grounded(worm, false);
 
-  while (moved != vy) {
+  while (current_y != target_pixel_y) {
     int32_t x = worm_get_x(worm);
-    int32_t next_y = worm_get_y(worm) + step;
+    int32_t next_y = current_y + step;
 
     if (hitbox_at_collides(x, next_y)) {
       worm_set_vy(worm, 0);
@@ -79,8 +93,12 @@ static void apply_vertical_motion(Worm *worm) {
       return;
     }
 
-    worm_set_position(worm, x, next_y);
-    moved += step;
+    worm_set_position(worm, worm_get_precise_x(worm), next_y);
+    current_y = next_y;
+  }
+
+  if (!hitbox_at_collides(worm_get_x(worm), target_pixel_y)) {
+    worm_set_position(worm, worm_get_precise_x(worm), target_y);
   }
 }
 

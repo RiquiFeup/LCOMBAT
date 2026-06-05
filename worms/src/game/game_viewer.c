@@ -26,9 +26,11 @@ GameViewer *game_viewer_create(void) {
     gv->worm_viewers[i] = worm_viewer_create();
   }
 
-  if (gv->worm_viewers[0] == NULL || gv->worm_viewers[1] == NULL) {
-    game_viewer_destroy(gv);
-    return NULL;
+  for (int i = 0; i < MAX_WORMS; i++) {
+    if (gv->worm_viewers[i] == NULL) {
+      game_viewer_destroy(gv);
+      return NULL;
+    }
   }
 
   return gv;
@@ -60,8 +62,7 @@ static void draw_scene(GameViewer *gv, const GameContext *context) {
     }
   }
 
-  int current_player = game_context_get_current_player(context);
-  Worm *active_worm = game_context_get_worm(context, current_player);
+  Worm *active_worm = game_context_get_active_worm(context);
   if (active_worm != NULL && worm_is_alive(active_worm)) {
     int wx = worm_get_x(active_worm);
     int wy = worm_get_y(active_worm);
@@ -87,8 +88,7 @@ void game_viewer_draw_aimed(GameViewer *gv, const GameContext *context, double a
 
   draw_scene(gv, context);
 
-  int current = game_context_get_current_player(context);
-  aim_viewer_draw(game_context_get_worm(context, current), aim_angle, aim_power);
+  aim_viewer_draw(game_context_get_active_worm(context), aim_angle, aim_power);
 
   renderer_flip();
 }

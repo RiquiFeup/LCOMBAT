@@ -1,17 +1,24 @@
 #include "state_machine.h"
-#include <lcom/lcf.h>
+
 #include <math.h>
-#include "input.h"
-#include "renderer.h"
-#include "menu.h"
-#include "game_viewer.h"
-#include "game_controller.h"
-#include "worm_controller.h"
+#include <stddef.h>
+
+#include <lcom/lcf.h>
+
+#include "../../engine/input/input.h"
+#include "../../engine/graphics/renderer.h"
+#include "../../menu/menu.h"
+#include "../game_viewer.h"
+#include "../game_controller.h"
+#include "../worm/worm_controller.h"
 #include "../weapons/bazooka/bazooka_controller.h"
-#include "config.h"
+#include "../../config.h"
 
 static GameViewer *viewer;
 static int pause_cooldown = 0;
+static double aim_angle = 0.0;
+static int aim_power = 0;
+static bool space_held = false;
 
 static GameState state_splash(GameContext *context);
 static GameState state_menu(GameContext *context);
@@ -190,23 +197,30 @@ static GameState state_game(GameContext *context) {
     return STATE_AIM;
 }
 
-static GameState state_aim(GameContext *context) {
-    EventQueue *queue = game_context_get_queue(context);
-    int current = game_context_get_current_player(context);
-    Worm *active_worm = game_context_get_worm(context, current);
+static GameState handle_aim_click(GameContext *context, Cursor *cursor, Worm **active_worm, WormState *wormState) {
+    if (context == NULL || cursor == NULL || active_worm == NULL || wormState == NULL) return STATE_AIM;
+    if (!cursor_consume_left_click(cursor)) return STATE_AIM;
 
-    static bool prev_key1 = false, prev_key2 = false;
-    static double aim_angle = 0.0;
-    static int aim_power = 0;
-    static bool space_held = false;
-
-    GameEvent event;
-    while (!event_queue_empty(queue)) {
-        event_queue_pop(queue, &event);
-        game_controller_handle_event(context, &event);
+    if (*wormState == WORM_WEAPON_PULL) {
+        bazooka_controller_fire(context,
+            worm_get_x(*active_worm), worm_get_y(*active_worm),
+            cursor_get_x(cursor), cursor_get_y(cursor));
+        return STATE_FLIGHT;
     }
 
-    if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
+    if (game_context_select_worm_at_position(context, cursor_get_x(cursor), cursor_get_y(cursor)) == 0) {
+        *active_worm = game_context_get_active_worm(context);
+        if (*active_worm == NULL || !worm_is_alive(*active_worm)) return STATE_GAME_OVER;
+        *wormState = worm_get_state(*active_worm);
+    }
+
+    return STATE_AIM;
+}
+
+static void handle_weapon_keys(Worm *active_worm, WormState *wormState) {
+    if (active_worm == NULL) return;
+
+    static bool prev_key1 = false, prev_key2 = false;
 
     bool key1 = input_is_key_pressed(KEY_1);
     bool key2 = input_is_key_pressed(KEY_2);
@@ -220,23 +234,49 @@ static GameState state_aim(GameContext *context) {
     prev_key1 = key1;
     prev_key2 = key2;
 
-    WormState wormState = worm_get_state(active_worm);
-    if (wormState != WORM_WEAPON_PULL && wormState != WORM_WEAPON_HOLD && wormState != WORM_WEAPON_RETRACT) {
-        worm_controller_apply_keys(active_worm);
+    if (wormState != NULL) *wormState = worm_get_state(active_worm);
+}
 
-        if (input_is_key_pressed(KEY_LEFT)) {
-            worm_set_state(active_worm, WORM_WALK);
-            worm_set_direction(active_worm, WORM_DIR_LEFT);
-        } else if (input_is_key_pressed(KEY_RIGHT)) {
-            worm_set_state(active_worm, WORM_WALK);
-            worm_set_direction(active_worm, WORM_DIR_RIGHT);
-        } else if (input_is_key_pressed(KEY_UP)) {
-            worm_set_state(active_worm, WORM_JUMP);
-        } else {
-            worm_set_state(active_worm, WORM_IDLE);
-        }
-    } 
-    else {
+static void handle_active_worm_movement(Worm *active_worm, WormState wormState) {
+    if (active_worm == NULL) return;
+    if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) return;
+
+    worm_controller_apply_keys(active_worm);
+
+    if (input_is_key_pressed(KEY_LEFT)) {
+        worm_set_state(active_worm, WORM_WALK);
+        worm_set_direction(active_worm, WORM_DIR_LEFT);
+    } else if (input_is_key_pressed(KEY_RIGHT)) {
+        worm_set_state(active_worm, WORM_WALK);
+        worm_set_direction(active_worm, WORM_DIR_RIGHT);
+    } else if (input_is_key_pressed(KEY_UP)) {
+        worm_set_state(active_worm, WORM_JUMP);
+    } else {
+        worm_set_state(active_worm, WORM_IDLE);
+    }
+}
+
+static GameState state_aim(GameContext *context) {
+    EventQueue *queue = game_context_get_queue(context);
+    Cursor *cursor = game_context_get_cursor(context);
+    Worm *active_worm = game_context_get_active_worm(context);
+
+    GameEvent event;
+    while (!event_queue_empty(queue)) {
+        event_queue_pop(queue, &event);
+        game_controller_handle_event(context, &event);
+    }
+
+    if (input_is_key_pressed(KEY_ESC)) return STATE_PAUSE;
+    if (active_worm == NULL || !worm_is_alive(active_worm)) return STATE_GAME_OVER;
+
+    WormState wormState = worm_get_state(active_worm);
+    GameState click_result = handle_aim_click(context, cursor, &active_worm, &wormState);
+    if (click_result != STATE_AIM) return click_result;
+
+    handle_weapon_keys(active_worm, &wormState);
+
+    if (wormState == WORM_WEAPON_PULL || wormState == WORM_WEAPON_HOLD || wormState == WORM_WEAPON_RETRACT) {
         if (input_is_key_pressed(KEY_UP))   aim_angle -= 0.04;
         if (input_is_key_pressed(KEY_DOWN)) aim_angle += 0.04;
 
@@ -252,6 +292,8 @@ static GameState state_aim(GameContext *context) {
         }
         space_held = space_now;
     }
+
+    handle_active_worm_movement(active_worm, wormState);
 
     if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
 
@@ -296,12 +338,12 @@ static GameState state_explosion(GameContext *context) {
 }
 
 static GameState state_turn_end(GameContext *context) {
-    if (!worm_is_alive(game_context_get_worm(context, 0)) ||
-        !worm_is_alive(game_context_get_worm(context, 1))) {
+    if (!game_context_is_team_alive(context, 0) ||
+        !game_context_is_team_alive(context, 1)) {
         return STATE_GAME_OVER;
     }
 
-    game_context_next_player(context);
+    game_context_next_team_turn(context);
     return STATE_AIM;
 }
 

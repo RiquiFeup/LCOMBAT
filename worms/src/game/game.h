@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "../engine/event/event_queue.h"
@@ -29,8 +30,50 @@ Cursor *game_context_get_cursor(const GameContext *context);
 
 Worm *game_context_get_worm(const GameContext *context, int index);
 
-int game_context_get_current_player(const GameContext *context);
-void game_context_next_player(GameContext *context);
+/**
+ * @brief Gets the team whose turn is currently active.
+ */
+int game_context_get_current_team(const GameContext *context);
+
+/**
+ * @brief Gets the global worm index selected by the active team.
+ */
+int game_context_get_active_worm_index(const GameContext *context);
+
+/**
+ * @brief Gets the worm currently controlled by the active team.
+ */
+Worm *game_context_get_active_worm(const GameContext *context);
+
+/**
+ * @brief Gets the team that owns a global worm index.
+ */
+int game_context_get_worm_team(int worm_index);
+
+/**
+ * @brief Checks whether a team has at least one living worm.
+ */
+bool game_context_is_team_alive(const GameContext *context, int team);
+
+/**
+ * @brief Selects a living worm from the current team.
+ */
+int game_context_select_worm(GameContext *context, int worm_index);
+
+/**
+ * @brief Selects a living current-team worm containing a screen position.
+ *
+ * @param context Game context. NULL is rejected.
+ * @param x Screen X coordinate. Negative values are rejected.
+ * @param y Screen Y coordinate. Negative values are rejected.
+ * @return 0 if a worm was selected, 1 otherwise.
+ */
+int game_context_select_worm_at_position(GameContext *context, int16_t x, int16_t y);
+
+/**
+ * @brief Advances to the next living team's turn and resets the timer.
+ */
+void game_context_next_team_turn(GameContext *context);
 
 Projectile *game_context_get_projectile(const GameContext *context);
 void game_context_set_projectile(GameContext *context, Projectile *projectile);
