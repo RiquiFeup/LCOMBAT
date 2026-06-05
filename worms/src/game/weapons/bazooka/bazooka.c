@@ -71,8 +71,8 @@ bool bazooka_check_collision(const Bazooka *bazooka, struct GameContext *ctx, in
         if (w != NULL && worm_is_alive(w)) {
             if (w == game_context_get_active_worm(ctx) && bazooka->ticks < 10) continue;
 
-            Hitbox whb = worm_get_hitbox(w);
-            if (hitbox_intersects(&hb, &whb)) return true;
+            Hitbox whb = worm_get_damage_hitbox(w);
+            if (hitbox_contains_point(&whb, (uint16_t)cx, (uint16_t)cy)) return true;
         }
     }
 
