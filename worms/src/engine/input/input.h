@@ -55,6 +55,16 @@ void input_handle_mouse(void);
  */
 bool input_is_key_pressed(InputKey key);
 
+/**
+ * @brief Returns a non-zero seed derived from the current RTC time.
+ *
+ * Hardware access stays inside the engine/input layer so game modules do not
+ * include RTC driver headers directly.
+ *
+ * @return Non-zero seed suitable for srand().
+ */
+uint32_t input_get_rtc_seed(void);
+
 /** 
  * @brief Returns the current mouse X, clamped to [0, screen_width-1]. 
  */

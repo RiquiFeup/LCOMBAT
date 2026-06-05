@@ -58,6 +58,28 @@
 
 #define TERRAIN_WIDTH   800   /* must match horizontal resolution of GAME_VIDEO_MODE */
 #define TERRAIN_HEIGHT  600   /* must match vertical resolution of GAME_VIDEO_MODE */
+#define TERRAIN_BASE_HEIGHT      360
+#define TERRAIN_VARIATION        120
+#define TERRAIN_MIN_HEIGHT       300
+#define TERRAIN_MAX_HEIGHT       430
+#define TERRAIN_SMOOTH_PASSES      3
+#define TERRAIN_SEGMENT_MIN_WIDTH 35
+#define TERRAIN_SEGMENT_MAX_WIDTH 110
+#define TERRAIN_NOISE_AMPLITUDE   4
+#define TERRAIN_PLATFORM_COUNT     5
+#define TERRAIN_PLATFORM_MIN_WIDTH 34
+#define TERRAIN_PLATFORM_MAX_WIDTH 70
+#define TERRAIN_CLIFF_COUNT        7
+#define TERRAIN_CLIFF_MIN_HEIGHT  22
+#define TERRAIN_CLIFF_MAX_HEIGHT  58
+#define TERRAIN_CRATER_MIN_COUNT   6
+#define TERRAIN_CRATER_MAX_COUNT  11
+#define TERRAIN_CRATER_MIN_RADIUS 18
+#define TERRAIN_CRATER_MAX_RADIUS 42
+#define TERRAIN_CRATER_DEPTH       8
+#define TERRAIN_GRASS_DEPTH         7
+#define TERRAIN_GRASS_TEXTURE_X   101
+#define TERRAIN_GRASS_TEXTURE_W   309
 
 #define WATER_LEVEL_Y   500   /* Y coordinate where the water surface begins */
 #define WATER_KILL_DAMAGE 10000 /* damage dealt to worms touching water (instant kill) */
@@ -80,6 +102,8 @@
 #define COLOR_DARK_BLUE   0xFF00008B
 #define COLOR_LIME        0xFF7CFC00
 #define COLOR_GREY        0xFF333333
+#define COLOR_TERRAIN_GRASS 0xFF3F9B2F
+#define COLOR_TERRAIN_DIRT  0xFF7A3F20
 
 #define FONT_CHAR_SPACING  2    /* px gap between consecutive glyphs */
 #define FONT_SPACE_WIDTH   8    /* px advance for a space character */

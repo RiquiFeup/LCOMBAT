@@ -1,5 +1,6 @@
 #include "input.h"
 
+#include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -7,6 +8,7 @@
 #include "i8042.h"
 #include "mouse.h"
 #include "graphics.h"
+#include "rtc.h"
 
 static bool key_states[KEY_COUNT];  /* true = currently held; zero-initialized */
 static int16_t mouse_x = 0;
@@ -29,6 +31,11 @@ static uint8_t sc_size = 0;
 #define SC_DOWN 0x50
 #define SC_LEFT 0x4B
 #define SC_RIGHT 0x4D
+#define RTC_SEED_YEAR_SHIFT 24
+#define RTC_SEED_MONTH_SHIFT 20
+#define RTC_SEED_DAY_SHIFT 16
+#define RTC_SEED_HOURS_SHIFT 12
+#define RTC_SEED_MINUTES_SHIFT 6
 
 // Maps a scancode to an InputKey. Arrow keys share byte values 0x48/0x50/0x4B/0x4D with numpad,two_bytes is the only distinction
 static InputKey scancode_to_key(bool two_bytes, uint8_t sc){
@@ -119,6 +126,22 @@ void input_handle_mouse(void){
 bool input_is_key_pressed(InputKey key){
     if (key == KEY_NONE || key >= KEY_COUNT) return false;
     return key_states[key];
+}
+
+uint32_t input_get_rtc_seed(void){
+    rtc_setup();
+
+    const real_time_info *time = rtc_get_time();
+    if (time == NULL) return 1;
+
+    uint32_t seed = ((uint32_t) time->year << RTC_SEED_YEAR_SHIFT) |
+                    ((uint32_t) time->month << RTC_SEED_MONTH_SHIFT) |
+                    ((uint32_t) time->day << RTC_SEED_DAY_SHIFT) |
+                    ((uint32_t) time->hours << RTC_SEED_HOURS_SHIFT) |
+                    ((uint32_t) time->minutes << RTC_SEED_MINUTES_SHIFT) |
+                    (uint32_t) time->seconds;
+
+    return (seed == 0) ? 1 : seed;
 }
 
 int16_t input_get_mouse_x(void){
