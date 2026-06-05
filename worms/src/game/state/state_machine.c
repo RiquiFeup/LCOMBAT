@@ -235,7 +235,8 @@ static GameState state_aim(GameContext *context) {
         } else {
             worm_set_state(active_worm, WORM_IDLE);
         }
-    } else {
+    } 
+    else {
         if (input_is_key_pressed(KEY_UP))   aim_angle -= 0.04;
         if (input_is_key_pressed(KEY_DOWN)) aim_angle += 0.04;
 
@@ -254,7 +255,7 @@ static GameState state_aim(GameContext *context) {
 
     if (game_context_ticks_left(context) == 0) return STATE_TURN_END;
 
-    game_viewer_draw(viewer, context);
+    game_viewer_draw_aimed(viewer, context, aim_angle, aim_power);
     return STATE_AIM;
 }
 
