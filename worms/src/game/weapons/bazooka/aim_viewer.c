@@ -37,16 +37,18 @@ void aim_viewer_draw(const Worm *worm, double aim_angle, int aim_power) {
   double tvx = cos(aim_angle) * speed;
   double tvy = sin(aim_angle) * speed;
 
-  for (int step = 0; step < 40; step++) {
+  for (int step = 0; step < 20; step++) {
     ptx += tvx;
     pty += tvy;
     tvy += PROJECTILE_GRAVITY;
 
-    int ix = (int)ptx, iy = (int)pty;
-    if (ix < 0 || ix >= SCREEN_W || iy >= SCREEN_H) break;
-    if (iy >= 0 && terrain_collides(ix, iy)) break;
+    int cx = (int)ptx + MISSILE_SPRITE_SIZE / 2;
+    int cy = (int)pty + MISSILE_SPRITE_SIZE / 2;
 
-    if (iy >= 0 && step % 4 == 0) renderer_draw_rect(ix, iy, 3, 3, COLOR_WHITE);
+    if (cx < 0 || cx >= SCREEN_W || cy >= SCREEN_H) break;
+    if (cy >= 0 && terrain_collides(cx, cy)) break;
+
+    if (cy >= 0 && step % 4 == 0) renderer_draw_rect(cx, cy, 3, 3, COLOR_WHITE);
   }
 
   int bx = wx - 20;
