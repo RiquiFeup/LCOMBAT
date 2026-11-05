@@ -1,136 +1,208 @@
 <div align="center">
   <h1>LCOMBAT</h1>
-  <p>Worms-style 2-player turn-based artillery game running bare-metal on MINIX 3</p>
+  <p>A Worms-inspired, two-player artillery game built in C for MINIX 3.</p>
 
-  [![Language](https://img.shields.io/badge/language-C-blue?style=for-the-badge&logo=c)](https://en.wikipedia.org/wiki/C_(programming_language))
-  [![OS](https://img.shields.io/badge/OS-MINIX%203-orange?style=for-the-badge)](https://www.minix3.org/)
-  [![Build](https://img.shields.io/badge/build-make-green?style=for-the-badge)](https://www.gnu.org/software/make/)
-  [![License](https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge)](LICENSE)
-  [![GitHub Stars](https://img.shields.io/github/stars/RiquiFeup/LCOMBAT?style=for-the-badge)](https://github.com/RiquiFeup/LCOMBAT/stargazers)
+  <p>
+    <img src="https://img.shields.io/badge/language-C-blue?style=for-the-badge&logo=c" alt="Language: C">
+    <img src="https://img.shields.io/badge/OS-MINIX%203-orange?style=for-the-badge" alt="OS: MINIX 3">
+    <img src="https://img.shields.io/badge/build-make-green?style=for-the-badge" alt="Build: make">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge" alt="License: MIT"></a>
+  </p>
 
-  <!-- TODO: add images/screenshot.png -->
+  <img src="images/gameplay.png" alt="LCOMBAT gameplay: red and blue teams on destructible terrain, with health bars, turn timer and weapon hotbar" width="800">
+  <p><em>Two teams. Destructible terrain. One team left standing.</em></p>
+
+  <p>
+    <a href="#about-the-project">About</a> ·
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#getting-started">Getting started</a> ·
+    <a href="#controls">Controls</a> ·
+    <a href="#architecture">Architecture</a>
+  </p>
 </div>
 
----
+## About the Project
 
-## About The Project
+**LCOMBAT** is a turn-based artillery game developed for **Laboratório de Computadores (LCOM)** at **FEUP**. Inspired by the classic Worms games, it brings local two-player battles to **MINIX 3**, using the device drivers developed during the course and the `liblcf` framework.
 
-**LCOMBAT** is a fully playable Worms-style artillery game built for the LCOM course at FEUP. It runs directly on **MINIX 3** using the `liblcf` bare-metal library — no OS services, no standard I/O, only raw hardware interrupts.
+Move your worms, choose a weapon, adjust your aim and charge a shot before the **30-second turn timer** runs out. Explosions reshape the battlefield, projectiles follow gravity, and worms that fall into the water are eliminated.
 
-Two teams of worms take turns firing weapons on a **procedurally generated, destructible terrain**. The match ends when all enemy worms are eliminated. A 30-second per-turn timer, wind that affects projectile physics, and rising water that kills instantly keep every match tense.
+### Features
 
-**Key features:**
-- 2 teams × 2 worms, each with 100 HP
-- Two weapons: **Bazooka** (hold Space to charge power) and **Grenade**
-- **Wind** displayed in HUD affects projectile trajectory each turn
-- **Destructible terrain** — explosions carve holes in the landscape
-- **Rising water** — fallen worms die instantly
-- Procedural terrain seeded from the hardware **RTC**
-- Full sprite animation system, custom XPM assets, and bitmap font renderer
-- MVC architecture throughout: every game entity has a model, controller, and viewer
-- Event-driven main loop driven by **8254 Timer** at 60 Hz
+- **Local multiplayer:** two teams of five worms, each starting with 100 HP.
+- **Procedural terrain:** landscapes generated from an RTC-based seed.
+- **Destructible environments:** explosions carve craters into the terrain's pixel collision mask.
+- **Two weapons:** a bazooka that explodes on impact and a bouncing grenade with a three-second fuse.
+- **Custom physics:** gravity, projectile trajectories, terrain collisions and grenade ricochets.
+- **Animated sprites:** movement, weapon handling, explosions and other effects using XPM assets.
+- **Interactive HUD:** team health, individual health bars, turn countdown and clickable weapon slots.
+- **Complete game flow:** splash screen, main menu, controls, pause and game-over screens.
+- **800 × 600 graphics** with a 60 Hz game loop and double buffering.
 
----
+## Screenshots
+
+The screenshots and architecture diagram below were extracted from the project report.
+
+### Procedurally Generated Battlefields
+
+Each match starts with a new landscape, including uneven ground, cliffs and craters.
+
+<table>
+  <tr>
+    <td width="33%"><img src="images/terrain-01.png" alt="First procedurally generated battlefield" width="100%"></td>
+    <td width="33%"><img src="images/terrain-02.png" alt="Second procedurally generated battlefield" width="100%"></td>
+    <td width="33%"><img src="images/terrain-03.png" alt="Third procedurally generated battlefield" width="100%"></td>
+  </tr>
+</table>
+
+### Weapons and Aiming
+
+Equip the bazooka or grenade, adjust the firing angle and hold Space to charge your shot. The aiming reticle and power bar provide feedback before you fire.
+
+<p align="center">
+  <img src="images/weapon-aiming-01.png" alt="Worm holding a weapon with the aiming reticle and power bar visible" width="40%">
+  <img src="images/weapon-aiming-02.png" alt="Worm aiming a weapon with trajectory preview dots" width="40%">
+</p>
+
+### Menus and Match Results
+
+<table>
+  <tr>
+    <th>Main menu</th>
+    <th>Pause menu</th>
+    <th>Game over</th>
+  </tr>
+  <tr>
+    <td width="33%"><img src="images/main-menu.png" alt="Main menu with Play, Controls and Exit options" width="100%"></td>
+    <td width="33%"><img src="images/pause-menu.png" alt="Pause menu over the battlefield" width="100%"></td>
+    <td width="33%"><img src="images/game-over.png" alt="Game-over screen announcing the winning team" width="100%"></td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>More screenshots: terrain destruction, physics and sprite animation</strong></summary>
+
+### Terrain Destruction and Physics
+
+Explosions remove solid terrain, leaving worms to fall when the ground beneath them disappears.
+
+<table>
+  <tr>
+    <td width="33%"><img src="images/physics-01.png" alt="Worm standing near the edge of a terrain crater" width="100%"></td>
+    <td width="33%"><img src="images/physics-02.png" alt="Explosion on the terrain beneath a worm" width="100%"></td>
+    <td width="33%"><img src="images/physics-03.png" alt="Worm falling into the crater after terrain destruction" width="100%"></td>
+  </tr>
+</table>
+
+### Sprite Animation
+
+The animation system advances through XPM frames on game ticks, selecting frames according to the worm's state and direction.
+
+<p align="center">
+  <img src="images/worm-animation-01.png" alt="First worm animation frame from the project report" width="40%">
+  <img src="images/worm-animation-02.png" alt="Second worm animation frame from the project report" width="40%">
+</p>
+
+</details>
 
 ## Built With
 
-[![C](https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=white)](https://en.wikipedia.org/wiki/C_(programming_language))
-[![MINIX 3](https://img.shields.io/badge/MINIX%203-microkernel%20OS-orange?style=for-the-badge)](https://www.minix3.org/)
-[![liblcf](https://img.shields.io/badge/liblcf-LCOM%20framework-lightgrey?style=for-the-badge)](https://web.fe.up.pt/~jca/courses/lcom/)
-[![Make](https://img.shields.io/badge/Make-build%20system-6D8764?style=for-the-badge)](https://www.gnu.org/software/make/)
-
----
+| Technology | Role |
+|---|---|
+| **C** | Game logic, custom engine and device drivers |
+| **MINIX 3** | Target operating system |
+| **liblcf** | LCOM framework and hardware integration |
+| **Make** | Project build |
+| **XPM** | Sprites and bitmap assets |
 
 ## Getting Started
 
 ### Prerequisites
 
-- MINIX 3 environment with `liblcf` installed
-- Lab drivers (`lab1`–`lab5`) checked out at `../lab1` through `../lab5` relative to this repo
-- `make` (comes with the LCOM MINIX image)
+- The LCOM **MINIX 3 environment**, with `liblcf` and `make` installed.
+- This repository's folder structure preserved: `worms/` and `lab1/` through `lab5/` must be siblings, since the game builds with the lab drivers.
 
-### Build & Run
+### Build and Run
+
+From the repository root, inside the MINIX environment:
 
 ```sh
+cd worms
 make
 lcom_run proj
 ```
 
----
-
-## Project Structure
-
-```
-shared/
-├── worms/                  — main game project
-│   └── src/
-│       ├── config.h            — all constants (resolution 800×600, FPS, balancing)
-│       ├── main.c              — entry point: hardware init, asset load, state machine
-│       ├── engine/
-│       │   ├── event/          — event queue (timer ticks, keyboard, mouse)
-│       │   ├── graphics/       — renderer, sprite, animated sprite, font
-│       │   ├── input/          — keyboard/mouse poll abstraction
-│       │   ├── physics/        — AABB hitbox
-│       │   └── ui/             — reusable panel, bar, menu widgets
-│       ├── game/
-│       │   ├── state/          — state machine: all game state transitions
-│       │   ├── game.c/h        — GameContext: worms, weapons, terrain, turn state
-│       │   ├── worm/           — worm model, controller, viewer
-│       │   ├── weapons/        — bazooka and grenade (model/controller/viewer)
-│       │   ├── terrain/        — procedural terrain, destructibility
-│       │   ├── explosion/      — explosion radius + damage
-│       │   ├── water/          — rising water, instant-kill zone
-│       │   ├── hud/            — health bars, timer, wind indicator, hotbar
-│       │   └── cursor/         — mouse cursor
-│       ├── menu/               — splash, main menu, controls, pause, game over
-│       └── assets/             — XPM sprites and font bitmaps
-├── lab1/ … lab5/           — individual LCOM lab driver projects
-└── experiment/             — I/O experimentation sandbox
-```
-
----
-
 ## Controls
 
-| Key | Action |
+| Input | Action |
 |---|---|
-| Arrow keys | Move worm |
-| Hold Space | Charge shot power |
-| Release Space | Fire |
-| `1` | Select Bazooka |
-| `2` | Select Grenade |
-| `Esc` | Pause |
-| `Q` | Quit |
+| `←` / `→` | Move the active worm when no weapon is equipped |
+| `↑` | Jump when no weapon is equipped |
+| `↑` / `↓` with a weapon equipped | Adjust the firing angle |
+| Hold `Space` with a weapon equipped | Charge shot power |
+| Release `Space` | Fire the charged shot |
+| `1` | Equip or put away the bazooka |
+| `2` | Equip or put away the grenade |
+| Left mouse click | Select a friendly worm, choose a hotbar weapon or interact with menus |
+| `Esc` | Pause; return from pause or controls |
+| `Q` | Quit the application |
 
-Mouse is used to aim.
+Menus also support `↑` / `↓` navigation and `Enter` to confirm.
 
----
+## Architecture
 
-## Hardware Drivers
+The project separates hardware access, device drivers, an abstraction layer, the game engine and game entities. Entities use a **Model-View-Controller (MVC)** structure, while a finite-state machine manages menus, aiming, projectile flight, explosions and turn changes.
 
-| Device | Use |
+<p align="center">
+  <img src="images/architecture.png" alt="LCOMBAT architecture diagram showing hardware, LCOM driver projects, abstraction layer, game engine and game entities" width="800">
+</p>
+
+### Project Structure
+
+```text
+LCOMBAT/
+├── images/                  # Screenshots and architecture diagram
+├── worms/                   # Main game project
+│   ├── Makefile
+│   └── src/
+│       ├── config.h         # Resolution, timing and gameplay constants
+│       ├── main.c           # Hardware initialization and entry point
+│       ├── engine/          # Events, rendering, input, hitboxes and UI
+│       ├── game/            # Game context, physics and entity logic
+│       │   ├── state/       # Finite-state machine
+│       │   ├── worm/        # Worm model, controller and viewer
+│       │   ├── weapons/     # Bazooka, grenade and shared weapon utilities
+│       │   ├── terrain/     # Procedural generation and destruction
+│       │   ├── explosion/   # Blast effects and damage
+│       │   ├── water/       # Water rendering and collision handling
+│       │   └── hud/         # Health bars, countdown and weapon hotbar
+│       ├── menu/            # Splash, menus, controls, pause and game over
+│       └── assets/          # XPM sprites and bitmap fonts
+├── lab1/ … lab5/            # LCOM device drivers
+└── experiment/              # I/O experimentation sandbox
+```
+
+### Hardware Integration
+
+| Device | Purpose |
 |---|---|
-| VBE MODE 0x115 | 800×600 32 bpp framebuffer |
-| 8254 Timer | 60 Hz game tick (interrupt-driven) |
-| PS/2 Keyboard | Player input |
-| PS/2 Mouse | Aiming cursor |
-| RTC | Seed for procedural terrain generation |
+| VBE video mode `0x115` | 800 × 600 display with a 24-bit framebuffer |
+| 8254 timer | 60 Hz ticks for physics, animations, rendering and the turn timer |
+| PS/2 keyboard | Movement, aiming, weapons and menu navigation |
+| PS/2 mouse | Cursor, worm selection, hotbar and menu interaction |
+| RTC | Date and time used to seed procedural terrain generation |
 
----
+## Team
+
+Developed for **LCOM · FEUP · 2025/2026**, class **2LEIC08**, group **3**.
+
+- Afonso Cabral
+- Guilherme Nunes
+- Henrique Oliveira
+- Henrique Pereira
 
 ## License
 
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
-
----
-
-## Contact
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 GitHub: [@RiquiFeup](https://github.com/RiquiFeup)
-
----
-
-[language-shield]: https://img.shields.io/badge/language-C-blue?style=for-the-badge&logo=c
-[license-shield]: https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge
-[stars-shield]: https://img.shields.io/github/stars/RiquiFeup/LCOMBAT?style=for-the-badge
-[stars-url]: https://github.com/RiquiFeup/LCOMBAT/stargazers
